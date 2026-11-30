@@ -21,7 +21,7 @@ Module._load = load;
 
 test('project buttons and dispatches stay isolated; only SC permits a scheduled request', async () => {
     const ids = new Set();
-    for (const project of ['sky-sc','sky-fc','sky-3rd']) {
+    for (const project of ['sky-sc','sky-fc','sky-3rd','cold-steel-1']) {
         const service = new PatchReleaseService({client:{},token:'fixture',channelId:'channel',project});
         ids.add(service.panelPayload().components[0].button.customId);
         let request;
@@ -36,10 +36,10 @@ test('project buttons and dispatches stay isolated; only SC permits a scheduled 
         assert.equal(request.body.project, project);
         assert.equal(request.body.requested_by, 'Testeur');
     }
-    assert.equal(ids.size,3);
+    assert.equal(ids.size,4);
 });
 
-test('platform builds, promotion, persisted deduplication and concurrent discovery', async t => {
+for(const project of ['sky-fc','cold-steel-1']) test(project+' builds, promotion, persisted deduplication and concurrent discovery', async t => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(),'capel-release-fixture-'));
     t.after(() => fs.rm(directory,{recursive:true,force:true}));
     const statePath = path.join(directory,'state.json');
@@ -49,10 +49,10 @@ test('platform builds, promotion, persisted deduplication and concurrent discove
     const fresh = {tag:'v2026.11.14.1200',name:'New',url:'https://example.invalid/new',prerelease:true};
     let history = [old];
     function make() {
-        const service = new PatchReleaseService({client:{channels:{fetch:async()=>channel}},token:'fixture',channelId:'channel',project:'sky-fc',statePath});
+        const service = new PatchReleaseService({client:{channels:{fetch:async()=>channel}},token:'fixture',channelId:'channel',project,statePath});
         service.bumpPanel = async () => {};
         service.github = async (method,endpoint) => {
-            assert.ok(endpoint.includes('project=sky-fc'));
+            assert.ok(endpoint.includes('project='+project));
             if (endpoint.includes('&releases=')) return {releases:history};
             return {schema:1,changes:[{kind:'text',file:'test.json',key:1,segments:[{text:'Bonjour',changed:true}]}]};
         };
@@ -63,16 +63,16 @@ test('platform builds, promotion, persisted deduplication and concurrent discove
     assert.equal(sent.length,0,'no historical spam on installation');
     history = [fresh,old];
     await Promise.all([service.checkReleaseUpdates(),service.finishSuccess({tag_name:fresh.tag,name:fresh.name,html_url:fresh.url,prerelease:true})]);
-    assert.equal(sent.length,2,'one release plus its one example');
+    assert.equal(sent.length,1,'one release summary, no inline example spam');
     service = make();
     await service.checkReleaseUpdates();
-    assert.equal(sent.length,2,'no duplicate after restart');
+    assert.equal(sent.length,1,'no duplicate after restart');
     history = [{...fresh,name:'Patch FR FC 1.0',prerelease:false},old];
     await service.checkReleaseUpdates();
-    assert.equal(sent.length,4,'promotion to public release notified separately');
-    assert.ok(sent[2].content.includes(' — Release'));
+    assert.equal(sent.length,2,'promotion to public release notified separately');
+    assert.ok(sent[1].content.includes(' — Release'));
     await make().checkReleaseUpdates();
-    assert.equal(sent.length,4);
+    assert.equal(sent.length,2);
 });
 
 

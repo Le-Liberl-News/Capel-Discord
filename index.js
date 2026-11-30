@@ -72,7 +72,7 @@ const patchReleaseService = createPatchReleaseService({
     channelId: process.env.PATCH_RELEASE_CHANNEL_ID,
 });
 // FC and The 3rd share the announcement channel, but have no scheduled builds.
-const patchReleaseServices = [patchReleaseService, ...['sky-fc', 'sky-3rd'].map(project => createPatchReleaseService({
+const patchReleaseServices = [patchReleaseService, ...['sky-fc', 'sky-3rd', 'cold-steel-1'].map(project => createPatchReleaseService({
     client, project, token: process.env.PLATFORM_TOKEN,
     channelId: process.env.PATCH_RELEASE_CHANNEL_ID,
 }))];

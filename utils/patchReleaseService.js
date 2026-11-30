@@ -7,7 +7,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('
 // The platform starts and follows that build with its own GitHub App
 // (plateforme/api/build.php): Capel only holds its platform token.
 const PLATFORM_URL = new URL(process.env.PLATFORM_URL || 'https://leliberlnews.fr');
-const PROJECTS = { 'sky-sc': 'Sky SC', 'sky-fc': 'Sky FC', 'sky-3rd': 'The 3rd' };
+const PROJECTS = { 'sky-sc': 'Sky SC', 'sky-fc': 'Sky FC', 'sky-3rd': 'The 3rd', 'cold-steel-1': 'Cold Steel I' };
 const NIGHTLY_WORKFLOW = 'build.yml';
 const DAILY_REQUESTER = 'Capel (publication quotidienne)';
 const BUTTON_ID = 'patch_release_start';
@@ -332,7 +332,7 @@ class PatchReleaseService {
 
     async requestRelease(requestedBy = null, requesterName = null) {
         if (this.project !== 'sky-sc' && !requestedBy) {
-            throw new Error('Les compilations FC et The 3rd doivent être lancées manuellement.');
+            throw new Error('Cette compilation doit être lancée manuellement depuis la plateforme.');
         }
         if (this.dispatching) {
             throw new Error('Une demande de publication est déjà en cours de traitement.');

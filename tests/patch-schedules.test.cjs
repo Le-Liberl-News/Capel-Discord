@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {PatchReleaseService}=require('../utils/patchReleaseService');
 test('Each game polls its persistent schedule; repeated polls cannot overlap',async()=>{
- for(const project of ['sky-sc','sky-fc','sky-3rd']){
+ for(const project of ['sky-sc','sky-fc','sky-3rd','cold-steel-1']){
   const service=new PatchReleaseService({client:{},token:'fixture',channelId:'fixture',project});
   let calls=0,release;
   service.github=async(method,path,body)=>{calls++;assert.equal(method,'POST');assert.equal(path,'/plateforme/api/build.php');assert.deepEqual(body,{project,action:'scheduled'});await new Promise(resolve=>release=resolve);return {status:'started'};};
