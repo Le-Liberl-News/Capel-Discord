@@ -7,7 +7,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('
 // The platform starts and follows that build with its own GitHub App
 // (plateforme/api/build.php): Capel only holds its platform token.
 const PLATFORM_URL = new URL(process.env.PLATFORM_URL || 'https://leliberlnews.fr');
-const PROJECTS = { 'sky-sc': 'Sky SC', 'sky-fc': 'Sky FC', 'sky-3rd': 'The 3rd', 'cold-steel-1': 'Cold Steel I' };
+const PROJECTS = { 'sky-sc': 'Sky SC', 'sky-fc': 'Sky FC', 'sky-3rd': 'The 3rd', 'cold-steel-1': 'Cold Steel I', 'trails-zero': 'Zero' };
 const NIGHTLY_WORKFLOW = 'build.yml';
 const DAILY_REQUESTER = 'Capel (publication quotidienne)';
 const BUTTON_ID = 'patch_release_start';

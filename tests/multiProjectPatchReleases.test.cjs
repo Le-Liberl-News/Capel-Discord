@@ -21,7 +21,7 @@ Module._load = load;
 
 test('project buttons and dispatches stay isolated; only SC permits a scheduled request', async () => {
     const ids = new Set();
-    for (const project of ['sky-sc','sky-fc','sky-3rd','cold-steel-1']) {
+    for (const project of ['sky-sc','sky-fc','sky-3rd','cold-steel-1','trails-zero']) {
         const service = new PatchReleaseService({client:{},token:'fixture',channelId:'channel',project});
         ids.add(service.panelPayload().components[0].button.customId);
         let request;
@@ -36,10 +36,10 @@ test('project buttons and dispatches stay isolated; only SC permits a scheduled 
         assert.equal(request.body.project, project);
         assert.equal(request.body.requested_by, 'Testeur');
     }
-    assert.equal(ids.size,4);
+    assert.equal(ids.size,5);
 });
 
-for(const project of ['sky-fc','cold-steel-1']) test(project+' builds, promotion, persisted deduplication and concurrent discovery', async t => {
+for(const project of ['sky-fc','cold-steel-1','trails-zero']) test(project+' builds, promotion, persisted deduplication and concurrent discovery', async t => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(),'capel-release-fixture-'));
     t.after(() => fs.rm(directory,{recursive:true,force:true}));
     const statePath = path.join(directory,'state.json');
