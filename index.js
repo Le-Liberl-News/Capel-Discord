@@ -165,8 +165,16 @@ client.once('clientReady', () => {
 const playerReviews = require('./utils/playerReviews.js').createPlayerReviews({ client, channelId: '1015201390244671498' });
 client.once('clientReady', () => { setTimeout(playerReviews.tick, 10_000); });
 
+// French live streams of the Sky games on Twitch: checked by an admin, then announced.
+const patchStreams = require('./utils/patchStreams.js').createPatchStreams({
+    client, adminChannelId: '1015201390244671498', publicChannelId: '1221893481853882543',
+    store: require('./utils/stateStore').createStateStore(require('path').join(__dirname, '.runtime', 'patch-streams.json')),
+});
+client.once('clientReady', () => { setTimeout(patchStreams.tick, 20_000); });
+
 client.on('interactionCreate', async interaction => {
     if (await playerReviews.handle(interaction)) return;
+    if (await patchStreams.handle(interaction)) return;
     if (await rhumertume.handle(interaction)) return;
     if (await adventure.handle(interaction)) return;
     if (interaction.isButton()) {
