@@ -14,7 +14,7 @@ const MAX_BYTES = 512 * 1024;   // of its text part: attachments are never downl
 const MAX_PER_CHECK = 20;       // the others at the next check
 const FIRST_DAYS = 30;          // the first time: the unread mails of these last days
 const AUTH_PAUSE = 60 * 60_000; // a refused password is not tried again and again (the host would ban the address)
-const SILENT = 60 * 60_000;     // out of reach for this long: the channel is told
+const SILENT = 10 * 60_000;     // out of reach for this long: the channel is told
 
 // "Copyright © 2026" ends half of the newsletters: that one does not count.
 const LEGAL = /falcom|ファルコム|著作権|dmca|cease\s+and\s+desist|take[\s-]?down|mise\s+en\s+demeure|contrefa[çc]on|infring|propri[ée]t[ée]\s+intellectuelle|intellectual\s+property|droits?\s+d[’']auteur|(?<!©\s?)copyright(?!\s*(?:©|\(c\)|\d{4}))/iu;
@@ -164,9 +164,23 @@ function createMailbox({
         }
     }
 
+    async function tell(content) {
+        await (await client.channels.fetch(channelId)).send({ content, allowedMentions: { parse: [] } });
+    }
+
     async function tick() {
-        if (!user || !password || busy || now() < pausedUntil) return;
+        if (busy || now() < pausedUntil) return;
         busy = true;
+        if (!user || !password) {
+            // Told at each start, once: the mails would be missed without anyone knowing.
+            try {
+                const missing = [!user && 'MAIL_USER', !password && 'MAIL_PASSWORD'].filter(Boolean).join(' et ');
+                if (!told) await tell(`Les mails n’arrivent pas ici : ${missing} manque dans le .env du bot.`);
+                told = true;
+            } catch { /* at the next check */ }
+            busy = false;
+            return;
+        }
         try {
             const channel = await client.channels.fetch(channelId);
             await session(async mailbox => {
@@ -184,16 +198,19 @@ function createMailbox({
                     });
                 }
             });
-            if (told) await channel.send({ content: 'La boîte mail répond de nouveau.', allowedMentions: { parse: [] } });
+            if (told) await tell('La boîte mail répond de nouveau.');
+            else if (!state.connected) await tell('Boîte mail connectée : les nouveaux mails arriveront ici.');
+            if (!state.connected) { state.connected = true; save(); }
             failingSince = 0;
             told = false;
         } catch (error) {
             if (!failingSince) { failingSince = now(); log('Boîte mail :', error.authenticationFailed ? 'connexion refusée' : error.code || error.message); }
             if (error.authenticationFailed) pausedUntil = now() + AUTH_PAUSE;
             if (!told && (error.authenticationFailed || now() - failingSince >= SILENT)) {
-                const reason = error.authenticationFailed ? 'le mot de passe est refusé' : 'elle ne répond plus depuis une heure';
+                // The error's code only (ETIMEDOUT, ECONNREFUSED…): its text could quote the mailbox's answers.
+                const reason = error.authenticationFailed ? 'le mot de passe est refusé' : `la boîte ne répond pas (${error.code || error.name || 'erreur'})`;
                 try {
-                    await (await client.channels.fetch(channelId)).send({ content: `Les mails n’arrivent plus ici : ${reason}. En attendant : ${WEBMAIL}`, allowedMentions: { parse: [] } });
+                    await tell(`Les mails n’arrivent plus ici : ${reason}. En attendant : ${WEBMAIL}`);
                     told = true;
                 } catch { /* Discord is the one out of reach: at the next check */ }
             }

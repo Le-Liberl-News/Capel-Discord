@@ -52,13 +52,13 @@ function server() {
     return box;
 }
 
-function setup(box, { saved = {}, alert = '<@1>', send } = {}) {
+function setup(box, { saved = { state: { connected: true } }, alert = '<@1>', send, password = 'secret' } = {}) {
     const sent = [];
     const client = { channels: { fetch: async () => ({ send: async payload => { await send?.(payload); sent.push(payload); } }) } };
     const clock = { time: Date.parse('2026-12-17T12:00:00Z') };
     const store = { load: () => structuredClone(saved.state), save: state => { saved.state = structuredClone(state); } };
     const logs = [];
-    const mailbox = createMailbox({ client, channelId: CHANNEL, store, user: 'u', password: 'secret', alert, connect: box.connect, now: () => clock.time, log: (...line) => logs.push(line.join(' ')) });
+    const mailbox = createMailbox({ client, channelId: CHANNEL, store, user: 'u', password, alert, connect: box.connect, now: () => clock.time, log: (...line) => logs.push(line.join(' ')) });
     mailbox.stop();
     return { mailbox, sent, clock, saved, logs, titles: () => sent.map(payload => payload.embeds?.[0].data.title) };
 }
@@ -207,16 +207,17 @@ test('refused password: told once, not tried again for an hour; the password is 
     assert.ok(!JSON.stringify([sent, logs]).includes('secret'));
 });
 
-test('a short cut is silent, an hour is told once', async () => {
+test('a short cut is silent, ten minutes are told once, with the code', async () => {
     const box = server();
     box.down = true;
     const { mailbox, sent, clock } = setup(box);
     await mailbox.tick();
     assert.equal(sent.length, 0);
-    clock.time += 61 * 60_000;
+    clock.time += 11 * 60_000;
     await mailbox.tick();
     await mailbox.tick();
     assert.equal(sent.length, 1);
+    assert.match(sent[0].content, /ECONNREFUSED/);
 });
 
 test('a mail Discord refuses does not block the next ones', async () => {
@@ -226,4 +227,19 @@ test('a mail Discord refuses does not block the next ones', async () => {
     const { mailbox, titles } = setup(box, { send: async payload => { if (payload.embeds[0].data.title === 'Cassé') throw Object.assign(new Error('invalid'), { code: 50035 }); } });
     await mailbox.tick();
     assert.deepEqual(titles(), ['Mail illisible ici, à ouvrir dans le webmail', 'Suivant']);
+});
+
+test('the first connection is told once; a missing password too, without any connection', async () => {
+    const box = server();
+    const { mailbox, sent } = setup(box, { saved: {} });
+    await mailbox.tick();
+    await mailbox.tick();
+    assert.deepEqual(sent.map(one => one.content), ['Boîte mail connectée : les nouveaux mails arriveront ici.']);
+    const empty = server();
+    const without = setup(empty, { password: '' });
+    await without.mailbox.tick();
+    await without.mailbox.tick();
+    assert.equal(empty.connections, 0);
+    assert.equal(without.sent.length, 1);
+    assert.match(without.sent[0].content, /MAIL_PASSWORD manque/);
 });
