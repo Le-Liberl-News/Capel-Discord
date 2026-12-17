@@ -1,4 +1,5 @@
 const { EmbedBuilder } = require('discord.js');
+const { tokenHeaders } = require('../utils/platformTexts');
 
 // Searches the lines of the translation platform through its API
 // (GET /plateforme/api/occurrences.php) and links each bubble.
@@ -43,7 +44,7 @@ async function search(interaction) {
 
     let data;
     try {
-        const response = await fetch(api, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+        const response = await fetch(api, { headers: { Accept: 'application/json', ...tokenHeaders() }, signal: AbortSignal.timeout(15000) });
         data = await response.json();
         if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     } catch (error) {

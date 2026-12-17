@@ -7,6 +7,7 @@ const {
 
 const sheetManager = require('./sheetManager');
 const { prepareDebugVideo } = require('./debugVideo');
+const { tokenHeaders } = require('./platformTexts');
 
 const MAX_AUTHOR_LENGTH = 100;
 const MAX_SCRIPT_LENGTH = 128;
@@ -86,7 +87,7 @@ function normalizedLine(value) {
 async function platformMatches(script, dialogue) {
     const api = new URL(`${PLATFORM_URL}/plateforme/api/ingame.php`);
     api.search = new URLSearchParams({ action: 'script', project: PLATFORM_PROJECT, script: script.toLowerCase() }).toString();
-    const response = await fetch(api, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    const response = await fetch(api, { headers: { Accept: 'application/json', ...tokenHeaders() }, signal: AbortSignal.timeout(15000) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
     const wanted = normalizedLine(dialogue);

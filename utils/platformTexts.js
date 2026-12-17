@@ -1,8 +1,8 @@
 // Sky SC's lines on the translation platform, in place of the Google sheets:
 // a "feuille" is a script with its parts (T0100 = t0100, t0100_1, ...) and a
 // "ligne" the number of a bubble in that order, as the platform lists them.
-// Reading is open (plateforme/api/ingame.php); writing and the lexicon use
-// Capel's API token (PLATFORM_TOKEN), an account allowed to translate.
+// The platform is the team's: Capel's API token (PLATFORM_TOKEN), an account
+// allowed to translate, goes with every request.
 const PLATFORM_URL = (process.env.PLATFORM_URL || 'https://leliberlnews.fr').replace(/\/+$/, '');
 const PROJECT = 'sky-sc';
 const LEXICON_SECTIONS = [
@@ -15,15 +15,19 @@ function token() {
     return (process.env.PLATFORM_TOKEN || '').trim();
 }
 
+/** Capel's token, for its other reads of the platform too; nothing without one. */
+function tokenHeaders() {
+    return token() ? { Authorization: `Bearer ${token()}`, 'X-Platform-Token': token() } : {};
+}
+
 async function request(path, { method = 'GET', query = {}, body = null, auth = false } = {}) {
     const url = new URL(`${PLATFORM_URL}${path}`);
     url.search = new URLSearchParams(query).toString();
     const headers = { Accept: 'application/json' };
     if (auth || body) {
         if (!token()) throw new Error('PLATFORM_TOKEN est absent : Capel ne peut pas écrire sur la plateforme.');
-        headers.Authorization = `Bearer ${token()}`;
-        headers['X-Platform-Token'] = token();
     }
+    Object.assign(headers, tokenHeaders());
     if (body) headers['Content-Type'] = 'application/json';
     const response = await fetch(url, {
         method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000),
@@ -144,5 +148,5 @@ async function lexiconText() {
 
 module.exports = {
     PLATFORM_URL, bubbles, bubble, scriptUrl, writeBubble, findBubbles, replaceTranslation, formatBubble,
-    lexicon, lexiconText, normalizedLine,
+    lexicon, lexiconText, normalizedLine, tokenHeaders,
 };
