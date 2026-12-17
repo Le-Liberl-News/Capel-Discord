@@ -1,8 +1,11 @@
 // The team's mailbox, shown in the admins' channel: each new mail (and what the host filed as spam) with two buttons,
 // to the trash or handled. Nothing is ever deleted by itself, and deleting only moves the mail to the mailbox's trash.
 // Needs MAIL_USER and MAIL_PASSWORD; MAIL_ALERT ("<@id>" or "<@&id>") is pinged when a mail looks like a legal one.
+// The mailbox is read through its webmail (utils/webmail.js).
 // Mail contents go to Discord only: never to the logs, nor to the state file.
+const { createHash } = require('node:crypto');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
+const { createWebmail } = require('./webmail.js');
 
 const PREFIX = 'mail:';
 const WEBMAIL = 'https://webmail.fh-mail.net/';
@@ -10,9 +13,9 @@ const FOLDERS = { INBOX: { code: 'i', label: 'Boîte de réception' }, Spam: { c
 const TRASH = 'Trash';
 const COLOURS = { mail: 0xecd078, spam: 0x8a8a8a, alert: 0xc0392b, done: 0x27ae60, deleted: 0x5b5b5b };
 const SHOWN = 3500;             // characters of a mail in its message; a longer one comes whole, as a file
-const MAX_BYTES = 512 * 1024;   // of its text part: attachments are never downloaded
 const MAX_PER_CHECK = 20;       // the others at the next check
-const FIRST_DAYS = 30;          // the first time: the unread mails of these last days
+const FIRST_DAYS = 30;          // the first time: the unread mails of these last days…
+const FIRST_MAX = 50;           // …among the latest ones
 const AUTH_PAUSE = 60 * 60_000; // a refused password is not tried again and again (the host would ban the address)
 const SILENT = 10 * 60_000;     // out of reach for this long: the channel is told
 
@@ -22,46 +25,23 @@ const LEGAL = /falcom|ファルコム|著作権|dmca|cease\s+and\s+desist|take[\
 const cut = (text, length) => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
 // A link of a mail cannot hide its address behind other words.
 const plain = text => String(text ?? '').replace(/\]\(/g, ']\u200b(').replace(/\u0000/g, '');
-const address = list => (list || []).map(one => (one.name ? `${one.name} <${one.address}>` : one.address)).join(', ');
 
-function walk(node, visit) {
-    if (!node) return;
-    visit(node);
-    (node.childNodes || []).forEach(child => walk(child, visit));
+const UNREADABLE = { subject: 'Mail illisible ici, à ouvrir dans le webmail', from: '', replyTo: '', files: [], text: '' };
+
+// A mail is known by its number and by its headers: a folder rebuilt by the host numbers its mails again.
+const fingerprint = source => createHash('sha1').update(source.toString('latin1').split(/\r?\n\r?\n/, 1)[0].replace(/\r/g, '')).digest('hex').slice(0, 12);
+
+async function parse(source) {
+    const { simpleParser } = require('mailparser');
+    const mail = await simpleParser(source, { skipTextToHtml: true, skipImageLinks: true, skipTextLinks: true, maxHtmlLengthToParse: 512 * 1024 });
+    return {
+        subject: mail.subject, text: mail.text || '', date: mail.date, from: mail.from?.text, replyTo: mail.replyTo?.text,
+        files: mail.attachments.filter(file => !file.related).map(file => file.filename || file.contentType),
+    };
 }
 
-// The part to read (plain text rather than HTML) and the names of the attached files.
-function contents(structure) {
-    let text = null, html = null;
-    const files = [];
-    walk(structure, node => {
-        if (node.childNodes?.length) return;
-        const name = node.dispositionParameters?.filename || node.parameters?.name;
-        if (node.disposition === 'attachment' || name) { files.push(name || node.type); return; }
-        if (node.type === 'text/plain') text ??= node;
-        else if (node.type === 'text/html') html ??= node;
-    });
-    const part = text || html;
-    return { part: part && { id: part.part || '1', html: part === html }, files };
-}
-
-async function read(stream) {
-    const chunks = [];
-    for await (const chunk of stream) chunks.push(chunk);
-    return Buffer.concat(chunks).toString('utf8');
-}
-
-function toText(html) {
-    try {
-        const { convert } = require('html-to-text');
-        return convert(html, { wordwrap: false, limits: { maxInputLength: MAX_BYTES }, selectors: [{ selector: 'img', format: 'skip' }] });
-    } catch {
-        return html.replace(/<[^>]*>/g, ' ');
-    }
-}
-
-function buttons(folder, validity, uid) {
-    const id = `${FOLDERS[folder].code}:${validity}:${uid}`;
+function buttons(folder, uid, mark) {
+    const id = `${FOLDERS[folder].code}:${uid}:${mark}`;
     return [new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`${PREFIX}done:${id}`).setLabel('Traité').setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId(`${PREFIX}delete:${id}`).setLabel('Supprimer').setStyle(ButtonStyle.Danger),
@@ -82,7 +62,7 @@ function payload(mail, alert) {
     if (mail.replyTo && mail.replyTo !== mail.from) embed.addFields({ name: 'Répondre à', value: cut(plain(mail.replyTo), 500) });
     if (mail.files.length) embed.addFields({ name: 'Pièces jointes', value: cut(plain(mail.files.join('\n')), 800) });
     if (mail.date && !Number.isNaN(+mail.date)) embed.setTimestamp(mail.date);
-    const message = { embeds: [embed], components: buttons(mail.folder, mail.validity, mail.uid), allowedMentions: { parse: [] } };
+    const message = { embeds: [embed], components: buttons(mail.folder, mail.uid, mail.mark), allowedMentions: { parse: [] } };
     if (legal) {
         message.content = `${alert ? `${alert} ` : ''}**Mail à lire : il parle de Falcom ou de droits d’auteur.**`;
         message.allowedMentions = { parse: alert ? ['users', 'roles'] : [] };
@@ -91,67 +71,42 @@ function payload(mail, alert) {
     return message;
 }
 
-function imap({ host, user, password }) {
-    const { ImapFlow } = require('imapflow');
-    return new ImapFlow({
-        host, port: 993, secure: true, auth: { user, pass: password }, logger: false, disableAutoIdle: true,
-        connectionTimeout: 20_000, greetingTimeout: 15_000, socketTimeout: 60_000,
-    });
-}
-
 function createMailbox({
-    client, channelId, store,
+    client, channelId, store, webmail,
     user = process.env.MAIL_USER, password = process.env.MAIL_PASSWORD, alert = process.env.MAIL_ALERT || '',
-    host = process.env.MAIL_HOST || 'mx1.fh-mail.net', every = 3 * 60_000, connect = imap, now = Date.now, log = console.error,
+    every = 3 * 60_000, now = Date.now, log = console.error,
 }) {
     const state = Object.assign({ folders: {} }, store?.load() || {});
     const save = () => store?.save(state);
+    const box = webmail || createWebmail({ url: WEBMAIL, user, password });
     let busy = false, pausedUntil = 0, failingSince = 0, told = false;
 
-    // One short connection per check or click.
-    async function session(work) {
-        const mailbox = connect({ host, user, password });
-        mailbox.on?.('error', () => {}); // the awaited call reports it; without a listener it would stop the bot
-        try {
-            await mailbox.connect();
-            return await work(mailbox);
-        } finally {
-            try { await mailbox.logout(); } catch { mailbox.close?.(); }
-        }
-    }
-
-    async function inFolder(mailbox, folder, work) {
-        const lock = await mailbox.getMailboxLock(folder);
-        try { return await work(String(mailbox.mailbox.uidValidity), mailbox.mailbox.uidNext); } finally { lock.release(); }
-    }
-
     // The mails not shown yet, oldest first. `last`: every later one is new; `first`: what the first check found.
-    async function waiting(mailbox, folder, validity, uidNext) {
-        const order = uids => (uids || []).map(Number).sort((a, b) => a - b);
-        if (state.folders[folder]?.validity !== validity) {
-            // First time here (or the folder was rebuilt by the host): the recent unread mails, and no old spam.
-            const since = new Date(now() - FIRST_DAYS * 86_400_000);
-            const first = folder === 'INBOX' ? order(await mailbox.search({ seen: false, since }, { uid: true })).filter(uid => uid < uidNext) : [];
-            state.folders[folder] = { validity, last: uidNext - 1, first };
+    async function waiting(folder) {
+        const mails = await box.list(folder);
+        if (!state.folders[folder]) {
+            // The first time: the latest unread mails, and no old spam.
+            const unread = folder === 'INBOX' ? mails.filter(mail => !mail.seen).map(mail => mail.uid).slice(-FIRST_MAX) : [];
+            state.folders[folder] = { last: mails.at(-1)?.uid || 0, first: unread };
             save();
         }
         const known = state.folders[folder];
-        const recent = order(await mailbox.search({ uid: `${known.last + 1}:*` }, { uid: true })).filter(uid => uid > known.last);
-        return [...known.first, ...recent];
+        known.first = known.first.filter(uid => mails.some(mail => mail.uid === uid));
+        return [...known.first, ...mails.map(mail => mail.uid).filter(uid => uid > known.last)];
     }
 
-    async function load(mailbox, folder, validity, uid) {
-        const found = await mailbox.fetchOne(String(uid), { uid: true, envelope: true, bodyStructure: true, internalDate: true }, { uid: true });
-        if (!found) return null;
-        const { part, files } = contents(found.bodyStructure);
-        let text = '';
-        if (part) {
-            const { content } = await mailbox.download(String(uid), part.id, { uid: true, maxBytes: MAX_BYTES });
-            if (content) text = await read(content);
-            if (part.html) text = toText(text);
+    async function check(folder, channel) {
+        const uids = await waiting(folder);
+        const known = state.folders[folder];
+        for (const uid of uids.slice(0, MAX_PER_CHECK)) {
+            const source = await box.source(folder, uid);
+            const mail = { folder, uid, mark: fingerprint(source || Buffer.alloc(0)), ...(source ? await parse(source) : UNREADABLE) };
+            const old = known.first[0] === uid && mail.date && now() - mail.date > FIRST_DAYS * 86_400_000;
+            if (!old) await post(channel, mail);
+            if (known.first[0] === uid) known.first.shift();
+            else known.last = uid;
+            save();
         }
-        const envelope = found.envelope || {};
-        return { folder, validity, uid, text, files, subject: envelope.subject, from: address(envelope.from), replyTo: address(envelope.replyTo), date: new Date(envelope.date || found.internalDate) };
     }
 
     // A mail Discord refuses (50035: invalid content) is announced without its text, so that it never blocks the next ones.
@@ -160,7 +115,7 @@ function createMailbox({
             await channel.send(payload(mail, alert));
         } catch (error) {
             if (error.code !== 50035) throw error;
-            await channel.send(payload({ ...mail, subject: 'Mail illisible ici, à ouvrir dans le webmail', from: '', replyTo: '', files: [], text: '' }, alert));
+            await channel.send(payload({ ...mail, ...UNREADABLE }, alert));
         }
     }
 
@@ -183,21 +138,7 @@ function createMailbox({
         }
         try {
             const channel = await client.channels.fetch(channelId);
-            await session(async mailbox => {
-                for (const folder of Object.keys(FOLDERS)) {
-                    await inFolder(mailbox, folder, async (validity, uidNext) => {
-                        const uids = await waiting(mailbox, folder, validity, uidNext);
-                        const known = state.folders[folder];
-                        for (const uid of uids.slice(0, MAX_PER_CHECK)) {
-                            const mail = await load(mailbox, folder, validity, uid);
-                            if (mail) await post(channel, mail);
-                            if (known.first[0] === uid) known.first.shift();
-                            else known.last = uid;
-                            save();
-                        }
-                    });
-                }
-            });
+            for (const folder of Object.keys(FOLDERS)) await check(folder, channel);
             if (told) await tell('La boîte mail répond de nouveau.');
             else if (!state.connected) await tell('Boîte mail connectée : les nouveaux mails arriveront ici.');
             if (!state.connected) { state.connected = true; save(); }
@@ -226,20 +167,14 @@ function createMailbox({
             await interaction.reply({ content: 'Ces boutons ne marchent que dans le salon des admins.', ephemeral: true });
             return true;
         }
-        const [decision, code, validity, uid] = interaction.customId.slice(PREFIX.length).split(':');
+        const [decision, code, uid, mark] = interaction.customId.slice(PREFIX.length).split(':');
         const folder = Object.keys(FOLDERS).find(name => FOLDERS[name].code === code);
         await interaction.deferUpdate();
         const who = interaction.member?.displayName || interaction.user.globalName || interaction.user.username;
         try {
-            const done = await session(mailbox => inFolder(mailbox, folder, async current => {
-                // A rebuilt folder numbers its mails again: this number could be another mail's.
-                if (current !== validity || !(await mailbox.fetchOne(uid, { uid: true }, { uid: true }))) return false;
-                const result = decision === 'delete'
-                    ? await mailbox.messageMove(uid, TRASH, { uid: true })
-                    : await mailbox.messageFlagsAdd(uid, ['\\Seen'], { uid: true });
-                if (!result) throw new Error('la boîte mail a refusé');
-                return true;
-            }));
+            const source = await box.source(folder, uid);
+            const done = !!source && fingerprint(source) === mark;
+            if (done && !await (decision === 'delete' ? box.move(folder, uid, TRASH) : box.markRead(folder, uid))) throw new Error('le webmail a refusé');
             const embed = interaction.message.embeds[0];
             if (!done) {
                 await interaction.editReply({ embeds: [EmbedBuilder.from(embed).setColor(COLOURS.deleted).setFooter({ text: 'Déjà déplacé ou supprimé depuis le webmail' })], components: [] });
@@ -264,4 +199,4 @@ function createMailbox({
     return { tick, handle, stop: () => clearInterval(timer), state };
 }
 
-module.exports = { createMailbox, payload, contents, LEGAL };
+module.exports = { createMailbox, parse, LEGAL };

@@ -1,64 +1,75 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { Readable } = require('node:stream');
 process.env.NODE_PATH = [process.env.NODE_PATH, require('node:path').join(__dirname, '../../Capel-Discord/node_modules')].filter(Boolean).join(require('node:path').delimiter);
 require('node:module').Module._initPaths();
-const { createMailbox, contents, LEGAL } = require('../utils/mailbox.js');
+const { createMailbox, parse, LEGAL } = require('../utils/mailbox.js');
+const { createWebmail, commands } = require('../utils/webmail.js');
 
 const CHANNEL = '1015201390244671498';
 
-// A fake mailbox: folders of mails; `down` or `refused` makes the connection fail.
-function server() {
-    const box = { validity: 7n, folders: { INBOX: [], Spam: [], Trash: [] }, next: { INBOX: 1, Spam: 1, Trash: 1 }, down: false, refused: false, connections: 0 };
+// A fake Roundcube 1.6, answering as its source does: login form, request token, list by pages, source, move, mark.
+// `down` cuts the network, `refused` refuses the password, `expire()` ends the open session.
+function server({ pageSize = 50 } = {}) {
+    const box = { folders: { INBOX: [], Spam: [], Trash: [] }, next: { INBOX: 1, Spam: 1, Trash: 1 }, down: false, refused: false, storage: true, logins: 0, calls: 0, session: null, broken: new Set() };
     box.add = (folder, mail = {}) => {
         const uid = box.next[folder]++;
-        box.folders[folder].push({ uid, seen: false, subject: `Objet ${uid}`, text: 'Bonjour', from: 'joueur@example.com', ...mail });
+        const full = { uid, seen: false, subject: `Objet ${uid}`, text: 'Bonjour', from: 'joueur@example.com', date: 'Thu, 17 Dec 2026 10:00:00 +0000', ...mail };
+        full.raw ??= [`Message-ID: <${folder}-${uid}-${full.subject.length}@example>`, `From: ${full.from}`, `Subject: =?UTF-8?B?${Buffer.from(full.subject).toString('base64')}?=`, `Date: ${full.date}`, 'MIME-Version: 1.0', `Content-Type: text/${full.html ? 'html' : 'plain'}; charset=utf-8`, 'Content-Transfer-Encoding: base64', '', Buffer.from(full.html || full.text).toString('base64')].join('\r\n');
+        box.folders[folder].push(full);
         return uid;
     };
-    box.connect = () => {
-        box.connections++;
-        let folder = null;
-        const find = uid => box.folders[folder].find(mail => mail.uid === Number(uid));
-        return {
-            on() {},
-            async connect() {
-                if (box.down) throw Object.assign(new Error('coupé'), { code: 'ECONNREFUSED' });
-                if (box.refused) throw Object.assign(new Error('non'), { authenticationFailed: true });
-            },
-            async logout() {}, close() {},
-            get mailbox() { return { uidValidity: box.validity, uidNext: box.next[folder] }; },
-            async getMailboxLock(name) { folder = name; return { release() {} }; },
-            async search(query) {
-                const mails = box.folders[folder];
-                if (query.seen === false) return mails.filter(mail => !mail.seen).map(mail => mail.uid);
-                // As IMAP does: "9:*" gives the last mail even when its number is below 9.
-                const from = Number(query.uid.split(':')[0]);
-                return mails.filter((mail, at) => mail.uid >= from || at === mails.length - 1).map(mail => mail.uid);
-            },
-            async fetchOne(uid) {
-                const mail = find(uid);
-                return mail ? { uid: mail.uid, envelope: { subject: mail.subject, from: [{ address: mail.from }], date: new Date('2026-12-17T10:00:00Z') }, bodyStructure: { type: mail.html ? 'text/html' : 'text/plain' } } : false;
-            },
-            async download(uid) { const mail = find(uid); return { content: Readable.from([Buffer.from(mail.html || mail.text)]) }; },
-            async messageMove(uid, to) {
-                const mail = find(uid);
-                box.folders[folder] = box.folders[folder].filter(one => one !== mail);
-                box.folders[to].push({ ...mail, uid: box.next[to]++ });
-                return { path: folder, destination: to };
-            },
-            async messageFlagsAdd(uid) { find(uid).seen = true; return true; },
-        };
+    box.expire = () => { box.session = null; };
+    const html = (body, status = 200, headers = []) => new Response(status === 302 ? null : body, { status, headers: [['content-type', 'text/html'], ...headers] });
+    const json = (env, exec) => Response.json({ action: 'x', env, exec: exec.map(([name, ...args]) => `this.${name}(${args.map(one => JSON.stringify(one)).join(',')});\n`).join('') });
+    box.fetch = async (url, { method, headers, body }) => {
+        box.calls++;
+        if (box.down) throw new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } });
+        const query = Object.fromEntries(new URL(url).searchParams), form = Object.fromEntries(body || []);
+        const cookies = Object.fromEntries(headers.Cookie.split('; ').filter(Boolean).map(one => one.split('=')));
+        if (query._task === 'login') {
+            if (method === 'GET') return html('<input type="hidden" name="_token" value="avant"><input name="_pass">', 200, [['set-cookie', 'roundcube_sessid=visiteur; path=/; HttpOnly']]);
+            assert.equal(form._token, 'avant');
+            assert.equal(cookies.roundcube_sessid, 'visiteur');
+            box.logins++;
+            if (!box.storage) return html('display_message("La connexion au serveur de stockage a échoué.","warning")', 401);
+            if (box.refused || form._pass !== 'secret&é') return html('display_message("La connexion a échoué.","warning")', 401);
+            box.session = `s${box.logins}`;
+            return html('', 302, [['location', './?_task=mail'], ['set-cookie', '-x=1'], ['set-cookie', `roundcube_sessid=${box.session}; path=/; HttpOnly`], ['set-cookie', 'roundcube_sessauth=auth; path=/']]);
+        }
+        const open = box.session && cookies.roundcube_sessid === box.session && cookies.roundcube_sessauth === 'auth';
+        const ajax = !!headers['X-Roundcube-Request'];
+        if (!open) return ajax ? json({}, [['session_error', './?_err=session']]) : html('<input name="_token" value="avant"><input name="_pass">');
+        if (!query._action) return html('<script>rcmail.set_env({"task":"mail","request_token":"jeton"});</script>');
+        if (ajax) assert.equal(headers['X-Roundcube-Request'], 'jeton');
+        const folder = form._mbox || query._mbox, mails = box.folders[folder];
+        const uid = Number(form._uid || query._uid), mail = mails.find(one => one.uid === uid);
+        if (query._action === 'list') {
+            const page = Number(query._page), rows = [...mails].reverse().slice((page - 1) * pageSize, page * pageSize);
+            return json({ messagecount: mails.length, pagecount: Math.ceil(mails.length / pageSize), current_page: page, exists: mails.length },
+                [['set_rowcount', 'Messages', folder], ...rows.map(one => ['add_message_row', one.uid, { subject: `${one.subject});\n this.x(` }, { ...(one.seen ? { seen: 1 } : {}), ctype: 'text/plain', mbox: folder }, false])]);
+        }
+        if (query._action === 'viewsource') {
+            assert.equal(query._token, 'jeton');
+            return new Response(mail && !box.broken.has(uid) ? mail.raw : '', { headers: { 'content-disposition': 'attachment; filename="x.eml"', 'content-type': 'text/plain' } });
+        }
+        assert.equal(method, 'POST');
+        if (!mail) return json({}, [['display_message', 'Error', 'error', 0]]);
+        if (query._action === 'move') {
+            box.folders[folder] = mails.filter(one => one !== mail);
+            box.folders[form._target_mbox].push({ ...mail, uid: box.next[form._target_mbox]++ });
+        } else if (form._flag === 'read') mail.seen = true;
+        return json({}, [['display_message', 'Fait', 'confirmation', 0]]);
     };
     return box;
 }
 
-function setup(box, { saved = { state: { connected: true } }, alert = '<@1>', send, password = 'secret' } = {}) {
+function setup(box, { saved = { state: { connected: true } }, alert = '<@1>', send, password = 'secret&é' } = {}) {
     const sent = [];
     const client = { channels: { fetch: async () => ({ send: async payload => { await send?.(payload); sent.push(payload); } }) } };
     const clock = { time: Date.parse('2026-12-17T12:00:00Z') };
     const store = { load: () => structuredClone(saved.state), save: state => { saved.state = structuredClone(state); } };
     const logs = [];
-    const mailbox = createMailbox({ client, channelId: CHANNEL, store, user: 'u', password, alert, connect: box.connect, now: () => clock.time, log: (...line) => logs.push(line.join(' ')) });
+    const mailbox = createMailbox({ client, channelId: CHANNEL, store, user: 'u', password, alert, webmail: password && createWebmail({ url: 'https://webmail.example', user: 'u', password, fetch: box.fetch }), now: () => clock.time, log: (...line) => logs.push(line.join(' ')) });
     mailbox.stop();
     return { mailbox, sent, clock, saved, logs, titles: () => sent.map(payload => payload.embeds?.[0].data.title) };
 }
@@ -145,7 +156,9 @@ test('never another mail: folder rebuilt, mail already moved, other channel, box
     assert.equal(unreachable.edits.length, 0);
     assert.equal(unreachable.errors.length, 1);
     box.down = false;
-    box.validity = 8n;
+    box.folders.INBOX = [];
+    box.next.INBOX = 1;
+    box.add('INBOX', { subject: 'Un tout autre mail' });
     const rebuilt = click(sent[0], 'delete');
     await mailbox.handle(rebuilt.interaction);
     assert.equal(box.folders.INBOX.length, 1);
@@ -182,14 +195,48 @@ test('HTML mail as text, disguised link shown, long mail attached', async () => 
     assert.ok(text(2).length <= 3500);
 });
 
-test('parts: plain text first, attachments by name only', () => {
-    const { part, files } = contents({ type: 'multipart/mixed', childNodes: [
-        { type: 'multipart/alternative', childNodes: [{ part: '1.1', type: 'text/html' }, { part: '1.2', type: 'text/plain' }] },
-        { part: '2', type: 'application/pdf', disposition: 'attachment', dispositionParameters: { filename: 'lettre.pdf' } },
-        { part: '3', type: 'text/plain', disposition: 'attachment', dispositionParameters: { filename: 'note.txt' } },
-    ] });
-    assert.deepEqual(part, { id: '1.2', html: false });
-    assert.deepEqual(files, ['lettre.pdf', 'note.txt']);
+test('parts: plain text first, attachments by name only', async () => {
+    const mail = await parse(Buffer.from(['From: Legal <l@example.com>', 'Subject: x', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary=B', '', '--B', 'Content-Type: multipart/alternative; boundary=C', '',
+        '--C', 'Content-Type: text/plain; charset=iso-8859-1', 'Content-Transfer-Encoding: quoted-printable', '', 'Texte =E9', '--C', 'Content-Type: text/html', '', '<p>HTML</p>', '--C--',
+        '--B', 'Content-Type: application/pdf', 'Content-Disposition: attachment; filename="lettre.pdf"', 'Content-Transfer-Encoding: base64', '', 'AAAA', '--B--', ''].join('\r\n')));
+    assert.equal(mail.text.trim(), 'Texte é');
+    assert.deepEqual(mail.files, ['lettre.pdf']);
+});
+
+test('every page is read; an expired session is opened again; one login for many checks', async () => {
+    const box = server({ pageSize: 2 });
+    for (let i = 0; i < 7; i++) box.add('INBOX');
+    const { mailbox, sent } = setup(box);
+    await mailbox.tick();
+    await mailbox.tick();
+    assert.equal(sent.length, 7);
+    assert.equal(box.logins, 1);
+    box.expire();
+    const pressed = click(sent[0], 'delete');
+    await mailbox.handle(pressed.interaction);
+    assert.equal(box.logins, 2);
+    assert.equal(box.folders.Trash.length, 1);
+    box.expire();
+    box.add('INBOX', { subject: 'Après' });
+    await mailbox.tick();
+    assert.equal(sent.at(-1).embeds[0].data.title, 'Après');
+});
+
+test('the webmail out of reach of its mailbox is not a refused password; an empty source is announced', async () => {
+    const box = server();
+    box.storage = false;
+    box.add('INBOX');
+    box.broken.add(1);
+    const { mailbox, sent } = setup(box);
+    await mailbox.tick();
+    assert.equal(sent.length, 0);
+    box.storage = true;
+    await mailbox.tick();
+    assert.equal(sent[0].embeds[0].data.title, 'Mail illisible ici, à ouvrir dans le webmail');
+});
+
+test('commands of an answer, whatever the text in them', () => {
+    assert.deepEqual(commands('this.a(1,{"s":"x);\\nthis.b(2);"});\nthis.c();\n'), [{ name: 'a', args: [1, { s: 'x);\nthis.b(2);' }] }, { name: 'c', args: [] }]);
 });
 
 test('refused password: told once, not tried again for an hour; the password is never shown', async () => {
@@ -198,13 +245,13 @@ test('refused password: told once, not tried again for an hour; the password is 
     const { mailbox, sent, clock, logs } = setup(box);
     await mailbox.tick();
     await mailbox.tick();
-    assert.equal(box.connections, 1);
+    assert.equal(box.logins, 1);
     assert.equal(sent.length, 1);
     box.refused = false;
     clock.time += 61 * 60_000;
     await mailbox.tick();
     assert.match(sent.at(-1).content, /répond de nouveau/);
-    assert.ok(!JSON.stringify([sent, logs]).includes('secret'));
+    assert.ok(!JSON.stringify([sent, logs]).includes('secret&'));
 });
 
 test('a short cut is silent, ten minutes are told once, with the code', async () => {
@@ -239,7 +286,7 @@ test('the first connection is told once; a missing password too, without any con
     const without = setup(empty, { password: '' });
     await without.mailbox.tick();
     await without.mailbox.tick();
-    assert.equal(empty.connections, 0);
+    assert.equal(empty.calls, 0);
     assert.equal(without.sent.length, 1);
     assert.match(without.sent[0].content, /MAIL_PASSWORD manque/);
 });
