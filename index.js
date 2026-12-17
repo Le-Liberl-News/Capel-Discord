@@ -172,9 +172,17 @@ const patchStreams = require('./utils/patchStreams.js').createPatchStreams({
 });
 client.once('clientReady', () => { setTimeout(patchStreams.tick, 20_000); });
 
+// The mails of contact@leliberlnews.fr, to handle or throw away from the admins' channel.
+const mailbox = require('./utils/mailbox.js').createMailbox({
+    client, channelId: '1015201390244671498',
+    store: require('./utils/stateStore').createStateStore(require('path').join(__dirname, '.runtime', 'mailbox.json')),
+});
+client.once('clientReady', () => { setTimeout(mailbox.tick, 30_000); });
+
 client.on('interactionCreate', async interaction => {
     if (await playerReviews.handle(interaction)) return;
     if (await patchStreams.handle(interaction)) return;
+    if (await mailbox.handle(interaction)) return;
     if (await rhumertume.handle(interaction)) return;
     if (await adventure.handle(interaction)) return;
     if (interaction.isButton()) {
