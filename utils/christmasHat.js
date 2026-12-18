@@ -195,14 +195,36 @@ function applyAvatarStatusOverlay(ctx, size, statusId) {
     ctx.restore();
 }
 
-async function renderAvatarWithSantaHat(name, size = 128, statusId = null) {
-    const loaded = await loadPortraitImage(name);
-    if (!loaded) return null;
+function traceHeartPath(ctx, cx, cy, size) {
+    const topY = cy - size * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + size * 0.48);
+    ctx.bezierCurveTo(cx - size * 0.62, cy + size * 0.08, cx - size * 0.6, topY - size * 0.26, cx, topY + size * 0.04);
+    ctx.bezierCurveTo(cx + size * 0.6, topY - size * 0.26, cx + size * 0.62, cy + size * 0.08, cx, cy + size * 0.48);
+    ctx.closePath();
+}
 
+function drawGlitterStar(ctx, cx, cy, r, fill) {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.35;
+        const a = (i * Math.PI) / 4 - Math.PI / 2;
+        const px = cx + Math.cos(a) * rad;
+        const py = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawSinglePortraitCanvas(loaded, size) {
     const { img, isSpriteFallback, info } = loaded;
     const base = createCanvas(size, size);
     const bctx = base.getContext('2d');
-
     const padTop = Math.round(size * 0.28);
     const availH = size - padTop;
 
@@ -218,29 +240,75 @@ async function renderAvatarWithSantaHat(name, size = 128, statusId = null) {
         const drawH = Math.round(info.frameHeight * scale);
         const dx = Math.round((size - drawW) / 2);
         const dy = size - drawH;
-
         bctx.imageSmoothingEnabled = false;
         bctx.drawImage(img, sx, sy, info.frameWidth, info.frameHeight, dx, dy, drawW, drawH);
-        drawSantaHat(bctx, {
-            cx: size / 2,
-            topY: dy + Math.round(drawH * 0.08),
-            width: Math.round(drawW * 0.72),
-            tilt: 1,
-        });
+        drawSantaHat(bctx, { cx: size / 2, topY: dy + Math.round(drawH * 0.08), width: Math.round(drawW * 0.72), tilt: 1 });
     } else {
         const scale = Math.min(size / img.width, availH / img.height);
         const drawW = Math.round(img.width * scale);
         const drawH = Math.round(img.height * scale);
         const dx = Math.round((size - drawW) / 2);
         const dy = size - drawH;
-
         bctx.drawImage(img, dx, dy, drawW, drawH);
-        drawSantaHat(bctx, {
-            cx: size / 2,
-            topY: dy + Math.round(drawH * 0.05),
-            width: Math.round(drawW * 0.54),
-            tilt: 1,
-        });
+        drawSantaHat(bctx, { cx: size / 2, topY: dy + Math.round(drawH * 0.05), width: Math.round(drawW * 0.54), tilt: 1 });
+    }
+    return base;
+}
+
+async function renderAvatarWithSantaHat(name, size = 128, statusId = null, partnerName = null) {
+    const loaded = await loadPortraitImage(name);
+    if (!loaded) return null;
+
+    const base = drawSinglePortraitCanvas(loaded, size);
+
+    if (statusId === 'amoureux') {
+        const partnerLoaded = partnerName ? await loadPortraitImage(partnerName) : null;
+        const partnerCanvas = partnerLoaded ? drawSinglePortraitCanvas(partnerLoaded, size) : null;
+        const out = createCanvas(size, size);
+        const octx = out.getContext('2d');
+
+        // Fond rose rêvé + découpe en cœur too much
+        octx.save();
+        traceHeartPath(octx, size / 2, size * 0.5, size * 0.94);
+        octx.clip();
+        const bg = octx.createRadialGradient(size / 2, size * 0.45, 6, size / 2, size * 0.5, size * 0.6);
+        bg.addColorStop(0, '#ffe3f1');
+        bg.addColorStop(1, '#ff70a6');
+        octx.fillStyle = bg;
+        octx.fillRect(0, 0, size, size);
+
+        if (partnerCanvas) {
+            const half = Math.round(size * 0.62);
+            octx.drawImage(base, Math.round(size * 0.04), Math.round(size * 0.24), half, half);
+            octx.drawImage(partnerCanvas, Math.round(size * 0.34), Math.round(size * 0.24), half, half);
+        } else {
+            const sub = Math.round(size * 0.78);
+            octx.drawImage(base, Math.round((size - sub) / 2), Math.round(size * 0.16), sub, sub);
+        }
+        octx.restore();
+
+        // Double bordure cœur rose flashy
+        octx.save();
+        traceHeartPath(octx, size / 2, size * 0.5, size * 0.94);
+        octx.strokeStyle = '#ff1f7a';
+        octx.lineWidth = Math.max(5, Math.round(size * 0.065));
+        octx.stroke();
+        octx.strokeStyle = '#ffb3d1';
+        octx.lineWidth = Math.max(2, Math.round(size * 0.025));
+        octx.stroke();
+        octx.restore();
+
+        // Paillettes / étincelles partout autour du cœur
+        const sparkles = [
+            [0.14, 0.2, 6, '#ffffff'], [0.86, 0.2, 6, '#fff0f6'],
+            [0.1, 0.52, 4.5, '#ffd166'], [0.9, 0.52, 4.5, '#ffd166'],
+            [0.5, 0.16, 5, '#ffffff'], [0.24, 0.78, 4.5, '#ffffff'],
+            [0.76, 0.78, 4.5, '#ffd166'], [0.5, 0.92, 5.5, '#ffffff'],
+        ];
+        for (const [rx, ry, r, col] of sparkles) {
+            drawGlitterStar(octx, size * rx, size * ry, r * (size / 128), col);
+        }
+        return out.toBuffer('image/png');
     }
 
     const out = createCanvas(size, size);

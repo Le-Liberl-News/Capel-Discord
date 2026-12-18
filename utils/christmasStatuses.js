@@ -84,26 +84,43 @@ const STATUS_DEFINITIONS = {
             return `*oooh...* ${text.split('').join(' ')} *...oooh*`;
         },
     },
+    amoureux: {
+        id: 'amoureux',
+        label: 'Amoureux',
+        reaction: 'love',
+        transformText(text, rng = Math.random, meta = {}) {
+            const partner = meta?.partnerName || 'mon cœur';
+            const ends = [` *soupir* ♡`, ` <3`, `... oh ${partner} ♡`];
+            const suffix = ends[Math.floor(rng() * ends.length)];
+            return `${text.replace(/[.!?]+$/, '')}${suffix}`;
+        },
+    },
 };
 
 const userStatuses = new Map();
 
-function setUserStatus(userId, statusId, store = userStatuses) {
+function setUserStatus(userId, statusId, partnerName = null, store = userStatuses) {
     if (!userId) return;
     if (!statusId || !STATUS_DEFINITIONS[statusId]) {
         store.delete(userId);
         return;
     }
-    store.set(userId, statusId);
+    store.set(userId, { id: statusId, partnerName: partnerName || null });
+}
+
+function getUserStatusEntry(userId, store = userStatuses) {
+    const entry = store.get(userId);
+    if (!entry) return null;
+    return typeof entry === 'string' ? { id: entry, partnerName: null } : entry;
 }
 
 function getUserStatus(userId, store = userStatuses) {
-    return store.get(userId) || null;
+    return getUserStatusEntry(userId, store)?.id || null;
 }
 
-function applyStatusToText(text, statusId, rng = Math.random) {
+function applyStatusToText(text, statusId, rng = Math.random, meta = {}) {
     if (!text || !statusId || !STATUS_DEFINITIONS[statusId]) return text;
-    return STATUS_DEFINITIONS[statusId].transformText(text, rng);
+    return STATUS_DEFINITIONS[statusId].transformText(text, rng, meta);
 }
 
 module.exports = {
@@ -111,5 +128,6 @@ module.exports = {
     userStatuses,
     setUserStatus,
     getUserStatus,
+    getUserStatusEntry,
     applyStatusToText,
 };

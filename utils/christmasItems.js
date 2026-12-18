@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SKY_ITEMS_PATH = path.join(__dirname, '../resources/pom/sky-items-fr.json');
+const LORE_ITEMS_PATH = path.join(__dirname, '../resources/pom/christmas-lore-items.json');
 const RAW_GAME_ITEMS = fs.existsSync(SKY_ITEMS_PATH)
     ? JSON.parse(fs.readFileSync(SKY_ITEMS_PATH, 'utf-8'))
     : [];
@@ -16,7 +17,7 @@ const CURATED_GAME_SPECS = [
     { name: 'Harmonica de Joshua', status: null },
     { name: 'Gospel original', status: 'robot' },
     { name: 'Strega-B1', status: null },
-    { name: 'Talisman de Carnelia', status: null },
+    { name: 'Talisman de Carnelia', status: 'amoureux' },
     { name: 'Ceinture de gladiateur', status: 'furax' },
     { name: 'Voile des brumes', status: 'fantome' },
     { name: 'Chocolats amers', status: 'gourmand' },
@@ -29,7 +30,7 @@ const CURATED_GAME_SPECS = [
     { name: 'Appareil photo orbal', status: null },
     { name: 'Clé de contact du Lynx', status: null },
     { name: "Billet d'embarquement", status: null },
-    { name: 'Photo de Joshua', status: null },
+    { name: 'Photo de Joshua', status: 'amoureux' },
     { name: 'Canne en bambou', status: null },
     { name: 'PV 1', status: null },
     { name: 'Action 3', status: null },
@@ -52,19 +53,29 @@ const GAME_ITEMS = CURATED_GAME_SPECS.map(spec => {
     };
 });
 
-// 10 objets du lore / Noël (absents de la table du jeu, chacun lié à un statut)
-const LORE_ITEMS = [
-    { kind: 'lore', name: 'Bière dorée de Grancel', icon: 14, status: 'ivre', description: "Une pinte mousseuse brassée spécialement pour le réveillon à la capitale." },
-    { kind: 'lore', name: "Boîte de chocolats d'Estelle", icon: 19, status: 'gourmand', description: "Une boîte géante de truffes au lait offerte sans modération." },
-    { kind: "lore", name: "Bûche de Noël douteuse d'Orvid", icon: 20, status: 'intoxique', description: "Personne n'ose demander avec quels ingrédients de monstre elle a été préparée." },
-    { kind: 'lore', name: 'Peluche de Pom Doré', icon: 15, status: 'mini', description: "Une peluche rarissime qui rétrécit quiconque la serre trop fort." },
-    { kind: 'lore', name: 'Bonbon pétillant au Septium', icon: 37, status: 'paralyse', description: "Ça crépite sur la langue… et dans tout le système nerveux." },
-    { kind: 'lore', name: 'Tisane apaisante de la Reine Alicia', icon: 17, status: 'sommeil', description: "Une infusion royale aux herbes de Grancel qui endort en trois gorgées." },
-    { kind: 'lore', name: "Manuel d'Orbment de la Fondation Centrale", icon: 21, status: 'robot', description: "Lecture si dense qu'on finit par penser en binaire." },
-    { kind: 'lore', name: 'Pull moche tricoté par Cassius', icon: 10, status: 'furax', description: "Il gratte tellement que même un Bracer de rang S perd son calme." },
-    { kind: 'lore', name: 'Plume glacée de Sieg', icon: 16, status: 'gele', description: "Un souffle hivernal venu du ciel de Liberl qui gèle tout sur son passage." },
-    { kind: "lore", name: "Poudre d'étoile de Campanella", icon: 38, status: 'fantome', description: "Un tour du Bouffon qui vous rend à moitié invisible." },
-];
+function loadLoreItems() {
+    if (!fs.existsSync(LORE_ITEMS_PATH)) return [];
+    try {
+        const parsed = JSON.parse(fs.readFileSync(LORE_ITEMS_PATH, 'utf-8'));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveLoreItems(items) {
+    const cleaned = items.map(item => ({
+        kind: 'lore',
+        name: String(item.name || '').trim() || 'Objet sans nom',
+        icon: typeof item.icon === 'number' ? item.icon : 15,
+        status: item.status || null,
+        description: String(item.description || '').trim(),
+    }));
+    fs.writeFileSync(LORE_ITEMS_PATH, JSON.stringify(cleaned, null, 2) + '\n', 'utf-8');
+    return cleaned;
+}
+
+const LORE_ITEMS = loadLoreItems();
 
 // 20 Arts de Trails in the Sky (nom FR, description FR, élément, type, effet natif .ef pré-cuit, statut optionnel)
 const SKY_ARTS = [
@@ -90,11 +101,16 @@ const SKY_ARTS = [
     { kind: 'art', name: 'Crest', element: 'earth', artType: 'buff', fx: 'crest', status: null, description: 'Cible unique - Soutien : Enveloppe d’un bouclier doré protecteur.' },
 ];
 
-const SKY_ITEMS = [...GAME_ITEMS, ...LORE_ITEMS, ...SKY_ARTS];
+function getAllItems() {
+    return [...GAME_ITEMS, ...loadLoreItems(), ...SKY_ARTS];
+}
+
+const SKY_ITEMS = getAllItems();
 
 function pickRandomGift(rng = Math.random) {
-    const index = Math.floor(rng() * SKY_ITEMS.length);
-    return SKY_ITEMS[Math.min(index, SKY_ITEMS.length - 1)];
+    const all = getAllItems();
+    const index = Math.floor(rng() * all.length);
+    return all[Math.min(index, all.length - 1)];
 }
 
 module.exports = {
@@ -102,5 +118,9 @@ module.exports = {
     GAME_ITEMS,
     LORE_ITEMS,
     SKY_ARTS,
+    LORE_ITEMS_PATH,
+    loadLoreItems,
+    saveLoreItems,
+    getAllItems,
     pickRandomGift,
 };

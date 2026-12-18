@@ -1,6 +1,6 @@
 const { AttachmentBuilder } = require('discord.js');
 const { renderAvatarWithSantaHat } = require('./christmasHat.js');
-const { getUserStatus, applyStatusToText } = require('./christmasStatuses.js');
+const { getUserStatusEntry, applyStatusToText } = require('./christmasStatuses.js');
 
 const ENABLED = process.env.CHRISTMAS_EVENT_ENABLED !== 'false';
 const CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
@@ -80,8 +80,10 @@ async function handleMessage(message, { state, databasePersos }) {
     const { getPseudoAnonyme } = require('../commands/anonyme.js');
     const pseudo = await getPseudoAnonyme(message.author.id);
     const BASE_URL = process.env.BASE_URL;
-    const statusId = getUserStatus(message.author.id);
-    const texte = applyStatusToText(message.content, statusId);
+    const statusEntry = getUserStatusEntry(message.author.id);
+    const statusId = statusEntry?.id || null;
+    const partnerName = statusEntry?.partnerName || null;
+    const texte = applyStatusToText(message.content, statusId, Math.random, { partnerName });
     const fichiersTelecharges = await Promise.all(
         message.attachments.map(async attachment => {
             const response = await fetch(attachment.url);
@@ -106,8 +108,8 @@ async function handleMessage(message, { state, databasePersos }) {
 
     try {
         const payload = { content: texte, username: pseudo };
-        const avatarBuffer = await renderAvatarWithSantaHat(pseudo, 128, statusId).catch(() => null);
-        const avatarKey = `${pseudo}:${statusId || ''}`;
+        const avatarBuffer = await renderAvatarWithSantaHat(pseudo, 128, statusId, partnerName).catch(() => null);
+        const avatarKey = `${pseudo}:${statusId || ''}:${partnerName || ''}`;
         if (avatarBuffer) {
             if (lastAvatarPseudo !== avatarKey) {
                 await webhook.edit({ avatar: avatarBuffer }).catch(() => {});
@@ -126,8 +128,8 @@ async function handleMessage(message, { state, databasePersos }) {
 
 async function decorateIdentityEmbed(interaction, pseudo, embedProfil) {
     if (!ENABLED || interaction.channelId !== CHANNEL_ID) return null;
-    const statusId = getUserStatus(interaction.user.id);
-    const avatarBuffer = await renderAvatarWithSantaHat(pseudo, 128, statusId).catch(() => null);
+    const statusEntry = getUserStatusEntry(interaction.user.id);
+    const avatarBuffer = await renderAvatarWithSantaHat(pseudo, 128, statusEntry?.id || null, statusEntry?.partnerName || null).catch(() => null);
     if (!avatarBuffer) return null;
     embedProfil.setThumbnail('attachment://avatar-noel.png');
     return [new AttachmentBuilder(avatarBuffer, { name: 'avatar-noel.png' })];

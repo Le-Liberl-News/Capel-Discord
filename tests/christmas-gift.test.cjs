@@ -26,13 +26,13 @@ test('SKY_ITEMS contains 30 game items, 10 lore items, and 20 arts', () => {
     assert.equal(picked.name, SKY_ITEMS[0].name);
 });
 
-test('all 10 statuses transform text and render avatar overlays', async () => {
+test('all 11 statuses transform text and render avatar overlays (including amoureux heart)', async () => {
     const keys = Object.keys(STATUS_DEFINITIONS);
-    assert.equal(keys.length, 10);
+    assert.equal(keys.length, 11);
     for (const id of keys) {
-        const out = applyStatusToText('Bonjour les amis', id, () => 0.1);
+        const out = applyStatusToText('Bonjour les amis', id, () => 0.1, { partnerName: 'Joshua' });
         assert.ok(out && typeof out === 'string');
-        const png = await renderAvatarWithSantaHat('Estelle', 128, id);
+        const png = await renderAvatarWithSantaHat('Estelle', 128, id, id === 'amoureux' ? 'Joshua' : null);
         assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
     }
 });

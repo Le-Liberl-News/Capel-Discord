@@ -17,6 +17,7 @@ const FINAL_FRAME_DELAY_MS = 1600;
 const FLOOR_Y = 216;
 const RUG_Y = 218;
 
+const DIR_LEFT = 0;
 const DIR_RIGHT = 4;
 const DIR_DOWN_RIGHT = 5;
 const DIR_FRONT = 6;
@@ -462,6 +463,18 @@ function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
     ctx.restore();
 }
 
+function drawHeart(ctx, cx, cy, size, fill) {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + size * 0.45);
+    ctx.bezierCurveTo(cx - size * 0.65, cy, cx - size * 0.6, cy - size * 0.55, cx, cy - size * 0.12);
+    ctx.bezierCurveTo(cx + size * 0.6, cy - size * 0.55, cx + size * 0.65, cy, cx, cy + size * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
 function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex, freezeFxSheet = null) {
     if (!statusId) return;
     const faceX = geom?.faceX ?? cx;
@@ -536,6 +549,14 @@ function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex, freez
         for (let i = 0; i < 3; i++) {
             const a = frameIndex * 0.5 + (i * Math.PI * 2) / 3;
             drawTwinklingStar(ctx, faceX + Math.cos(a) * 18, headTopY - 4 + Math.sin(a) * 5, 4, 1.6, a, '#ffd166');
+        }
+    } else if (statusId === 'amoureux') {
+        for (let i = 0; i < 6; i++) {
+            const age = (frameIndex - 22 + i * 3) % 14;
+            const hx = faceX - 18 + Math.sin(frameIndex * 0.45 + i * 1.3) * 28;
+            const hy = headTopY - 4 - age * 4.2;
+            const hs = 6 + (i % 3) * 3;
+            drawHeart(ctx, hx, hy, hs, i % 2 === 0 ? '#ff2e88' : '#ff85b3');
         }
     } else if (statusId === 'happy') {
         // Étoiles scintillantes et rotatives directement sur les yeux
@@ -617,6 +638,9 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         const giverRun = giverSprite?.info?.run?.length ? giverSprite.info.run : [0];
         const giverIdle = giverSprite?.info?.idle?.length ? giverSprite.info.idle : [0];
         const receiverIdle = receiverSprite?.info?.idle?.length ? receiverSprite.info.idle : [0];
+        const receiverRun = receiverSprite?.info?.run?.length ? receiverSprite.info.run : receiverIdle;
+        let receiverDir = DIR_FRONT;
+        let receiverPose = receiverIdle[0];
 
         const giverWalking = f < 10;
         const giverPose = giverWalking ? giverRun[f % giverRun.length] : giverIdle[0];
@@ -674,6 +698,13 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
                 rAlpha = 0.58;
                 rHop = 10 + Math.sin(f * 0.4) * 4;
                 rTint = 'rgba(155, 93, 229, 0.35)';
+            } else if (activeStatus === 'amoureux') {
+                const runT = Math.min(1, (f - 22) / 10);
+                rOffsetX = -Math.round(runT * 100);
+                receiverDir = DIR_LEFT;
+                receiverPose = runT < 1 ? receiverRun[f % receiverRun.length] : receiverIdle[0];
+                rHop = runT >= 1 ? Math.abs(Math.sin((f - 32) * 1.1)) * 8 : 0;
+                sceneOverlay = 'amoureux';
             } else {
                 rHop = Math.abs(Math.sin((f - 22) * 0.9)) * 10;
                 sceneOverlay = 'happy';
@@ -691,8 +722,8 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         const receiverGeom = drawCharacterSprite(ctx, receiverSprite, {
             x: receiverX + rOffsetX,
             y: RUG_Y,
-            pose: receiverIdle[0],
-            direction: DIR_FRONT,
+            pose: receiverPose,
+            direction: receiverDir,
             hop: rHop,
             scaleX: rScaleX,
             scaleY: rScaleY,

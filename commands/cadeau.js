@@ -89,7 +89,8 @@ async function execute(interaction, deps = {}) {
         // Applique le statut éventuel au destinataire pour le salon de Noël
         if (gift.status) {
             const receiverUserId = await getReceiverId(receiverName).catch(() => null);
-            if (receiverUserId) applyStatus(receiverUserId, gift.status);
+            const partnerName = gift.status === 'amoureux' ? giverName : null;
+            if (receiverUserId) applyStatus(receiverUserId, gift.status, partnerName);
         }
 
         // On n'enregistre le cooldown qu'une fois l'envoi prêt
@@ -98,8 +99,9 @@ async function execute(interaction, deps = {}) {
         }
 
         const desc = gift.description ? `\n*${gift.description.replace(/\n+/g, ' ')}*` : '';
+        const loveLine = gift.status === 'amoureux' ? `\n**${receiverName}** tombe amoureux de **${giverName}** !` : '';
         await interaction.editReply({
-            content: `**${giverName}** offre un cadeau à **${receiverName}** : **${gift.name}**${desc}`,
+            content: `**${giverName}** offre un cadeau à **${receiverName}** : **${gift.name}**${desc}${loveLine}`,
             files: [new AttachmentBuilder(gifBuffer, { name: 'cadeau-noel.gif' })],
         });
     } catch (error) {
