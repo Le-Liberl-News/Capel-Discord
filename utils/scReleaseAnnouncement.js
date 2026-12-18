@@ -9,7 +9,7 @@ Bonsoir à tous,
 
 Le patch français de **Trails in the Sky SC** est disponible !
 
-Pour l'installer, téléchargez notre installateur depuis la [page du projet](https://leliberlnews.fr/project_detail.php?id=sky-sc), lancez-le, choisissez Trails in the Sky SC et laissez-vous guider.
+Pour l'installer, téléchargez notre installateur depuis ce salon : <#1219535068121534505>, lancez-le, choisissez Trails in the Sky SC et laissez-vous guider.
 
 En cas de problème, n'hésitez pas à nous décrire la situation dans le salon <#1218165356728684604>.
 
