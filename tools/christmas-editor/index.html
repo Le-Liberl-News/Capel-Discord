@@ -78,7 +78,7 @@ function renderGiftSelect() {
   const sel = document.getElementById('gift');
   const prev = sel.value;
   sel.innerHTML = state.allItems.map((it, i) => {
-    const tag = it.kind === 'art' ? '[ART]' : it.kind === 'lore' ? '[LORE]' : '[JEU]';
+    const tag = it.kind === 'art' ? '[ART]' : it.kind === 'lore' ? '[LORE]' : it.kind === 'empty' ? '[VIDE]' : '[JEU]';
     const st = it.status ? ` (${it.status})` : '';
     return `<option value="${i}">${tag} ${it.name}${st}</option>`;
   }).join('');

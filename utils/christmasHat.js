@@ -113,11 +113,57 @@ async function loadPortraitImage(name) {
     return null;
 }
 
+function applyPuffyBulge(sourceCanvas, size, strength = 0.58) {
+    const out = createCanvas(size, size);
+    const sctx = sourceCanvas.getContext('2d');
+    const octx = out.getContext('2d');
+    const src = sctx.getImageData(0, 0, size, size).data;
+    const dstImg = octx.createImageData(size, size);
+    const dst = dstImg.data;
+    const cx = size * 0.5;
+    const cy = size * 0.62;
+    const maxR = size * 0.52;
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const dx = x - cx;
+            const dy = y - cy;
+            const r = Math.hypot(dx, dy);
+            let sx = x;
+            let sy = y;
+            if (r < maxR && r > 0) {
+                const nr = r / maxR;
+                const factor = Math.pow(nr, 1 - strength) / nr;
+                sx = cx + dx * factor;
+                sy = cy + dy * (1 + (factor - 1) * 0.45);
+            }
+            const ix = Math.round(sx);
+            const iy = Math.round(sy);
+            if (ix >= 0 && ix < size && iy >= 0 && iy < size) {
+                const si = (iy * size + ix) * 4;
+                const di = (y * size + x) * 4;
+                dst[di] = src[si];
+                dst[di + 1] = src[si + 1];
+                dst[di + 2] = src[si + 2];
+                dst[di + 3] = src[si + 3];
+            }
+        }
+    }
+    octx.putImageData(dstImg, 0, 0);
+    return out;
+}
+
 function applyAvatarStatusOverlay(ctx, size, statusId) {
     if (!statusId) return;
     ctx.save();
 
-    if (statusId === 'intoxique') {
+    if (statusId === 'gourmand') {
+        ctx.fillStyle = 'rgba(255, 115, 135, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(size * 0.28, size * 0.68, size * 0.13, size * 0.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(size * 0.72, size * 0.68, size * 0.13, size * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (statusId === 'intoxique') {
         ctx.fillStyle = 'rgba(85, 195, 65, 0.34)';
         ctx.fillRect(0, 0, size, size);
         ctx.strokeStyle = '#2d6a2e';
@@ -315,9 +361,10 @@ async function renderAvatarWithSantaHat(name, size = 128, statusId = null, partn
     const octx = out.getContext('2d');
     octx.save();
     if (statusId === 'gourmand') {
+        const bulged = applyPuffyBulge(base, size, 0.42);
         octx.translate(size / 2, size / 2);
-        octx.scale(1.28, 0.92);
-        octx.drawImage(base, -size / 2, -size / 2);
+        octx.scale(1.32, 0.96);
+        octx.drawImage(bulged, -size / 2, -size / 2);
     } else if (statusId === 'mini') {
         const mini = Math.round(size * 0.46);
         octx.drawImage(base, Math.round((size - mini) / 2), size - mini, mini, mini);

@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 const { drawSantaHat } = require('./christmasHat.js');
+const { getAppreciation } = require('./christmasItems.js');
 
 const SKY_ASSETS_DIR = fs.existsSync(path.join(__dirname, '../resources/pom/characters.json'))
     ? path.join(__dirname, '../resources/pom')
@@ -27,6 +28,8 @@ const headBoundsCache = new Map();
 const fxCache = new Map();
 const tintBufferCanvas = createCanvas(1, 1);
 const ICON_SHEET_PATH = path.join(__dirname, '../resources/pom/h_icon1.png');
+const BG_IMAGE_PATH = path.join(__dirname, '../resources/pom/christmas-bg.png');
+const FIRE_SHEET_PATH = path.join(__dirname, '../resources/pom/christmas-fx/fire.png');
 const FX_DIR = path.join(__dirname, '../resources/pom/christmas-fx');
 const FX_COLS = 4;
 const FX_ROWS = 3;
@@ -34,6 +37,20 @@ const FX_CELL = 128;
 const FX_FRAMES = FX_COLS * FX_ROWS;
 const ADDITIVE_FX = new Set(['ragna', 'fire_beam', 'wind_storm', 'saint', 'crest', 'heal', 'silver_thorn']);
 let iconSheetPromise = null;
+let bgImagePromise = null;
+let fireSheetPromise = null;
+
+async function loadBgImage() {
+    if (!fs.existsSync(BG_IMAGE_PATH)) return null;
+    if (!bgImagePromise) bgImagePromise = loadImage(BG_IMAGE_PATH).catch(() => null);
+    return bgImagePromise;
+}
+
+async function loadFireSheet() {
+    if (!fs.existsSync(FIRE_SHEET_PATH)) return null;
+    if (!fireSheetPromise) fireSheetPromise = loadImage(FIRE_SHEET_PATH).catch(() => null);
+    return fireSheetPromise;
+}
 
 async function loadFxSheet(key) {
     if (!key) return null;
@@ -167,7 +184,7 @@ function drawStar(ctx, cx, cy, outerR, innerR, points, fill) {
 
 function drawCharacterSprite(ctx, sprite, {
     x, y, pose, direction, hop = 0, hatTilt = 1,
-    scaleX = 1, scaleY = 1, rotate = 0, alpha = 1,
+    scaleX = 1, scaleY = 1, bellyScaleX = 1, rotate = 0, alpha = 1,
     tint = null,
 }) {
     if (!sprite) return null;
@@ -193,9 +210,26 @@ function drawCharacterSprite(ctx, sprite, {
     ctx.imageSmoothingEnabled = false;
     ctx.translate(x, y - hop);
     if (rotate) ctx.rotate(rotate);
-    ctx.scale(scaleX, scaleY);
+    ctx.scale(bellyScaleX > 1.02 ? 1 : scaleX, scaleY);
 
-    if (tint) {
+    if (bellyScaleX > 1.02) {
+        // Dessin par tranches horizontales : tête gonflée + ventre très exagéré
+        const bodyStart = head.minY;
+        const bodySpan = Math.max(1, head.maxY - head.minY + 1);
+        for (let py = 0; py < sh; py++) {
+            const rel = (py - bodyStart) / bodySpan;
+            let rowStretch = 1;
+            if (rel >= 0 && rel < 0.38) {
+                rowStretch = 1 + (scaleX - 1) * Math.sin((rel / 0.38) * Math.PI);
+            } else if (rel >= 0.38 && rel <= 0.92) {
+                rowStretch = 1 + (bellyScaleX - 1) * Math.sin(((rel - 0.38) / 0.54) * Math.PI);
+            }
+            const rw = drawW * rowStretch;
+            const rh = drawH / sh + 0.5;
+            const dy = anchorY + (py / sh) * drawH;
+            ctx.drawImage(image, sx, sy + py, sw, 1, -rw / 2, dy, rw, rh);
+        }
+    } else if (tint) {
         // Teinte uniquement les pixels opaques du sprite sur un canvas transparent (jamais un rectangle)
         tintBufferCanvas.width = sw;
         tintBufferCanvas.height = sh;
@@ -280,7 +314,73 @@ function drawChristmasTree(ctx, cx, baseY, frameIndex) {
     ctx.restore();
 }
 
-function drawCozyLivingRoom(ctx, frameIndex) {
+function drawCozyLivingRoom(ctx, frameIndex, bgImage = null, fireSheet = null) {
+    if (bgImage) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bgImage, 0, 0, WIDTH, HEIGHT);
+
+        // 4 gros flocons organiques dans la fenêtre (x=42..126, y=32..110)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(42, 32, 84, 78);
+        ctx.clip();
+        const flakes = [
+            { baseX: 56, speed: 1.5, phase: 0.4, r: 2.6, amp: 5.5, y0: 6 },
+            { baseX: 78, speed: 1.15, phase: 2.1, r: 3.1, amp: 4.5, y0: 34 },
+            { baseX: 98, speed: 1.8, phase: 4.0, r: 2.1, amp: 6.0, y0: 18 },
+            { baseX: 112, speed: 1.3, phase: 5.3, r: 2.8, amp: 4.0, y0: 56 },
+        ];
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        for (const fl of flakes) {
+            const fx = fl.baseX + Math.sin(frameIndex * 0.24 + fl.phase) * fl.amp;
+            const fy = 32 + ((fl.y0 + frameIndex * fl.speed) % 78);
+            ctx.beginPath();
+            ctx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Vrai feu animé du jeu dans la cheminée (cx=260, base=196)
+        const fpX = 260;
+        const fpBase = 196;
+        const flicker = 0.85 + 0.15 * Math.sin(frameIndex * 0.9);
+        const fireGlow = ctx.createRadialGradient(fpX, fpBase - 22, 6, fpX, fpBase - 22, 92 * flicker);
+        fireGlow.addColorStop(0, 'rgba(255, 165, 50, 0.34)');
+        fireGlow.addColorStop(1, 'rgba(255, 120, 20, 0)');
+        ctx.fillStyle = fireGlow;
+        ctx.beginPath();
+        ctx.arc(fpX, fpBase - 22, 92, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (fireSheet) {
+            const fIdx = Math.floor(frameIndex / 2) % 4;
+            const fw = fireSheet.width / 4;
+            const fh = fireSheet.height;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.drawImage(fireSheet, fIdx * fw, 0, fw, fh, fpX - 28, fpBase - 50, 56, 52);
+            ctx.restore();
+        }
+
+        // Petites boules scintillantes + étoile sur le sapin texturé du jeu
+        const ornaments = [
+            [448, 78, '#ef476f'], [468, 86, '#ffd166'], [440, 114, '#4cc9f0'],
+            [462, 122, '#ef476f'], [476, 116, '#ffd166'], [436, 150, '#ffd166'],
+            [456, 156, '#4cc9f0'], [476, 152, '#ef476f'],
+        ];
+        ornaments.forEach(([ox, oy, col], i) => {
+            const r = 2.8 + 0.6 * Math.sin(frameIndex * 0.35 + i);
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(ox, oy, r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        drawStar(ctx, 459, 34, 9, 4, 5, '#ffd166');
+        ctx.restore();
+        return;
+    }
+
     // Mur chaleureux en bois
     const wall = ctx.createLinearGradient(0, 0, 0, FLOOR_Y - 18);
     wall.addColorStop(0, '#432518');
@@ -300,16 +400,30 @@ function drawCozyLivingRoom(ctx, frameIndex) {
     ctx.beginPath();
     ctx.roundRect(42, 32, 84, 78, 6);
     ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(44, 34, 80, 74);
+    ctx.clip();
     ctx.fillStyle = '#fff5cc';
     ctx.beginPath();
     ctx.arc(104, 54, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    for (let i = 0; i < 6; i++) {
-        const sx = 50 + ((i * 19 + frameIndex * 2) % 68);
-        const sy = 40 + ((i * 17 + frameIndex * 3) % 60);
-        ctx.fillRect(sx, sy, 2, 2);
+    // Quelques gros flocons organiques avec balancement doux
+    const flakes = [
+        { baseX: 56, speed: 1.5, phase: 0.4, r: 2.6, amp: 5.5, y0: 6 },
+        { baseX: 78, speed: 1.15, phase: 2.1, r: 3.1, amp: 4.5, y0: 34 },
+        { baseX: 98, speed: 1.8, phase: 4.0, r: 2.1, amp: 6.0, y0: 18 },
+        { baseX: 112, speed: 1.3, phase: 5.3, r: 2.8, amp: 4.0, y0: 56 },
+    ];
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    for (const fl of flakes) {
+        const fx = fl.baseX + Math.sin(frameIndex * 0.24 + fl.phase) * fl.amp;
+        const fy = 32 + ((fl.y0 + frameIndex * fl.speed) % 78);
+        ctx.beginPath();
+        ctx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+        ctx.fill();
     }
+    ctx.restore();
     ctx.strokeStyle = '#d4a373';
     ctx.lineWidth = 4;
     ctx.strokeRect(42, 32, 84, 78);
@@ -319,24 +433,80 @@ function drawCozyLivingRoom(ctx, frameIndex) {
     ctx.stroke();
     ctx.restore();
 
-    // Guirlande lumineuse au mur
+    // Cheminée chaleureuse derrière les personnages (remplace la guirlande)
     ctx.save();
-    ctx.strokeStyle = '#2d6a4f';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(145, 22);
-    ctx.quadraticCurveTo(260, 48, 385, 22);
-    ctx.stroke();
-    for (let i = 0; i <= 8; i++) {
-        const t = i / 8;
-        const gx = 145 + t * 240;
-        const gy = 22 + Math.sin(t * Math.PI) * 18;
-        const glow = (i + Math.floor(frameIndex / 3)) % 2 === 0;
-        ctx.fillStyle = glow ? '#ffd166' : '#ef476f';
+    const fpX = 260;
+    const fpBase = FLOOR_Y - 18;
+    // Conduit de cheminée en brique
+    ctx.fillStyle = '#5c2d20';
+    ctx.fillRect(fpX - 42, 0, 84, fpBase - 78);
+    // Corps principal
+    ctx.fillStyle = '#733827';
+    ctx.fillRect(fpX - 56, fpBase - 82, 112, 82);
+    // Légères lignes de briques
+    ctx.strokeStyle = 'rgba(35, 14, 8, 0.35)';
+    ctx.lineWidth = 1;
+    for (let by = fpBase - 70; by < fpBase; by += 12) {
         ctx.beginPath();
-        ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(fpX - 56, by); ctx.lineTo(fpX + 56, by);
+        ctx.stroke();
     }
+    // Manteau en bois
+    ctx.fillStyle = '#8d5524';
+    ctx.beginPath();
+    ctx.roundRect(fpX - 64, fpBase - 90, 128, 12, 3);
+    ctx.fill();
+    ctx.fillStyle = '#b0703a';
+    ctx.fillRect(fpX - 62, fpBase - 89, 124, 3);
+
+    // Deux petites chaussettes de Noël accrochées
+    for (const [sx, col] of [[fpX - 44, '#d62828'], [fpX + 38, '#2a8754']]) {
+        ctx.fillStyle = col;
+        ctx.fillRect(sx, fpBase - 78, 8, 12);
+        ctx.beginPath();
+        ctx.ellipse(sx + 6, fpBase - 66, 6, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fbff';
+        ctx.fillRect(sx - 1, fpBase - 79, 10, 4);
+    }
+
+    // Foyer sombre
+    ctx.fillStyle = '#1a0c08';
+    ctx.beginPath();
+    ctx.roundRect(fpX - 30, fpBase - 54, 60, 54, [24, 24, 0, 0]);
+    ctx.fill();
+
+    // Halo chaud du feu
+    const flicker = 0.85 + 0.15 * Math.sin(frameIndex * 0.9);
+    const fireGlow = ctx.createRadialGradient(fpX, fpBase - 22, 6, fpX, fpBase - 22, 82 * flicker);
+    fireGlow.addColorStop(0, 'rgba(255, 165, 50, 0.36)');
+    fireGlow.addColorStop(1, 'rgba(255, 120, 20, 0)');
+    ctx.fillStyle = fireGlow;
+    ctx.beginPath();
+    ctx.arc(fpX, fpBase - 22, 82, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bûches
+    ctx.fillStyle = '#4a2511';
+    ctx.fillRect(fpX - 20, fpBase - 11, 40, 7);
+    ctx.fillRect(fpX - 15, fpBase - 15, 30, 6);
+
+    // Flammes animées
+    const drawFlame = (fx, fw, fh, color, sway) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(fx - fw, fpBase - 10);
+        ctx.quadraticCurveTo(fx - fw * 0.6, fpBase - 10 - fh * 0.6, fx + sway, fpBase - 10 - fh);
+        ctx.quadraticCurveTo(fx + fw * 0.6, fpBase - 10 - fh * 0.6, fx + fw, fpBase - 10);
+        ctx.closePath();
+        ctx.fill();
+    };
+    const s1 = Math.sin(frameIndex * 0.75) * 3;
+    const s2 = Math.cos(frameIndex * 0.95) * 2.5;
+    drawFlame(fpX, 17, 34 + Math.sin(frameIndex * 0.8) * 4, '#ff5400', s1);
+    drawFlame(fpX - 8, 10, 24 + Math.cos(frameIndex * 1.1) * 3, '#ff9e00', -s2);
+    drawFlame(fpX + 8, 10, 22 + Math.sin(frameIndex * 1.2) * 3, '#ff9e00', s2);
+    drawFlame(fpX, 9, 18 + Math.cos(frameIndex * 0.9) * 3, '#ffe066', s1 * 0.6);
     ctx.restore();
 
     // Parquet chaleureux
@@ -445,7 +615,7 @@ function drawZoomedItem(ctx, iconSheet, gift, cx, cy, zoomScale, frameIndex) {
     ctx.restore();
 }
 
-function drawBakedFx(ctx, fxSheet, fxKey, cx, cy, progress, drawSize = 160) {
+function drawBakedFx(ctx, fxSheet, fxKey, cx, cy, progress, drawSize = 160, passes = 1) {
     if (!fxSheet) return;
     const frameIdx = Math.max(0, Math.min(FX_FRAMES - 1, Math.floor(progress * FX_FRAMES)));
     const col = frameIdx % FX_COLS;
@@ -454,16 +624,19 @@ function drawBakedFx(ctx, fxSheet, fxKey, cx, cy, progress, drawSize = 160) {
     if (ADDITIVE_FX.has(fxKey)) {
         ctx.globalCompositeOperation = 'lighter';
     }
-    ctx.drawImage(
-        fxSheet,
-        col * FX_CELL, row * FX_CELL, FX_CELL, FX_CELL,
-        cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize
-    );
+    for (let i = 0; i < passes; i++) {
+        ctx.drawImage(
+            fxSheet,
+            col * FX_CELL, row * FX_CELL, FX_CELL, FX_CELL,
+            cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize
+        );
+    }
     ctx.restore();
 }
 
 function drawArtAnimation(ctx, art, fxSheet, cx, cy, progress) {
-    drawBakedFx(ctx, fxSheet, art.fx, cx, cy - 42, progress, 168);
+    const passes = ADDITIVE_FX.has(art.fx) ? 2 : 3;
+    drawBakedFx(ctx, fxSheet, art.fx, cx, cy - 58, progress, 320, passes);
 }
 
 function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
@@ -569,6 +742,31 @@ function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex, freez
             const hs = 6 + (i % 3) * 3;
             drawHeart(ctx, hx, hy, hs, i % 2 === 0 ? '#ff2e88' : '#ff85b3');
         }
+    } else if (statusId === 'disappointed') {
+        // Grosse goutte de sueur bleue + lignes de dépit verticales
+        const dropY = headTopY + 8 + ((frameIndex - 22) % 8) * 2.2;
+        const dropX = faceX + eyeSpread + 8;
+        ctx.fillStyle = '#4cc9f0';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(dropX, dropY - 7);
+        ctx.quadraticCurveTo(dropX + 6, dropY + 1, dropX, dropY + 6);
+        ctx.quadraticCurveTo(dropX - 6, dropY + 1, dropX, dropY - 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(110, 145, 200, 0.75)';
+        ctx.lineWidth = 1.8;
+        for (let i = 0; i < 3; i++) {
+            const lx = faceX - eyeSpread - 10 - i * 4;
+            const ly = headTopY + 2 + (i % 2) * 4;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx, ly + 14);
+            ctx.stroke();
+        }
     } else if (statusId === 'happy') {
         // Étoiles scintillantes et rotatives directement sur les yeux
         const pulse = 3.2 + Math.abs(Math.sin(frameIndex * 0.85)) * 3.0;
@@ -621,10 +819,12 @@ function drawRevealBanner(ctx, giverName, receiverName, giftName) {
 }
 
 async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
-    const [giverSprite, receiverSprite, iconSheet, artFxSheet, freezeFxSheet] = await Promise.all([
+    const [giverSprite, receiverSprite, iconSheet, bgImage, fireSheet, artFxSheet, freezeFxSheet] = await Promise.all([
         loadCharacterSprite(giverName),
         loadCharacterSprite(receiverName),
         loadIconSheet(),
+        loadBgImage(),
+        loadFireSheet(),
         gift.kind === 'art' ? loadFxSheet(gift.fx) : Promise.resolve(null),
         gift.status === 'gele' ? loadFxSheet('freeze') : Promise.resolve(null),
     ]);
@@ -634,17 +834,33 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
     const gif = GIFEncoder();
 
     const isArt = gift.kind === 'art';
+    const isEmpty = gift.kind === 'empty';
     const isAttackArt = isArt && gift.artType === 'attaque';
     const activeStatus = gift.status || null;
+    const appreciation = getAppreciation({ giverName, receiverName, gift });
 
     for (let f = 0; f < TOTAL_FRAMES; f++) {
         if (f % 4 === 0) await new Promise(setImmediate);
 
-        drawCozyLivingRoom(ctx, f);
+        // Zoom caméra léger pour se rapprocher des personnages
+        const camZoom = 1.24;
+        ctx.save();
+        ctx.translate(WIDTH / 2, 172);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-WIDTH / 2, -162);
+
+        drawCozyLivingRoom(ctx, f, bgImage, fireSheet);
+
+        // Assombrissement dramatique façon Trails pendant un Art
+        if (isArt && f >= 22) {
+            const artFade = Math.sin(Math.min(1, (f - 22) / 14) * Math.PI);
+            ctx.fillStyle = `rgba(10, 4, 22, ${(0.42 * artFade).toFixed(2)})`;
+            ctx.fillRect(-100, -100, WIDTH + 200, HEIGHT + 200);
+        }
 
         const walkT = Math.min(1, f / 9);
-        const giverX = Math.round(92 + walkT * 110);
-        const receiverX = 338;
+        let giverX = Math.round(122 + walkT * 88);
+        const receiverX = 328;
 
         const giverRun = giverSprite?.info?.run?.length ? giverSprite.info.run : [0];
         const giverIdle = giverSprite?.info?.idle?.length ? giverSprite.info.idle : [0];
@@ -654,12 +870,13 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         let receiverPose = receiverIdle[0];
 
         const giverWalking = f < 10;
-        const giverPose = giverWalking ? giverRun[f % giverRun.length] : giverIdle[0];
-        const giverDir = giverWalking ? DIR_RIGHT : DIR_DOWN_RIGHT;
+        let giverPose = giverWalking ? giverRun[f % giverRun.length] : giverIdle[0];
+        let giverDir = giverWalking ? DIR_RIGHT : DIR_DOWN_RIGHT;
 
-        // Réaction du receveur assis sur le tapis (toujours de face DIR_FRONT = 6)
+        // Réaction du receveur debout sur le tapis
         let rScaleX = 1;
         let rScaleY = 1;
+        let rBellyScaleX = 1;
         let rRotate = 0;
         let rAlpha = 1;
         let rTint = null;
@@ -673,8 +890,9 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
                 rTint = f % 2 === 0 ? 'rgba(255, 60, 60, 0.55)' : 'rgba(255, 255, 255, 0.45)';
             } else if (activeStatus === 'gourmand') {
                 const t = Math.min(1, (f - 22) / 6);
-                rScaleX = 1 + t * 0.42;
-                rScaleY = 1 - t * 0.08;
+                rScaleX = 1 + t * 0.48;
+                rBellyScaleX = 1 + t * 1.15;
+                rScaleY = 1 - t * 0.05;
             } else if (activeStatus === 'intoxique') {
                 rTint = 'rgba(85, 195, 65, 0.45)';
                 rRotate = Math.sin(f * 0.8) * 0.14;
@@ -685,7 +903,8 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
                 sceneOverlay = 'paralyse';
             } else if (activeStatus === 'sommeil') {
                 rRotate = Math.PI / 2;
-                rHop = -18;
+                rHop = 18;
+                rOffsetX = 16;
                 sceneOverlay = 'sommeil';
             } else if (activeStatus === 'mini') {
                 const t = Math.min(1, (f - 22) / 5);
@@ -711,11 +930,19 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
                 rTint = 'rgba(155, 93, 229, 0.35)';
             } else if (activeStatus === 'amoureux') {
                 const runT = Math.min(1, (f - 22) / 10);
-                rOffsetX = -Math.round(runT * 100);
+                // Le donneur recule vers la gauche pour rester visible hors de l'objet zoomé
+                giverX = Math.round(210 - runT * 74);
+                giverDir = DIR_RIGHT;
+                giverPose = runT < 1 ? giverRun[f % giverRun.length] : giverIdle[0];
+                rOffsetX = -Math.round(runT * 150);
                 receiverDir = DIR_LEFT;
                 receiverPose = runT < 1 ? receiverRun[f % receiverRun.length] : receiverIdle[0];
                 rHop = runT >= 1 ? Math.abs(Math.sin((f - 32) * 1.1)) * 8 : 0;
                 sceneOverlay = 'amoureux';
+            } else if (appreciation === 'disappointed') {
+                rScaleY = 0.94;
+                rTint = 'rgba(90, 120, 175, 0.22)';
+                sceneOverlay = 'disappointed';
             } else {
                 rHop = Math.abs(Math.sin((f - 22) * 0.9)) * 10;
                 sceneOverlay = 'happy';
@@ -738,6 +965,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
             hop: rHop,
             scaleX: rScaleX,
             scaleY: rScaleY,
+            bellyScaleX: rBellyScaleX,
             rotate: rRotate,
             alpha: rAlpha,
             tint: rTint,
@@ -774,11 +1002,29 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
             if (isArt) {
                 const artProg = Math.min(1, (f - 22) / 14);
                 drawArtAnimation(ctx, gift, artFxSheet, receiverX, RUG_Y, artProg);
+            } else if (isEmpty) {
+                // Petit nuage de poussière + "?" quand la boîte est vide
+                const puffT = Math.min(1, (f - 22) / 10);
+                ctx.save();
+                ctx.fillStyle = `rgba(210, 210, 210, ${Math.max(0, 0.75 - puffT * 0.5)})`;
+                ctx.beginPath();
+                ctx.arc(274 - puffT * 12, RUG_Y - 36 - puffT * 16, 6 + puffT * 4, 0, Math.PI * 2);
+                ctx.arc(286 + puffT * 12, RUG_Y - 34 - puffT * 18, 5 + puffT * 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('?', 280, RUG_Y - 48 - Math.sin(f * 0.4) * 3);
+                ctx.restore();
             } else {
                 const zoomT = Math.min(1, (f - 22) / 6);
                 const zoomScale = 1 + zoomT * 0.65;
                 drawZoomedItem(ctx, iconSheet, gift, 260, 118, zoomScale, f);
             }
+        }
+        ctx.restore(); // fin du zoom caméra (bannière nette par-dessus)
+
+        if (f >= 22) {
             drawRevealBanner(ctx, giverName, receiverName, gift.name);
         }
 

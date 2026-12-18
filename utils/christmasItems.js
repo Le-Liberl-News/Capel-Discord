@@ -15,7 +15,7 @@ const CURATED_GAME_SPECS = [
     { name: 'Poudre Zeram', status: null },
     { name: 'Roche zémurienne', status: null },
     { name: 'Harmonica de Joshua', status: null },
-    { name: 'Gospel original', status: 'robot' },
+    { name: 'Gospel original', status: null },
     { name: 'Strega-B1', status: null },
     { name: 'Talisman de Carnelia', status: 'amoureux' },
     { name: 'Ceinture de gladiateur', status: 'furax' },
@@ -101,8 +101,51 @@ const SKY_ARTS = [
     { kind: 'art', name: 'Crest', element: 'earth', artType: 'buff', fx: 'crest', status: null, description: 'Cible unique - Soutien : Enveloppe d’un bouclier doré protecteur.' },
 ];
 
+const EMPTY_GIFT = {
+    kind: 'empty',
+    name: 'Cadeau vide',
+    icon: null,
+    status: 'furax',
+    description: "Il n'y a absolument rien à l'intérieur… juste du papier froissé.",
+};
+
+const LOVED_BY_RECEIVER = {
+    Estelle: ['Strega-B1', 'Canne en bambou', 'Harmonica de Joshua', 'Photo de Joshua'],
+    Dorothy: ['Appareil photo orbal'],
+    Scherazard: ['Bière dorée de Grancel'],
+    Olivier: ['Bière dorée de Grancel'],
+    Kloe: ['Plume glacée de Sieg', 'Talisman de Carnelia'],
+    Tita: ['Appareil photo orbal', 'Cristal de données Z'],
+    'Professeur Russell': ['Cristal de données Z', 'Gospel original'],
+};
+
+const MUNDANE_ITEMS = new Set([
+    "Billet d'embarquement",
+    'Carnet de bracer novice',
+    'Uniforme de Jenis',
+    'PV 1',
+    'Chance',
+    'Action 3',
+]);
+
+const OUROBOROS = new Set(['Weissmann', 'Loewe', 'Luciola', 'Walter', 'Bleublanc', 'Campanella', 'Renne', 'Gilbert']);
+
+function getAppreciation({ giverName, receiverName, gift }) {
+    if (!gift || gift.kind === 'empty' || gift.status) return null;
+    if (gift.kind === 'art') return gift.artType === 'attaque' ? 'disappointed' : 'happy';
+    if (LOVED_BY_RECEIVER[receiverName]?.includes(gift.name)) return 'happy';
+    const giverEvil = OUROBOROS.has(giverName);
+    const receiverEvil = OUROBOROS.has(receiverName);
+    if (giverEvil !== receiverEvil && MUNDANE_ITEMS.has(gift.name)) return 'disappointed';
+    if (MUNDANE_ITEMS.has(gift.name)) {
+        const hash = (String(giverName).length * 17 + String(receiverName).length * 31 + gift.name.length) % 10;
+        return hash < 6 ? 'disappointed' : 'happy';
+    }
+    return 'happy';
+}
+
 function getAllItems() {
-    return [...GAME_ITEMS, ...loadLoreItems(), ...SKY_ARTS];
+    return [...GAME_ITEMS, ...loadLoreItems(), EMPTY_GIFT, ...SKY_ARTS];
 }
 
 const SKY_ITEMS = getAllItems();
@@ -117,10 +160,12 @@ module.exports = {
     SKY_ITEMS,
     GAME_ITEMS,
     LORE_ITEMS,
+    EMPTY_GIFT,
     SKY_ARTS,
     LORE_ITEMS_PATH,
     loadLoreItems,
     saveLoreItems,
     getAllItems,
+    getAppreciation,
     pickRandomGift,
 };

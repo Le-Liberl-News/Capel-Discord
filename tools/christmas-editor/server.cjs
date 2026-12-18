@@ -4,11 +4,26 @@ const path = require('node:path');
 const { URL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '../..');
-const { loadLoreItems, saveLoreItems, getAllItems } = require(path.join(ROOT, 'utils/christmasItems.js'));
-const { STATUS_DEFINITIONS, applyStatusToText } = require(path.join(ROOT, 'utils/christmasStatuses.js'));
-const { renderChristmasGiftGif } = require(path.join(ROOT, 'utils/christmasGiftGif.js'));
-const { renderAvatarWithSantaHat } = require(path.join(ROOT, 'utils/christmasHat.js'));
 const characters = require(path.join(ROOT, 'resources/pom/characters.json'));
+
+function loadModules() {
+    const names = [
+        'utils/christmasStatuses.js',
+        'utils/christmasHat.js',
+        'utils/christmasItems.js',
+        'utils/christmasGiftGif.js',
+    ];
+    for (const rel of names) {
+        const full = require.resolve(path.join(ROOT, rel));
+        delete require.cache[full];
+    }
+    return {
+        ...require(path.join(ROOT, 'utils/christmasItems.js')),
+        ...require(path.join(ROOT, 'utils/christmasStatuses.js')),
+        ...require(path.join(ROOT, 'utils/christmasGiftGif.js')),
+        ...require(path.join(ROOT, 'utils/christmasHat.js')),
+    };
+}
 
 const PORT = Number(process.env.PORT || 3456);
 const HTML_PATH = path.join(__dirname, 'index.html');
@@ -36,6 +51,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'GET' && url.pathname === '/api/data') {
+            const { loadLoreItems, getAllItems, STATUS_DEFINITIONS } = loadModules();
             return sendJson(res, 200, {
                 characters: Object.keys(characters).sort((a, b) => a.localeCompare(b, 'fr')),
                 loreItems: loadLoreItems(),
@@ -45,6 +61,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'POST' && url.pathname === '/api/lore') {
+            const { saveLoreItems, getAllItems } = loadModules();
             const body = JSON.parse(await readBody(req));
             if (!Array.isArray(body.items)) return sendJson(res, 400, { error: 'items must be an array' });
             const saved = saveLoreItems(body.items);
@@ -52,6 +69,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'GET' && url.pathname === '/api/preview-gif') {
+            const { getAllItems, renderChristmasGiftGif } = loadModules();
             const giver = url.searchParams.get('giver') || 'Estelle';
             const receiver = url.searchParams.get('receiver') || 'Tita';
             const index = Number(url.searchParams.get('index') || 0);
@@ -63,6 +81,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'GET' && url.pathname === '/api/preview-avatar') {
+            const { renderAvatarWithSantaHat } = loadModules();
             const name = url.searchParams.get('name') || 'Tita';
             const status = url.searchParams.get('status') || null;
             const partner = url.searchParams.get('partner') || null;
@@ -76,6 +95,7 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (req.method === 'GET' && url.pathname === '/api/preview-text') {
+            const { getAllItems, applyStatusToText } = loadModules();
             const giver = url.searchParams.get('giver') || 'Estelle';
             const receiver = url.searchParams.get('receiver') || 'Tita';
             const index = Number(url.searchParams.get('index') || 0);

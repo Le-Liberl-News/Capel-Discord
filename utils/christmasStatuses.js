@@ -81,7 +81,7 @@ const STATUS_DEFINITIONS = {
         label: 'Spectral',
         reaction: 'ghost',
         transformText(text) {
-            return `*oooh...* ${text.split('').join(' ')} *...oooh*`;
+            return text.split('').join(' ');
         },
     },
     amoureux: {

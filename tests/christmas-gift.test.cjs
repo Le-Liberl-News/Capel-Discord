@@ -13,11 +13,14 @@ const {
 } = require('../commands/cadeau.js');
 const { commands } = require('../utils/applicationCommands.js');
 
-test('SKY_ITEMS contains 30 game items, 10 lore items, and 20 arts', () => {
+test('SKY_ITEMS contains 30 game items, 10 lore items, 1 empty gift, and 20 arts', () => {
     assert.equal(GAME_ITEMS.length, 30);
     assert.equal(LORE_ITEMS.length, 10);
     assert.equal(SKY_ARTS.length, 20);
-    assert.equal(SKY_ITEMS.length, 60);
+    assert.equal(SKY_ITEMS.length, 61);
+    const gospel = GAME_ITEMS.find(i => i.name === 'Gospel original');
+    assert.equal(gospel.status, null);
+    assert.equal(applyStatusToText('Salut', 'fantome'), 'S a l u t');
     for (const item of SKY_ITEMS) {
         assert.ok(item.name && typeof item.name === 'string');
         assert.ok(item.description && typeof item.description === 'string');

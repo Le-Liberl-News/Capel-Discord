@@ -1,14 +1,14 @@
 [
   {
     "kind": "lore",
-    "name": "Bière dorée de Grancel",
+    "name": "Bière de Grancel",
     "icon": 14,
     "status": "ivre",
     "description": "Une pinte mousseuse brassée spécialement pour le réveillon à la capitale."
   },
   {
     "kind": "lore",
-    "name": "Boîte de chocolats d'Estelle",
+    "name": "Boîte de chocolats",
     "icon": 19,
     "status": "gourmand",
     "description": "Une boîte géante de truffes au lait offerte sans modération."
@@ -18,7 +18,7 @@
     "name": "Bûche de Noël douteuse d'Orvid",
     "icon": 20,
     "status": "intoxique",
-    "description": "Personne n'ose demander avec quels ingrédients de monstre elle a été préparée."
+    "description": "Personne n'ose demander avec quels ingrédients elle a été préparée."
   },
   {
     "kind": "lore",
@@ -32,7 +32,7 @@
     "name": "Bonbon pétillant au Septium",
     "icon": 37,
     "status": "paralyse",
-    "description": "Ça crépite sur la langue… et dans tout le système nerveux."
+    "description": "À vos risques et périls."
   },
   {
     "kind": "lore",
@@ -43,7 +43,7 @@
   },
   {
     "kind": "lore",
-    "name": "Manuel d'Orbment de la Fondation Centrale",
+    "name": "Manuel de la Fondation",
     "icon": 21,
     "status": "robot",
     "description": "Lecture si dense qu'on finit par penser en binaire."
@@ -53,20 +53,20 @@
     "name": "Pull moche tricoté par Cassius",
     "icon": 10,
     "status": "furax",
-    "description": "Il gratte tellement que même un Bracer de rang S perd son calme."
+    "description": "Il gratte."
   },
   {
     "kind": "lore",
-    "name": "Plume glacée de Sieg",
+    "name": "Plume de Sieg",
     "icon": 16,
     "status": "gele",
-    "description": "Un souffle hivernal venu du ciel de Liberl qui gèle tout sur son passage."
+    "description": "Un souffle hivernal venu du ciel du Liberl qui gèle tout sur son passage."
   },
   {
     "kind": "lore",
-    "name": "Poudre d'étoile de Campanella",
+    "name": "Poudre de Campanella",
     "icon": 38,
     "status": "fantome",
-    "description": "Un tour du Bouffon qui vous rend à moitié invisible."
+    "description": "Un tour qui vous rend à moitié invisible."
   }
 ]
