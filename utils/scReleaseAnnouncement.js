@@ -3,17 +3,19 @@
 // the bot is back if it was down, never again after (its id in .runtime/sc-release-announcement.json, and a nonce).
 const RELEASE_AT=Date.UTC(2026,11,18,17);
 const ANNOUNCEMENTS='915557045774716969';
-const TEXT=`@everyone
+// The installers' message (posted by the site's webhook, app/DownloadsMessage.php), in its channel.
+const INSTALLERS={channel:'1219535068121534505',message:'1573964663845294130'};
+function text(guild){return `@everyone
 
 Bonsoir à tous,
 
 Le patch français de **Trails in the Sky SC** est disponible !
 
-Pour l'installer, téléchargez notre installateur depuis ce salon : <#1219535068121534505>, lancez-le, choisissez Trails in the Sky SC et laissez-vous guider.
+Pour l'installer, téléchargez notre installateur depuis [ce message](https://discord.com/channels/${guild}/${INSTALLERS.channel}/${INSTALLERS.message}), lancez-le, choisissez Trails in the Sky SC et laissez-vous guider.
 
 En cas de problème, n'hésitez pas à nous décrire la situation dans le salon <#1218165356728684604>.
 
-Bon jeu à tous !`;
+Bon jeu à tous !`;}
 function createScReleaseAnnouncement({client,store,now=Date.now}){
  const state=store.load()||{};let running=false;
  return async function tick(){
@@ -21,7 +23,7 @@ function createScReleaseAnnouncement({client,store,now=Date.now}){
   running=true;
   try{
    const channel=await client.channels.fetch(ANNOUNCEMENTS);
-   const sent=await channel.send({content:TEXT,allowedMentions:{parse:['everyone']},nonce:'sc-release-20261218',enforceNonce:true});
+   const sent=await channel.send({content:text(channel.guildId),allowedMentions:{parse:['everyone']},nonce:'sc-release-20261218',enforceNonce:true});
    state.message=sent.id;store.save(state);
   }finally{running=false;}
  };
@@ -32,4 +34,4 @@ function scheduleScReleaseAnnouncement(options){
  options.client.once('clientReady',run);
  const timer=setInterval(run,1000);timer.unref();return timer;
 }
-module.exports={RELEASE_AT,ANNOUNCEMENTS,TEXT,createScReleaseAnnouncement,scheduleScReleaseAnnouncement};
+module.exports={RELEASE_AT,ANNOUNCEMENTS,INSTALLERS,text,createScReleaseAnnouncement,scheduleScReleaseAnnouncement};
