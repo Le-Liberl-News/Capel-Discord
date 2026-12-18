@@ -1,0 +1,2982 @@
+[
+  {
+    "name": "Canne rupture",
+    "description": "[FOR+120/POR+1]\nBâton d'entraînement. Assez puissant pour être utilisé en combat réel.",
+    "icon": 1
+  },
+  {
+    "name": "Canne gainée",
+    "description": "[FOR+130/POR+1]\nBâton de bois renforcé par une surcouche de fibre spéciale.",
+    "icon": 1
+  },
+  {
+    "name": "Canne impact",
+    "description": "[FOR+150/POR+1]\nBâton de bois hautement contendant grâce à son extrémité volumineuse.",
+    "icon": 1
+  },
+  {
+    "name": "Piquet de combat",
+    "description": "[FOR+180/POR+1]\nSobre bâton métallique d'une élégante forme effilée.",
+    "icon": 1
+  },
+  {
+    "name": "Canne céramique",
+    "description": "[FOR+220/POR+1]\nBâton renforcé en son bout par de la céramique d'une grande dureté.",
+    "icon": 1
+  },
+  {
+    "name": "Bâton Edel",
+    "description": "[FOR+270/POR+1]\nBâton métallique renforcé aux motifs décoratifs particulièrement travaillés.",
+    "icon": 1
+  },
+  {
+    "name": "Tringle rentable",
+    "description": "[FOR+150/POR+2]\nTrès longue perche polyvalente notamment utilisable comme arme.",
+    "icon": 1
+  },
+  {
+    "name": "Canne torsadée",
+    "description": "[FOR+320/POR+1]\nBâton Zeissien que la poignée vrillée rend facile à prendre en main.",
+    "icon": 1
+  },
+  {
+    "name": "Canne Valkyrie",
+    "description": "[FOR+370/POR+1]\nBâton antique remis en état. Le métal qui le compose a l'éclat d'un miroir.",
+    "icon": 1
+  },
+  {
+    "name": "Bâton de bravoure",
+    "description": "[FOR+415/POR+1]\nArme antique destructrice capable de briser le roc et de faire trembler les terres.",
+    "icon": 1
+  },
+  {
+    "name": "Bâton d'ébène",
+    "description": "[FOR+136/POR+1]\nBâton finement taillé à partir d'un bois noir.",
+    "icon": 1
+  },
+  {
+    "name": "Perche aux 5 anneaux",
+    "description": "[FOR+160/POR+1]\nBâton de bois réputé pour l'usage qu'en feraient les moines combattants orientaux.",
+    "icon": 1
+  },
+  {
+    "name": "Bâton adamantin",
+    "description": "[FOR+240/POR+1]\nBâton extrêmement tape-à-l'œil au manche enchassé de diamant.",
+    "icon": 1
+  },
+  {
+    "name": "Perche aux 7 anneaux",
+    "description": "[FOR+295/POR+1]\nBâton oriental dont les motifs représentent les divinités célestes et telluriques.",
+    "icon": 1
+  },
+  {
+    "name": "Bâton arhat",
+    "description": "[FOR+335/POR+1]\nLong bâton gravé sur toute sa surface de caractères orientaux.",
+    "icon": 1
+  },
+  {
+    "name": "Arme Qilin",
+    "description": "[FOR+480/POR+1]\nBâton mystique fait d'un métal raffiné inconnu. Il projette une lumière dorée.",
+    "icon": 1
+  },
+  {
+    "name": "Couteaux de poche",
+    "description": "[FOR+270]\nCouteaux de combat pliables. Malgré leur petite taille, ils sont ravageurs.",
+    "icon": 2
+  },
+  {
+    "name": "Karambits",
+    "description": "[FOR+320]\nCouteaux à la lame incurvée, au tranchant acéré et à la maîtrise complexe.",
+    "icon": 2
+  },
+  {
+    "name": "Arpenteurs",
+    "description": "[FOR+370]\nDagues forgées de la lame au pommeau dans un acier particulier.",
+    "icon": 2
+  },
+  {
+    "name": "Estoqueurs astraux",
+    "description": "[FOR+415]\nÉpées jumelles à l'éclat bleuté pouvant fendre sans peine n'importe quel métal.",
+    "icon": 2
+  },
+  {
+    "name": "Pelletiers",
+    "description": "[FOR+120]\nPetites armes d'assassinat destinées à transpercer des gorges humaines.",
+    "icon": 2
+  },
+  {
+    "name": "Vengeurs",
+    "description": "[FOR+330]\nÉpées jumelles forgées dans un métal léger comme l'air et noir comme le jais.",
+    "icon": 2
+  },
+  {
+    "name": "Phé & Nix",
+    "description": "[FOR+500]\nÉpées mystiques faites d'un métal raffiné inconnu, projetant une lumière dorée.",
+    "icon": 2
+  },
+  {
+    "name": "Couteaux multifonctions",
+    "description": "[FOR+350/PRC+10]\nCouteaux utilitaires aux usages multiples. Leur petitesse les rend très maniables.",
+    "icon": 2
+  },
+  {
+    "name": "Python",
+    "description": "[FOR+130/POR+2]\nFouet rendu très contendant par le fil de fer logé dans sa lanière.",
+    "icon": 3
+  },
+  {
+    "name": "Glaive éthéré",
+    "description": "[FOR+130/POR+2]\nFouet large à la forme originale. Optimisé pour les coups horizontaux.",
+    "icon": 3
+  },
+  {
+    "name": "Armement de chaînes",
+    "description": "[FOR+180/POR+2]\nFouet fait d'une chaîne parsemée d'épines métalliques.",
+    "icon": 3
+  },
+  {
+    "name": "Éclair",
+    "description": "[FOR+220/POR+2]\nFouet fin fabriqué à partir de fils de métal tressés.",
+    "icon": 3
+  },
+  {
+    "name": "Sturm",
+    "description": "[FOR+270/POR+2]\nFouet fiché d'un bout de métal fendant l'air. Ses trajectoires sont imprévisibles.",
+    "icon": 3
+  },
+  {
+    "name": "Ceinture en chaîne",
+    "description": "[FOR+210/POR+3]\nÉquipement à mettre autour de la taille. Sa longueur lui octroit le statut d'arme.",
+    "icon": 3
+  },
+  {
+    "name": "Épée Galient",
+    "description": "[FOR+320/POR+2]\nFouet fait de petites lames assemblées en accordéon.",
+    "icon": 3
+  },
+  {
+    "name": "Dendrobium",
+    "description": "[FOR+370/POR+2]\nFouet mécanique constitué de segments répondant au doigt et à l'œil à l'usager.",
+    "icon": 3
+  },
+  {
+    "name": "Rosenkrantz",
+    "description": "[FOR+415/POR+2]\nArme antique faite d'un assemblage de lames cruciformes.",
+    "icon": 3
+  },
+  {
+    "name": "Crocs lupins",
+    "description": "[FOR+240/POR+2]\nFouet de cuir dont ressortent une myriade de petites pointes métalliques.",
+    "icon": 3
+  },
+  {
+    "name": "Crocs draconiques",
+    "description": "[FOR+340/POR+2]\nFouet planté de crocs de bête antique sur sa large extrémité.",
+    "icon": 3
+  },
+  {
+    "name": "Fouet Sirius",
+    "description": "[FOR+480/POR+2]\nFouet mystique fait d'un métal raffiné inconnu. Il projette une lumière dorée.",
+    "icon": 3
+  },
+  {
+    "name": "Zero Shot α",
+    "description": "[FOR+135/POR+4]\nArme expérimentale basse pression du CTZ. Dans ses derniers tests.",
+    "icon": 4
+  },
+  {
+    "name": "Phantom",
+    "description": "[FOR+122/POR+4]\nRevolver orbal extrêmement silencieux développé par Reinford en Érébonia.",
+    "icon": 4
+  },
+  {
+    "name": "Gray Wolf",
+    "description": "[FOR+150/POR+4]\nRevolver orbal à la structure solide développé par Verne en Calvard.",
+    "icon": 4
+  },
+  {
+    "name": "Salamander",
+    "description": "[FOR+180/POR+4]\nLong revolver orbal haute pression développé par Verne en Calvard.",
+    "icon": 4
+  },
+  {
+    "name": "Dragoon",
+    "description": "[FOR+220/POR+4]\nRevolver orbal développé par Verne en Calvard pour la cavalerie d'assaut.",
+    "icon": 4
+  },
+  {
+    "name": "Zero Shot",
+    "description": "[FOR+270/POR+4]\nRevolver orbal dernier cri du CTZ équipé d'un orbement très moderne.",
+    "icon": 4
+  },
+  {
+    "name": "Zero Shot (X)",
+    "description": "[FOR+95/POR+3/VIT-2]\nArme expérimentale développée par le CTZ. Dure à manipuler.",
+    "icon": 4
+  },
+  {
+    "name": "Eternity",
+    "description": "[FOR+480/POR+4]\nPistolet mystique fait d'un métal raffiné inconnu. Il projette une lumière dorée.",
+    "icon": 4
+  },
+  {
+    "name": "Cyclops",
+    "description": "[FOR+370/POR+4]\nArme photonique antique remise en état. Envoie des lasers de haute densité.",
+    "icon": 4
+  },
+  {
+    "name": "Revolter",
+    "description": "[FOR+415/POR+4]\nArme antique d'énergie pure jouissant d'une puissance de feu écrasante.",
+    "icon": 4
+  },
+  {
+    "name": "Stinger II",
+    "description": "[FOR+130/POR+4]\nVersion améliorée du modèle à succès de Reinford en Érébonia.",
+    "icon": 4
+  },
+  {
+    "name": "Trickster",
+    "description": "[FOR+200/POR+4]\nPetit revolver orbal de poche développé par Reinford en Érébonia.",
+    "icon": 4
+  },
+  {
+    "name": "Phantom II",
+    "description": "[FOR+285/POR+4]\nL'héritier du Phantom. Il en reprend la forme en améliorant ses performances.",
+    "icon": 4
+  },
+  {
+    "name": "Sabre",
+    "description": "[FOR+130]\nÉpée fine, simple à manier. Tranche aussi bien qu'elle perce.",
+    "icon": 5
+  },
+  {
+    "name": "Sinclair",
+    "description": "[FOR+150]\nÉpée longue légèrement incurvée rappelant une silhouette féminine.",
+    "icon": 5
+  },
+  {
+    "name": "Sabre long",
+    "description": "[FOR+180]\nÉpée longue et large que portaient autrefois les membres de la haute noblesse.",
+    "icon": 5
+  },
+  {
+    "name": "Vierge",
+    "description": "[FOR+220]\nÉpée protectrice pour jeune fille noble. Décorée d'argent, symbole de pureté.",
+    "icon": 5
+  },
+  {
+    "name": "Lame-rune",
+    "description": "[FOR+270]\nÉpée longue traditionnelle gravée de mots de bénédiction sur sa lame.",
+    "icon": 5
+  },
+  {
+    "name": "Tsukuyomi",
+    "description": "[FOR+480]\nÉpée mystique faite d'un métal raffiné inconnu. Elle projette une lumière dorée.",
+    "icon": 5
+  },
+  {
+    "name": "Sabre de bataille",
+    "description": "[FOR+320]\nÉpée longue de conception récente, et armement officiel de la Garde royale.",
+    "icon": 5
+  },
+  {
+    "name": "Céleste",
+    "description": "[FOR+370]\nÉpée royale d'un forgeron célèbre des temps anciens, propriété des Auslese.",
+    "icon": 5
+  },
+  {
+    "name": "Septentrion",
+    "description": "[FOR+415]\nÉpée à la lame de feu. Les étoiles sur son pommeau représentent le septium.",
+    "icon": 5
+  },
+  {
+    "name": "Arondight",
+    "description": "[FOR+290]\nÉpée fidèle d'un grand chevalier. On peut supposer qu'elle date de l'ère antique.",
+    "icon": 5
+  },
+  {
+    "name": "Caledfwlch",
+    "description": "[FOR+355]\nÉpée légendaire pouvant transpercer la roche, disparue pendant des siècles.",
+    "icon": 5
+  },
+  {
+    "name": "Claymore",
+    "description": "[FOR+140]\nÉpée à deux mains à la poignée en forme de croix. Large mais acérée.",
+    "icon": 6
+  },
+  {
+    "name": "Schweitzer",
+    "description": "[FOR+160]\nÉpée large partiellement à double-tranchant, partiellement à simple-tranchant.",
+    "icon": 6
+  },
+  {
+    "name": "Tranchant dynastique",
+    "description": "[FOR+190]\nÉpée à deux mains à lame géante. Ses attaques profitent de la force centrifuge.",
+    "icon": 6
+  },
+  {
+    "name": "Armement tranchant",
+    "description": "[FOR+230]\nÉpée à deux mains à laquelle est rattaché un protège-bras mécanique.",
+    "icon": 6
+  },
+  {
+    "name": "Briseur d'ogre",
+    "description": "[FOR+280]\nÉpée large et grossière plus apte à écraser qu'à trancher.",
+    "icon": 6
+  },
+  {
+    "name": "Grand couperet",
+    "description": "[FOR+435/DÉP-2/VIT-3]\nCouteau énorme utilisé pour hacher la viande. Vraiment très lourd.",
+    "icon": 6
+  },
+  {
+    "name": "Transgrammeur",
+    "description": "[FOR+330]\nÉpée à deux mains massive, donc difficile à manier, mais réellement dévastatrice.",
+    "icon": 6
+  },
+  {
+    "name": "Xeno-fendeuse",
+    "description": "[FOR+380]\nÉpée à deux mains équipée d'une moteur provoquant des micro-tremblements.",
+    "icon": 6
+  },
+  {
+    "name": "Épée du roi lion",
+    "description": "[FOR+435]\nÉpée large sculptée d'un lion sur son pommeau et dotée d'une lame flamboyante.",
+    "icon": 6
+  },
+  {
+    "name": "Éclair grondant",
+    "description": "[FOR+240]\nÉpée à deux mains à lame bien fournie. Fait gronder l'air lors des attaques.",
+    "icon": 6
+  },
+  {
+    "name": "Épée de nohval",
+    "description": "[FOR+345]\nÉpée à deux mains massive enchassée de septium noir sur sa poignée.",
+    "icon": 6
+  },
+  {
+    "name": "Dévoreuse de démon",
+    "description": "[FOR+500]\nÉpée large mystique faite d'un métal raffiné inconnu, projettant une lumière dorée.",
+    "icon": 6
+  },
+  {
+    "name": "Fuujin-Raijin",
+    "description": "[FOR+340/POR+1]\nLance dépassant la taille d'un homme. Gravée de figures divines orientales.",
+    "icon": 26
+  },
+  {
+    "name": "P-07",
+    "description": "[FOR+165/POR+3/Zone (P)]\nCanon orbal fabriqué par le CTZ avec pour argument de vente sa taille compacte.",
+    "icon": 7
+  },
+  {
+    "name": "Lanceur S",
+    "description": "[FOR+195/POR+3/Zone (P)]\nCanon orbal récent. Son petit calibre cache un haut potentiel destructeur.",
+    "icon": 7
+  },
+  {
+    "name": "G-01",
+    "description": "[FOR+235/POR+3/Zone (P)]\nCanon orbal haut de gamme issu d'une amélioration de la série P.",
+    "icon": 7
+  },
+  {
+    "name": "Lanceur T",
+    "description": "[FOR+285/POR+3/Zone (P)]\nCanon orbal aux performances améliorées par le renforcement de son orbement.",
+    "icon": 7
+  },
+  {
+    "name": "Kowloon",
+    "description": "[FOR+500/POR+3/Zone (M)]\nCanon mystique fait d'un métal raffiné inconnu, projettant une lumière dorée.",
+    "icon": 7
+  },
+  {
+    "name": "G-02",
+    "description": "[FOR+335/POR+3/Zone (P)]\nAmélioration « brut de décoffrage » du G-01 par le professeur Russell.",
+    "icon": 7
+  },
+  {
+    "name": "Météo-destructeur",
+    "description": "[FOR+385/POR+3/Zone (S)]\nArme électromagnétique antique remise en état. Projette du plasma comprimé.",
+    "icon": 7
+  },
+  {
+    "name": "Ouvrage Ω",
+    "description": "[FOR+435/POR+3/Zone (M)]\nArme mystérieuse de la civilisation antique. Capable de désintégrer l'espace-même.",
+    "icon": 7
+  },
+  {
+    "name": "Intercepteur mécanique",
+    "description": "[FOR+175/POR+3/Zone (M)]\nCanon orbal expérimental développé par le CTZ pour les attaques de zone.",
+    "icon": 7
+  },
+  {
+    "name": "Armement destructeur",
+    "description": "[FOR+300/POR+4/Zone (P)]\nCanon orbal à haute portée développé par Reinford en Érébonia.",
+    "icon": 7
+  },
+  {
+    "name": "Canon tempête",
+    "description": "[FOR+350/POR+3/Zone (M)]\nArme à feu de conception antique. Domine avec diligence des zones étendues.",
+    "icon": 7
+  },
+  {
+    "name": "Épée d'escrime",
+    "description": "[FOR+120]\nÉpée droite inséparable des entraînements aux fondamentaux de l'escrime.",
+    "icon": 11
+  },
+  {
+    "name": "Seiryuu",
+    "description": "[FOR+360]\nÉpée large au fil acéré, optimisée pour les coups verticaux.",
+    "icon": 11
+  },
+  {
+    "name": "Ceste lourd",
+    "description": "[FOR+190]\nGantelets de combat recouverts d'un épais cuir bestial.",
+    "icon": 8
+  },
+  {
+    "name": "Poing armé",
+    "description": "[FOR+235]\nGantelets pourvus de dents de scie au niveau des phalanges.",
+    "icon": 8
+  },
+  {
+    "name": "Bras destructeur",
+    "description": "[FOR+290]\nGantelets à l'impact renforcé par de multiples plaques de métal superposées.",
+    "icon": 8
+  },
+  {
+    "name": "Sahasrabhuja",
+    "description": "[FOR+510]\nGantelets mystiques faits d'un métal raffiné inconnu, projettant une lumière dorée.",
+    "icon": 8
+  },
+  {
+    "name": "Bras de géant",
+    "description": "[FOR+340]\nGantelets de robustesse extrême, au dépit de la liberté de mouvement des doigts.",
+    "icon": 8
+  },
+  {
+    "name": "Hécatonchire",
+    "description": "[FOR+395]\nGantelets mécaniques antiques remis en état. Leur force de frappe est explosive.",
+    "icon": 8
+  },
+  {
+    "name": "Briarées",
+    "description": "[FOR+445]\nGantelets antiques composés d'organismes se fondant au bras du combattant.",
+    "icon": 8
+  },
+  {
+    "name": "Gantelet d'argent",
+    "description": "[FOR+205]\nGantelets argentés orientaux. Leur ouvrage fin évite toute entrave sur les doigts.",
+    "icon": 8
+  },
+  {
+    "name": "Griffes de Byakko",
+    "description": "[FOR+305]\nGantelets pourvus de griffes déchireuses d'armure au niveau des phalanges.",
+    "icon": 8
+  },
+  {
+    "name": "Carapace Genbu",
+    "description": "[FOR+355]\nGantelets antiques gravés du motif d'une bête divine de la mythologie orientale.",
+    "icon": 8
+  },
+  {
+    "name": "Armement croisé",
+    "description": "[FOR+110/POR+3]\nArc semi-automatique de taille moyenne doté d'un levier pour tendre la corde.",
+    "icon": 9
+  },
+  {
+    "name": "Pléïades",
+    "description": "[FOR+480/POR+5]\nArc mystique fait d'un métal raffiné inconnu. Il projette une lumière dorée.",
+    "icon": 9
+  },
+  {
+    "name": "Tireur aérien",
+    "description": "[FOR+180/POR+4]\nArc moderne expulsant les flèches par air compressé. Production Verne (Calvard).",
+    "icon": 9
+  },
+  {
+    "name": "Arbalète",
+    "description": "[FOR+210/POR+4]\nGrand arc populaire des guerres féodale du Moyen-Âge. Tire aussi des pierres.",
+    "icon": 9
+  },
+  {
+    "name": "Winch",
+    "description": "[FOR+270/POR+4]\nÉquipement spécial des assassins de la Société. Absolument silencieux.",
+    "icon": 9
+  },
+  {
+    "name": "Armement composite",
+    "description": "[FOR+320/POR+4]\nArc automatique conçu par le CTZ à partir de matériaux composites.",
+    "icon": 9
+  },
+  {
+    "name": "Sylphide",
+    "description": "[FOR+370/POR+5]\nArc automatique antique remis en état. Ses projectiles frôlent le mur du son.",
+    "icon": 9
+  },
+  {
+    "name": "Dominion",
+    "description": "[FOR+415/POR+5]\nArme de tir de la civilisation antique. Envoie des sphères d'énergie pure.",
+    "icon": 9
+  },
+  {
+    "name": "Arc Suzaku",
+    "description": "[FOR+345/POR+5]\nArc antique gravé du motif d'une bête divine de la mythologie orientale.",
+    "icon": 9
+  },
+  {
+    "name": "Gilet",
+    "description": "[DÉF+5]\nVeste en cuir doux et de qualité.",
+    "icon": 10
+  },
+  {
+    "name": "Gilet renforcé",
+    "description": "[DÉF+10/RÉS+2]\nVeste équipée d'une plaque de fer pectorale qui octroie davantage de protection.",
+    "icon": 10
+  },
+  {
+    "name": "Manteau de cuir",
+    "description": "[DÉF+25/RÉS+2]\nManteau robuste, taillé sur mesure dans un cuir épais.",
+    "icon": 10
+  },
+  {
+    "name": "Cuirasse",
+    "description": "[DÉF+45/RÉS+4]\nGilet de protection aux nombreuses petites plaques de fer.",
+    "icon": 10
+  },
+  {
+    "name": "Veste en métal",
+    "description": "[DÉF+75/RÉS+4]\nProtection réalisée à partir de fibres métalliques tressées.",
+    "icon": 10
+  },
+  {
+    "name": "Manteau blindé",
+    "description": "[DÉF+100/RÉS+6]\nTenue faite d'un matériau spécialement traité.",
+    "icon": 10
+  },
+  {
+    "name": "Tenue de chasse",
+    "description": "[DÉF+12/RÉS+2]\nProtection faite à partir de peau de bête.",
+    "icon": 10
+  },
+  {
+    "name": "Cotte de mailles",
+    "description": "[DÉF+30/RÉS+4]\nProtection faite de mailles entrelacées.",
+    "icon": 10
+  },
+  {
+    "name": "Tenue de combat",
+    "description": "[DÉF+50/RÉS+6]\nTenue rembourrée en plusieurs endroits pour mieux absorber les chocs.",
+    "icon": 10
+  },
+  {
+    "name": "Manteau noir",
+    "description": "[DÉF+80/RÉS+8]\nProduit du CTZ. Efficace contre les armes blanches.",
+    "icon": 10
+  },
+  {
+    "name": "Réfracteur",
+    "description": "[DÉF+105/RÉS+10]\nTenue munie d'une fibre spéciale qui protège des arts.",
+    "icon": 10
+  },
+  {
+    "name": "Tenue de travail",
+    "description": "[DÉF+50]\nCombinaison de travail en tissu épais qui ne rétrécit pas au lavage.",
+    "icon": 10
+  },
+  {
+    "name": "Armure royale",
+    "description": "[DÉF+120/RÉS+10/Pour hommes]\nProtection portée par les chevaliers d'antan. Appréciée pour son pouvoir défensif.",
+    "icon": 10
+  },
+  {
+    "name": "Robe de valkyrie",
+    "description": "[DÉF+120/RÉS+10/Pour femmes]\nTenue portée autrefois par les femmes pour combattre auprès des chevaliers.",
+    "icon": 10
+  },
+  {
+    "name": "Gilet en fibres",
+    "description": "[DÉF+125]\nUn gilet solide tissé à partir de fibres spéciales.",
+    "icon": 10
+  },
+  {
+    "name": "Veste renforcée",
+    "description": "[DÉF+140/RÉS+2]\nUne veste de combat renforcée par des fibres de métal tressées.",
+    "icon": 10
+  },
+  {
+    "name": "Combinaison en fibre",
+    "description": "[DÉF+160/RÉS+4]\nCombinaison défensive tissée à partir d'une fibre spéciale.",
+    "icon": 10
+  },
+  {
+    "name": "Manteau à céramique",
+    "description": "[DÉF+200/RÉS+6/VIT+5]\nManteau militaire à la poitrine renforcée d'une plaque en céramique.",
+    "icon": 10
+  },
+  {
+    "name": "Protection armée",
+    "description": "[DÉF+250/RÉS+8]\nVêtement défensif moderne absorbant les chocs dans sa matière expansée.",
+    "icon": 10
+  },
+  {
+    "name": "Cuir renforcé",
+    "description": "[DÉF+100]\nManteau où la poitrine est renforcée d'un cuir épais.",
+    "icon": 10
+  },
+  {
+    "name": "Armure Ceram",
+    "description": "[DÉF+310/RÉS+12/ESQ+10]\nArmure renforcée par un revêtement de résine. Légère, elle préserve l'agilité.",
+    "icon": 10
+  },
+  {
+    "name": "Combinaison draconique",
+    "description": "[DÉF+350/RÉS+50]\nCombinaison faite dans une matière très résistante aux arts.",
+    "icon": 10
+  },
+  {
+    "name": "Réfracteur II",
+    "description": "[DÉF+370/RÉS+14]\nManteau excellant en matière de résistance aux arts.",
+    "icon": 10
+  },
+  {
+    "name": "Combinaison Gaïa",
+    "description": "[DÉF+425/RÉS+25/FOR+10/ART+10/PRC+20/ESQ+5]\nHabit miraculeux octroyant à son porteur la puissance du septium terrestre.",
+    "icon": 10
+  },
+  {
+    "name": "Panzer Jagd",
+    "description": "[DÉF+455/RÉS+40/ESQ-5/DÉP-1/VIT-5]\nTenue cuirassée des Treize Ateliers. Très lourde, mais sa défense est sans faille.",
+    "icon": 10
+  },
+  {
+    "name": "Costume de chat",
+    "description": "[DÉF+5/VIT+5]\nCostume tout doux avec une mignonne petite clochette attachée au cou.",
+    "icon": 10
+  },
+  {
+    "name": "Défense astrale",
+    "description": "[DÉF+555/RÉS+50]\nTenue protectrice mystérieuse retrouvée par les bracers dans une ruine antique.",
+    "icon": 10
+  },
+  {
+    "name": "Bottes de cuir",
+    "description": "[DÉF+2]\nBottes en cuir tanné. Légères et souples.",
+    "icon": 12
+  },
+  {
+    "name": "Crampons",
+    "description": "[DÉF+5]\nChaussures munies de pointes cloutées fixées à la semelle.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussures de travail",
+    "description": "[DÉF+8/DÉP+1]\nModèle robuste et de qualité pour les ouvriers.",
+    "icon": 12
+  },
+  {
+    "name": "Crampons double",
+    "description": "[DÉF+12/DÉP+1]\nChaussures munies de pointes cloutés fixés à la semelle.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes artisanales",
+    "description": "[DÉF+20/DÉP+2]\nModèle conçu pour supporter les entraînements les plus extrêmes.",
+    "icon": 12
+  },
+  {
+    "name": "Composites",
+    "description": "[DÉF+30/DÉP+2]\nBottes fabriquées avec des matériaux résistants.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussures tressées",
+    "description": "[DÉF+7/DÉP+1]\nModèle fait de matériaux naturel. Léger et résistant.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-R",
+    "description": "[DÉF+10/DÉP+1]\nModèle de référence des chaussures de la marque Strega.",
+    "icon": 12
+  },
+  {
+    "name": "Rangers",
+    "description": "[DÉF+15/DÉP+2]\nBottes de service des soldats de l'Armée Royale.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes d'Atlas",
+    "description": "[DÉF+35/DÉP+3/Pour hommes]\nChaussures faites de fibres métalliques. Incroyablement légères.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes sylphéennes",
+    "description": "[DÉF+35/DÉP+3/Pour femmes]\nBottes mystérieuses qui donnent l'impression de marcher sur des nuages.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes trouées",
+    "description": "[DÉF+1/DÉP+3]\nMystérieusement attirées par les hameçons. Difficile de faire plus aéré.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-α",
+    "description": "[DÉF+10/DÉP+2]\nChaussures de la CTZ en phase d'essai.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-β",
+    "description": "[DÉF+25/DÉP+2]\nDernier modèle des chaussures de la marque Strega.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-J",
+    "description": "[DÉF+6/DÉP+1]\nModèle junior des chaussures de la marque Strega.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussures de sécurité",
+    "description": "[DÉF+12]\nChaussures résistantes, parfaites pour les travaux intensifs.",
+    "icon": 12
+  },
+  {
+    "name": "Crampons métalliques",
+    "description": "[DÉF+40/DÉP+1]\nChaussures équipées de crampons métalliques. L'intérieur est très confortable.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes en fibres",
+    "description": "[DÉF+50/DÉP+1]\nBottes protectrices en fibre spéciale. Préservation des pieds garantie.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-F",
+    "description": "[DÉF+60/DÉP+1]\nNouveauté Strega. Issues d'une collaboration avec le CTZ.",
+    "icon": 12
+  },
+  {
+    "name": "Crampons armés",
+    "description": "[DÉF+90/DÉP+1]\nÉquipement gardant la jambe stable grâce à un fermoir solidement ancré.",
+    "icon": 12
+  },
+  {
+    "name": "Crampons céramiques",
+    "description": "[DÉF+130/DÉP+1]\nCrampons de combat renforcés d'une coque céramique.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes renforcées",
+    "description": "[DÉF+30/DÉP+1]\nBottes de cuir renforcées par une plaque de métal sur leur empeigne.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-G",
+    "description": "[DÉF+150/DÉP+2]\nProduit deluxe de Strega. Confèrent une vitesse de course foudroyante.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussures draconiques",
+    "description": "[DÉF+170/DÉP+5/VIT+3]\nChaussures étranges couvertes d'écailles. Améliorent les réflexes.",
+    "icon": 12
+  },
+  {
+    "name": "Composites II",
+    "description": "[DÉF+200/DÉP+2]\nChaussure protectives de haut standard riches en matériaux modernes.",
+    "icon": 12
+  },
+  {
+    "name": "Promethées",
+    "description": "[DÉF+220/DÉP+4/VIT+5/ART+30/RÉS+10/ESQ+5]\nÉquipement antique style botte. Étend un champ de protection autour des pieds.",
+    "icon": 12
+  },
+  {
+    "name": "Brodequins Jagd",
+    "description": "[DÉF+180/DÉP+5/VIT+5/PRC-10/ESQ+5]\nChaussures mécanisées des Treize Ateliers. Augmente la vitesse à outrance.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussons coussinets",
+    "description": "[DÉF+1/DÉP+2/ESQ+2]\nChaussons féériques aux semelles semblables à des coussinets de chat.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-B1",
+    "description": "[DÉF+200/DÉP+10]\nSneakers suprêmes de Strega. Modèle destiné aux bracers.",
+    "icon": 12
+  },
+  {
+    "name": "Bijou argenté",
+    "description": "[Protège du poison] \nBoucle d'oreille en argent bénie par la Déesse Aidios.",
+    "icon": 13
+  },
+  {
+    "name": "Briquet",
+    "description": "[Protège du gel]\nPrisé des bracers qui arpentent les zones froides.",
+    "icon": 13
+  },
+  {
+    "name": "Bague mirage",
+    "description": "[Protège de la pétrification]\nMystérieuse bague incrustée d'un joyau arc-en-ciel.",
+    "icon": 13
+  },
+  {
+    "name": "Bracelet noir",
+    "description": "[Protège du sommeil] \nUn bracelet en cuir qui stimule un point de pression.",
+    "icon": 13
+  },
+  {
+    "name": "Choker glamour",
+    "description": "[Protège du silence] \nCollier qui dissipe les effets empêchant d'utiliser les arts.",
+    "icon": 13
+  },
+  {
+    "name": "Bracelet blanc",
+    "description": "[Protège de la cécité] \nBracelet émettant une lumière empêchant l'aveuglement.",
+    "icon": 13
+  },
+  {
+    "name": "Bijou nacré",
+    "description": "[Protège de l'entrave] \nBoucle d'oreille sertie d'une pierre précieuse orientale.",
+    "icon": 13
+  },
+  {
+    "name": "Collier de lys",
+    "description": "[Protège de la confusion] \nCollier dont émane un parfum floral aux effets apaisants.",
+    "icon": 13
+  },
+  {
+    "name": "Broche de plume",
+    "description": "[Protège de l'étourdissement] \nBroche décorée d'une plume d'un bleu éclatant.",
+    "icon": 13
+  },
+  {
+    "name": "Collier mortuaire",
+    "description": "[Protège de la mort subite]\nPendentif en os avec un crâne gravé sur sa surface.",
+    "icon": 13
+  },
+  {
+    "name": "Jambelet",
+    "description": "[Protège du gel et de la pétrification]\nChaîne de cheville empêchant d'être immobilisé.",
+    "icon": 13
+  },
+  {
+    "name": "Amulette du croissant",
+    "description": "[Protège du sommeil et de l'étourdissement]\nAmulette en forme de croissant qui maintient son porteur en alerte.",
+    "icon": 13
+  },
+  {
+    "name": "Médaillon du Graal",
+    "description": "[Protège de tous les états anormaux (excepté le K.O.)] \nOrnement inspiré d'un artéfact septien sacré.",
+    "icon": 13
+  },
+  {
+    "name": "Chaîne d'argent",
+    "description": "[DÉF+15/Protège du poison]\nChaîne tressée à partir d'un argent purifié par le pouvoir sacré d'Aidios.",
+    "icon": 13
+  },
+  {
+    "name": "Sphère brillante",
+    "description": "[FOR+20/Protège du sommeil, de la cécité et du gel]\nAccessoire monté d'une pierre précieuse prêtant force à son porteur.",
+    "icon": 13
+  },
+  {
+    "name": "Médaille Eisenritter",
+    "description": "[DÉF+15/Protège de l'entrave et du silence]\nMédaille offerte aux personnes ayant rendu service à l'Empire.",
+    "icon": 13
+  },
+  {
+    "name": "Oreilles de chat",
+    "description": "[ESQ+2]\nBandeau très mignon orné de décorations en forme d'oreille de chat.",
+    "icon": 13
+  },
+  {
+    "name": "Queue de chat",
+    "description": "[DÉF+2]\nAccessoire en forme de queue de chat. La porter rend les mouvements légers.",
+    "icon": 13
+  },
+  {
+    "name": "Bonnet nuage",
+    "description": "[DÉF+8/Protège du gel]\nBonnet en laine très chaude. Bannit l'air glacial.",
+    "icon": 13
+  },
+  {
+    "name": "Poupée retournement",
+    "description": "[Protège une fois du K.O. et redonne tous les PV-PE-PT]\nRessuscite une fois le porteur à son meilleur état mais se brise après coup.",
+    "icon": 13
+  },
+  {
+    "name": "Talisman d'Amberl",
+    "description": "Taillé dans du septium de couleur ambrée.\nL'attaque et la défense du porteur sont imprégnées de l'élément Terre.",
+    "icon": 13
+  },
+  {
+    "name": "Talisman de Saphirl",
+    "description": "Taillé dans du septium de couleur azurée.\nL'attaque et la défense du porteur sont imprégnées de l'élément Eau.",
+    "icon": 13
+  },
+  {
+    "name": "Talisman de Carnelia",
+    "description": "Taillé dans du septium de couleur écarlate.\nL'attaque et la défense du porteur sont imprégnées de l'élément Feu.",
+    "icon": 13
+  },
+  {
+    "name": "Talisman d'Esmelas",
+    "description": "Taillé dans du septium de couleur jade.\nL'attaque et la défense du porteur sont imprégnées de l'élément Vent.",
+    "icon": 13
+  },
+  {
+    "name": "Poupée de substitution",
+    "description": "[Protège du K.O.]\nRessuscite une fois le porteur mais se brise après utilisation.",
+    "icon": 13
+  },
+  {
+    "name": "Bandeau de gladiateur",
+    "description": "[FOR+5/DÉF-5/PT +10%]\nBandeau amplifiant les capacités de combat du porteur.",
+    "icon": 13
+  },
+  {
+    "name": "Ceinture de gladiateur",
+    "description": "[FOR+10/DÉF-10/Gain PT auto.]\nCeinture amplifiant les capacités de combat du porteur.",
+    "icon": 13
+  },
+  {
+    "name": "Casque de chantier",
+    "description": "[DÉF+3]\nIndispensable pour les ouvriers.",
+    "icon": 13
+  },
+  {
+    "name": "Écharpe rouge",
+    "description": "[DÉF+2]\nAccessoire criard qui pique les yeux mais met le col en valeur.",
+    "icon": 13
+  },
+  {
+    "name": "Bonnet en laine",
+    "description": "[DÉF+3]\nLaine très douce. Cadeau idéal pour une jeune fille.",
+    "icon": 13
+  },
+  {
+    "name": "Casque anti-froid",
+    "description": "[DÉF+15/Protège du gel]\nCasque pour le travail dans les zones froides. Chauffe très vite sous la chaleur.",
+    "icon": 13
+  },
+  {
+    "name": "Veste cotonneuse",
+    "description": "[DÉF+15/Protège de la pétrification]\nVeste épaisse rembourrée de coton de la meilleure qualité.",
+    "icon": 13
+  },
+  {
+    "name": "Gants de travail",
+    "description": "[DÉF+3]\nGants résistants. Très utile aux employés d'usine.",
+    "icon": 13
+  },
+  {
+    "name": "Bague sertie",
+    "description": "[DÉF+2]\nUne bague sertie d'une pierre incandescente. Coûte très cher.",
+    "icon": 13
+  },
+  {
+    "name": "Gant armé",
+    "description": "[FOR+10/DÉF+10]\nGant commandé par la Guilde augmentant la force de poigne.",
+    "icon": 13
+  },
+  {
+    "name": "Lunettes nocturnes",
+    "description": "Lunettes permettant à celui qui les porte de voir dans l'obscurité.\nLes lentilles sont couvertes d'un revêtement spécial intensifiant la lumière.",
+    "icon": 13
+  },
+  {
+    "name": "Générateur Zéro",
+    "description": "Annulateur du phénomène d'interruption orbal inventé par le professeur Russell.\nPeut être équipé en l'attachant au poignet.",
+    "icon": 13
+  },
+  {
+    "name": "Canon lisse",
+    "description": "[POR+2]\nAugmente la portée de tir des canons et pistolets orbaux.",
+    "icon": 13
+  },
+  {
+    "name": "Canon lisse II",
+    "description": "[POR+3]\nAugmente la portée de tir des canons et pistolets orbaux",
+    "icon": 13
+  },
+  {
+    "name": "Canon lisse III",
+    "description": "[POR+4]\nAugmente la portée de tir des canons et pistolets orbaux",
+    "icon": 13
+  },
+  {
+    "name": "Lunettes lunaires",
+    "description": "[Protège du poison et de la cécité]\nLunettes protectrices récentes du CTZ faisant étonnamment office d'antidote.",
+    "icon": 13
+  },
+  {
+    "name": "Sonneur surprise",
+    "description": "[ART+30/RÉS+30/Protège du sommeil et de l'étourdissement]\nRéveil automatique sonnant l'alerte lors des pertes de conscience du porteur.",
+    "icon": 13
+  },
+  {
+    "name": "Grains de maintien",
+    "description": "[Protège du sommeil et de la confusion]\nAccessoires cérémoniels d'usage très répandu dans l'est pour les prières.",
+    "icon": 13
+  },
+  {
+    "name": "Éventail tornade",
+    "description": "[Protège de poison et du gel]\nPetit ventilateur très performant formant une barrière d'air autour de l'usager.",
+    "icon": 13
+  },
+  {
+    "name": "Vajra",
+    "description": "[DÉF+5/RÉS+5/ESQ+5/Protège de l'entrave et du silence]\nÉquipement en alliage de cuivre. Symbole oriental supposé de l'exorcisme.",
+    "icon": 13
+  },
+  {
+    "name": "Lebensborn",
+    "description": "[Protège de la pétrification et la mort subite]\nEau bénite d'Artéria contenue dans un flacon. Connue pour être porte-bonheur.",
+    "icon": 13
+  },
+  {
+    "name": "Cœur de tigre",
+    "description": "[FOR+50/DÉF+50/ART-50/RÉS-50/Protège de l'entrave]\nGemme fauve forçant son porteur à se focaliser sur l'ennemi le plus proche.",
+    "icon": 13
+  },
+  {
+    "name": "Œil écarlate",
+    "description": "[ART+50/RÉS+50/DÉP-1/VIT-5/Protège du silence]\nGemme rougeoyante forçant son porteur à se focaliser sur son orbement.",
+    "icon": 13
+  },
+  {
+    "name": "Croix divine",
+    "description": "[Toutes caractéristiques augmentées (sauf POR)]\nTrésor que possédait secrètement le pingouin divin.",
+    "icon": 13
+  },
+  {
+    "name": "Uniforme de Jenis",
+    "description": "[DÉF+135/ART+10/RÉS+10/Pour hommes]\nUniforme masculin au col traditionnel distinctif. Motive celui qui le porte.",
+    "icon": 10
+  },
+  {
+    "name": "Veste rouge",
+    "description": "[DÉF+150/PRC+30/ESQ+10/Pour hommes]\nUniforme militaire taillé sur mesure pour un confort sans pareil.",
+    "icon": 10
+  },
+  {
+    "name": "Armure Edel",
+    "description": "[DÉF+200/RÉS+15/ART+15/Pour hommes]\nArmure métallique au lustre splendide. Élève l'esprit.",
+    "icon": 10
+  },
+  {
+    "name": "Veste de survie",
+    "description": "[DÉF+210/RÉS+10/VIT+5/ESQ+20/Pour hommes]\nVeste militaire légère conçue pour les combats en milieu naturel.",
+    "icon": 10
+  },
+  {
+    "name": "Costume ébène",
+    "description": "[DÉF+260/RÉS+35/Pour hommes]\nCostume intégral fait d'un textile d'une grande élasticité. Très resistant aux arts.",
+    "icon": 10
+  },
+  {
+    "name": "Tenue Taiji",
+    "description": "[DÉF+320/RÉS+20/ART+20/VIT+5/ESQ+20/Pour hommes]\nTenue martiale de tradition orientale. Le motif sur son dos dépeint l'univers.",
+    "icon": 10
+  },
+  {
+    "name": "Messie sombre",
+    "description": "[DÉF+385/RÉS+50/ART+30/VIT+5/ESQ+5/Pour hommes]\nManteau antique tissé d'obscurité. Renferme une forte puissance magique.",
+    "icon": 10
+  },
+  {
+    "name": "Attirail Barbarossa",
+    "description": "[DÉF+360/RÉS+35/FOR+50/ART-30/PRC+25/ESQ+20/Pour hommes]\nArtéfact antique de protection. Pousse la force brute à son maximum.",
+    "icon": 10
+  },
+  {
+    "name": "Blazer de Jenis",
+    "description": "[DÉF+125/RÉS+5/VIT+5/ESQ+5/Pour femmes]\nUniforme traditionnel féminin aux larges boutons. Adapté à l'exercice physique.",
+    "icon": 10
+  },
+  {
+    "name": "Cachemire bleu",
+    "description": "[DÉF+150/RÉS+35/Pour femmes]\nPull tricoté avec de la laine de monstre ovin à la toison bleue.",
+    "icon": 10
+  },
+  {
+    "name": "Habit sacré",
+    "description": "[DÉF+155/RÉS+50/ART+50/ESQ-10/Pour femmes]\nTenue merveilleuse vétue par les nonnes lors des rites septiens.",
+    "icon": 10
+  },
+  {
+    "name": "Reine Gypsy",
+    "description": "[DÉF+210/RÉS+30/VIT+5/ESQ+10/Pour femmes]\nVeste sans manche portée par les shamans. Fin, et pourtant étonnemment solide.",
+    "icon": 10
+  },
+  {
+    "name": "Voile des brumes",
+    "description": "[DÉF+260/RÉS+30/ART+50/Pour femmes]\nRobe constellée d'argem et décorée de plumes extravagantes.",
+    "icon": 10
+  },
+  {
+    "name": "Tenue Ba gua",
+    "description": "[DÉF+320/RÉS+40/VIT+5/PRC+20/ESQ+20/Pour femmes]\nTenue martiale de tradition orientale. Le motif sur son dos dépeint l'éternité.",
+    "icon": 10
+  },
+  {
+    "name": "Robe Aurelia",
+    "description": "[DÉF+350/RÉS+50/FOR-30/ART+100/Pour femmes]\nHabit rituel finement tissé de fils d'un blanc pur et étincellant.",
+    "icon": 10
+  },
+  {
+    "name": "Attirail Sieglinde",
+    "description": "[DÉF+380/RÉS+30/FOR+50/ART+30/PRC+20/ESQ+15/Pour femmes]\nArtéfact antique de protection. Octroie une puissance mystique.",
+    "icon": 10
+  },
+  {
+    "name": "Jormungandr",
+    "description": "[DÉF+600/RÉS+200/VIT-10/PRC+50/ESQ-50/DÉP-2]\nCasemate mobile utilisée par les canonniers durant les grandes guerres antiques.",
+    "icon": 10
+  },
+  {
+    "name": "Sabottes",
+    "description": "[DÉF+45/DÉP-1/ART+30/ESQ-5/Pour hommes]\nBottes de bois sans la moindre partie métallique. Zéro souplesse.",
+    "icon": 12
+  },
+  {
+    "name": "Rollers Accel",
+    "description": "[DÉF+50/DÉP+2/VIT+5/Pour hommes]\nChaussures munies de roulettes sous la semelle. Production Strega.",
+    "icon": 12
+  },
+  {
+    "name": "Brodequins Edel",
+    "description": "[DÉF+75/DÉP+1/Pour hommes]\nBottes de cuir renforcées par des parties métalliques magnifiquement ciselées.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes de Haken",
+    "description": "[DÉF+95/DÉP+3/ESQ+10/Pour hommes]\nCrampons conçus pour les terrains arides. S'accroche fermement au sol.",
+    "icon": 12
+  },
+  {
+    "name": "Chaussures ébène",
+    "description": "[DÉF+135/DÉP+1/ART+30/RÉS+30/Pour hommes]\nChaussures mécaniques enchassées d'un petit orbement en leur bout.",
+    "icon": 12
+  },
+  {
+    "name": "Blue Falcons",
+    "description": "[DÉF+155/DÉP+2/VIT+5/ESQ+35/Pour hommes]\nChaussures splendidement décorées de plumes de monstres aériens.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes d'Hermès",
+    "description": "[DÉF+200/DÉP+4/PRC+50/ESQ+15/Pour hommes]\nÉquipement antiques style sandale. Aussi légère que du duvet.",
+    "icon": 12
+  },
+  {
+    "name": "Spiegels",
+    "description": "[DÉF+215/DÉP+2/VIT+5/ART+10/RÉS+30/Pour hommes]\nÉquipement défensif antique fabriqué à partir d'argem de grande pureté.",
+    "icon": 12
+  },
+  {
+    "name": "Mocassins durs",
+    "description": "[DÉF+45/DÉP+2/VIT+2/ESQ+2/Pour femmes]\nChaussures basses en cuir de monstre. Faciles à enfiler.",
+    "icon": 12
+  },
+  {
+    "name": "Bottes gémeaux",
+    "description": "[DÉF+55/DÉP+1/Pour femmes]\nChaussures décoratives protégées par des plaques de métal en forme d'étoile.",
+    "icon": 12
+  },
+  {
+    "name": "Talons de cristal",
+    "description": "[DÉF+70/DÉP+2/VIT+5/ESQ+10/Pour femmes]\nChaussures surélevées par un talon renforcé. Favorisent le beau pas.",
+    "icon": 12
+  },
+  {
+    "name": "Duende",
+    "description": "[DÉF+90/DÉP+1/ART+100/RÉS-30/Pour femmes]\nChaussures de danse au bout étroit. Incitent à la focalisation spirituelle.",
+    "icon": 12
+  },
+  {
+    "name": "Lagostelles",
+    "description": "[DÉF+95/DÉP+4/ESQ+15/Pour femmes]\nÉquipement défensif doté de petits ressorts placé sous les semelles.",
+    "icon": 12
+  },
+  {
+    "name": "Brodequins Regina",
+    "description": "[DÉF+150/DÉP+2/VIT+5/ART+20/RÉS+50/ESQ-5/Pour femmes]\nÉquipement tout d'acier à la défense maximisée au prix de sa flexibilité.",
+    "icon": 12
+  },
+  {
+    "name": "Persédée",
+    "description": "[DÉF+205/DÉP+4/PRC+50/ESQ+15/Pour femmes]\nChaussures de cuir enchassées d'Esmelas. Apporte aux pieds un vent de célérité.",
+    "icon": 12
+  },
+  {
+    "name": "Cothurnes Parthénon",
+    "description": "[DÉF+195/DÉP+2/VIT+5/ART+50/RÉS+50/Pour femmes]\nÉquipement défensif antique fabriqué à partir de goldia de grande pureté.",
+    "icon": 12
+  },
+  {
+    "name": "Strega-MAX",
+    "description": "[DÉF+160/DÉP+4]\nChaussures vendues pour commémorer les 50 ans de l'entreprise Strega.",
+    "icon": 12
+  },
+  {
+    "name": "Castella angulaire",
+    "description": "[1500PV/Soigne de la Pétrification]\nUn gâteau aux délicieux angles droits.",
+    "icon": 19
+  },
+  {
+    "name": "Sandwich aux herbes",
+    "description": "[700PV/Soigne du Poison]\nUn sandwich parfumé aux herbes. Parfait pour le petit-déjeuner.",
+    "icon": 19
+  },
+  {
+    "name": "Poisson en croûte salée",
+    "description": "[1100PV/DÉF+10%]\nUn petit poisson cuit dans une carapace salée. Assaisonné à la perfection.",
+    "icon": 19
+  },
+  {
+    "name": "Dix-crêpes",
+    "description": "[3000PV]\nUn gâteau composé de dix couches successives de crêpes et de crème.",
+    "icon": 19
+  },
+  {
+    "name": "Tarte maison industrielle",
+    "description": "[1900PV/Soigne de la Confusion]\nConfectionnée par une machine, elle est si délicate qu'on la croirait artisanale.",
+    "icon": 19
+  },
+  {
+    "name": "Gelato royal",
+    "description": "[1700PV/Soigne du Sommeil]\nUn dessert glacé de grand luxe à la douceur subtile et d'une texture onctueuse.",
+    "icon": 19
+  },
+  {
+    "name": "Patates croustille-braise",
+    "description": "[400PV/Soigne du Gel]\nFrites de tubercules frites. Extérieur croustillant, intérieur brûlant.",
+    "icon": 19
+  },
+  {
+    "name": "Sandwich Tomatrio",
+    "description": "[500PV/50PT]\nContient 3 tranches de tomates amères. Un concentré d'amertume.",
+    "icon": 19
+  },
+  {
+    "name": "Baiser d'Azelia",
+    "description": "[1500PV/Soigne du K.O.]\nUn cocktail au fruit d'Azelia qui fait vibrer les lèvres de plaisir.",
+    "icon": 19
+  },
+  {
+    "name": "Richesse de la nature",
+    "description": "[500PV/Soigne du K.O.]\nUn soda rafraîchissant infusé d'extraits d'herbes aromatiques.",
+    "icon": 19
+  },
+  {
+    "name": "Incubocide",
+    "description": "[1000PV/Soigne du Sommeil]\nLa caféine fait effet instantanément dès la moindre gorgée.",
+    "icon": 19
+  },
+  {
+    "name": "Mijoté aux épices",
+    "description": "[4000PV/Soigne du K.O.]\nUn ragoût au goût poivré stimulant l'appétit.",
+    "icon": 19
+  },
+  {
+    "name": "Bouillon clarifié",
+    "description": "[1700PV/FOR&DÉF+10%]\nSoupe filtrée plusieurs fois par de la soie pour obtenir un bouillon pur et doré.",
+    "icon": 19
+  },
+  {
+    "name": "Thé aux herbes premium",
+    "description": "[4500PV/Soigne d'Entrave/Silence/Confusion]\nThé gorgé de substances nutritives. Une cuillère suffit à revigorer le corps entier.",
+    "icon": 19
+  },
+  {
+    "name": "Ragoût carnéliaque",
+    "description": "[2800PV/Soigne d'Entrave/Silence/Confusion]\nUne ragoût de viande très pimenté. Impossible à terminer sans finir en sueur.",
+    "icon": 19
+  },
+  {
+    "name": "Pâte mystèrieuse",
+    "description": "[4500PV/Soigne des altérations d'état]\nUn aliment pâteux à l'allure suspecte. Son goût est rempli de mystère.",
+    "icon": 19
+  },
+  {
+    "name": "Jus agressif",
+    "description": "[2000PV/FOR&DÉF+20%]\nUn jus âcre qui agresse les papilles gustatives.",
+    "icon": 19
+  },
+  {
+    "name": "Anarchie en soupe",
+    "description": "[2300PV/Soigne d'Étourdissement/Sommeil/Pétrification]\nUn plat révolutionnaire à base de miso et de fromage.",
+    "icon": 19
+  },
+  {
+    "name": "Fraîcheur édénique",
+    "description": "[4200PV/Soigne des altérations d'état]\nBoisson imposante : des fruits débordent du verre. Vraiment paradisiaque.",
+    "icon": 19
+  },
+  {
+    "name": "Pasta primavera",
+    "description": "[2700PV/FOR&DÉF+5%]\nDes pâtes aux herbes disposées en spirale rappelant le goût du printemps.",
+    "icon": 19
+  },
+  {
+    "name": "Œil de la provence",
+    "description": "[2600PV/Soigne de Poison/Cécité/Gel]\nUn plat tape à l'œil au regard brûlant. L'œil qui trône en son centre est un régal.",
+    "icon": 19
+  },
+  {
+    "name": "Jarret à la peau dure",
+    "description": "[3800PV/DÉF+20%]\nUne osso bucco généreux à la texture extrêmement ferme.",
+    "icon": 19
+  },
+  {
+    "name": "Coquille d'arômes",
+    "description": "[5000PV/DÉF+20%]\nUn plat vous laissant savourer le goût d'une coquille à son plein potentiel.",
+    "icon": 19
+  },
+  {
+    "name": "Steak du vainqueur",
+    "description": "[10000PV/FOR+10%]\nLe plat préféré des combattants. Parfait après une hémorragie.",
+    "icon": 19
+  },
+  {
+    "name": "Plancha pourpre",
+    "description": "[1100PV/DÉF+10%/Soigne d'Étourdissement/Sommeil/Pétrification]\nPoisson cru à l'orientale. Sa chair blanche est un délice.",
+    "icon": 19
+  },
+  {
+    "name": "Poulet magma",
+    "description": "[900PV/FOR+20%]\nCroustillant à l'extérieur, juteux à l'intérieur. La robe est piquante à souhait.",
+    "icon": 19
+  },
+  {
+    "name": "Gelée rafraichissante",
+    "description": "[5400PV/Soigne du K.O.]\nD'un arrière-goût de fraîcheur tonifiante. Servez-vous-en quand vous êtes fatigué.",
+    "icon": 19
+  },
+  {
+    "name": "Omelette intense",
+    "description": "[2200PV/Soigne de la Cécité]\nPlat à base d'œufs intensément épicée. Stimule les nerfs optiques.",
+    "icon": 19
+  },
+  {
+    "name": "Perles d'écume",
+    "description": "[2100PV/Soigne de l'Étourdissement]\nUn caviar tel un feu d'artifice en bouche. Ce plat maritime est irrésistible.",
+    "icon": 19
+  },
+  {
+    "name": "Popcorn supermobile",
+    "description": "[1200PV/DÉP+2]\nUn en-cas populaire si doux qu'il donne l'impression de s'envoler.",
+    "icon": 19
+  },
+  {
+    "name": "Tarte aux fruits royale",
+    "description": "[800PV/Soigne de Poison/Cécité/Gel]\nUne tarte majestueuse couverte de baies succulentes. Digne d'une reine.",
+    "icon": 19
+  },
+  {
+    "name": "Tempura nomade",
+    "description": "[2000PV/DÉP+1/VIT+10%]\nPoisson frit à l'orientale enrobé, non pas d'une, mais de deux panures.",
+    "icon": 19
+  },
+  {
+    "name": "Poisson au miso",
+    "description": "[1400PV/Soigne de l'Entrave]\nPoisson à l'orientale cuit dans du miso. Subtilement aigre-doux.",
+    "icon": 19
+  },
+  {
+    "name": "Poisson grillé",
+    "description": "[600PV/Soigne d'Étourdissement/Sommeil/Pétrification]\nPoisson grillé copieusement salé. Un classique de la cuisine orientale.",
+    "icon": 19
+  },
+  {
+    "name": "Poisson à la va-vite",
+    "description": "[3400PV/VIT+20%]\nPoisson grillé au feu de camp sur un bâton. Simple et satisfaisant.",
+    "icon": 19
+  },
+  {
+    "name": "Saumon label rouge",
+    "description": "[1800PV]\nUn luxueux mets à base de poitrine de poisson de qualité supérieure.",
+    "icon": 19
+  },
+  {
+    "name": "Gelée maritime",
+    "description": "[3600PV/Soigne d'Entrave/Silence/Confusion]\nFruits de mer enrobés de gélatine. Très agréable à regarder.",
+    "icon": 19
+  },
+  {
+    "name": "Œuf sophistiqué",
+    "description": "[3300PV/Soigne de Poison/Cécité/Gel]\nŒuf à la coque fumé accompagné de nombreuses épices.",
+    "icon": 19
+  },
+  {
+    "name": "Glace ensoleillée",
+    "description": "[2500PV/FOR+15%]\nGlace haut de gamme à base d'oranges évoquant le soleil des tropiques.",
+    "icon": 19
+  },
+  {
+    "name": "Glace clair de lune",
+    "description": "[2500PV/DÉF+15%] \nGlace haut de gamme à base de pommes évoquant le clair de lune.",
+    "icon": 19
+  },
+  {
+    "name": "Crêpe au sucre sucrée",
+    "description": "[1300PV/DÉP+1/VIT+10%]\nUn dessert débordant de crème, mais le sucre n'est pas en reste.",
+    "icon": 19
+  },
+  {
+    "name": "Crêpe insensée",
+    "description": "[3200PV/Soigne Entrave/Silence/Confusion]\nPeu calorique malgré ce qu'elle contient. Un vrai mystère.",
+    "icon": 19
+  },
+  {
+    "name": "Glace ultime",
+    "description": "[2200PV/20PT]\nLa glace idéale : l'harmonie entre ses trois parfums tient presque du miracle.",
+    "icon": 19
+  },
+  {
+    "name": "Milkshake fleuri",
+    "description": "[1600PV/Soigne de Poison/Cécité/Gel]\nUne boisson frappée au goût simple et doux. Saluée par la critique.",
+    "icon": 19
+  },
+  {
+    "name": "Pâte énigmatique",
+    "description": "[6000PV/Soigne des altérations d'état]\nUn aliment pâteux à l'allure suspecte. Son goût est plus que mystérieux.",
+    "icon": 19
+  },
+  {
+    "name": "Essence aggressive",
+    "description": "[4800PV/FOR&DÉF+20%]\nUn jus débordant de nutriments. Si riche qu'il en est presque moelleux.",
+    "icon": 19
+  },
+  {
+    "name": "Trumeau à la peau rude",
+    "description": "[12000PV/DÉF+20%]\nUne osso bucco plus que généreux à la texture bien trop ferme.",
+    "icon": 19
+  },
+  {
+    "name": "Tempura divine",
+    "description": "[7200PV/DÉP+1/VIT+10%]\nUn plat frit oriental au croquant exquis. Son secret ? Des ingrédients monstrueux.",
+    "icon": 19
+  },
+  {
+    "name": "Ragoût « c'est-la-vie »",
+    "description": "[9000PV/60PT]\nUn ragoût épicé et amer à réserver aux adultes. Galvanise le corps tout entier.",
+    "icon": 19
+  },
+  {
+    "name": "Gelée salvatrice",
+    "description": "[15000PV/Soigne du K.O.]\nUne gelée incroyablement novatrice qui disparaît au contact de la langue.",
+    "icon": 19
+  },
+  {
+    "name": "Thé du Nirvana",
+    "description": "[100%PV/Soigne des altérations d'état]\nThé aromatique riche en nutriments. Mélange subtile de douceur et d'amertume.",
+    "icon": 19
+  },
+  {
+    "name": "Orbe puissante",
+    "description": "[FOR+50/DÉP+3/VIT+5]\nJoyau mystique boostant la force et octroyant vitesse et mobilité.",
+    "icon": 13
+  },
+  {
+    "name": "Orbe gardienne",
+    "description": "[DÉF+50/DÉP+3/VIT+5]\nJoyau mystique boostant la défense et octroyant vitesse et mobilité.",
+    "icon": 13
+  },
+  {
+    "name": "Orbe mentale",
+    "description": "[ART+50/DÉP+3/VIT+5]\nJoyau mystique boostant les arts et octroyant vitesse et mobilité.",
+    "icon": 13
+  },
+  {
+    "name": "Orbe animique",
+    "description": "[RÉS+50/DÉP+3/VIT+5]\nJoyau mystique boostant la résistance aux arts et octroyant vitesse et mobilité.",
+    "icon": 13
+  },
+  {
+    "name": "Cookie surprise",
+    "description": "[FOR : 500 - Zone (P)]\nUne biscuit dérangeant éclatant en mille morceaux lors d'un impact.",
+    "icon": 22
+  },
+  {
+    "name": "Dragées arc-en-ciel",
+    "description": "[FOR : 700 - Zone (P) - Inflige une altération d'état (50%)]\nFriandises émettant une lueur féérique. L'effet varie en fonction de la couleur.",
+    "icon": 22
+  },
+  {
+    "name": "Dragées aurore",
+    "description": "[FOR : 1000 - Zone (P) - Inflige une altération d'état (100%)]\nFriandises émettant une lueur suspecte. Chaque couleur a un effet puissant.",
+    "icon": 22
+  },
+  {
+    "name": "Biscuit somnifère",
+    "description": "[FOR : 800 - Zone (P) - Inflige Sommeil (100%)]\nUn biscuit étrangement soporifique éclatant en mille morceaux lors d'un impact.",
+    "icon": 22
+  },
+  {
+    "name": "Boulette du danger",
+    "description": "[FOR : 600 - Ligne]\nUne boulette de viande si épicée qu'une bouchée suffit à faire cracher du feu.",
+    "icon": 22
+  },
+  {
+    "name": "Boulette coma",
+    "description": "[FOR : 900 - Ligne - Inflige Étourdissement (100%)]\nUne boule de viande pleine de piment. Incendie assuré dès la première bouchée.",
+    "icon": 22
+  },
+  {
+    "name": "Baume Lacrym",
+    "description": "[Restaure 800PV]\nPréparation élaborée par l'Église septienne.",
+    "icon": 14
+  },
+  {
+    "name": "Baume Lacryma",
+    "description": "[Restaure 2000PV]\nPréparation élaborée par l'Église septienne.",
+    "icon": 14
+  },
+  {
+    "name": "Baume Lacrymalia",
+    "description": "[Restaure tous les PV]\nPréparation élaborée par l'Église septienne.",
+    "icon": 14
+  },
+  {
+    "name": "Baume purificateur",
+    "description": "[Soigne Poison/Entrave/Cécité]\nBaume préparé par l'Église septienne pour soigner certaines anomalies.",
+    "icon": 14
+  },
+  {
+    "name": "Myorelaxant",
+    "description": "[Soigne Gel/Pétrification]\nBaume créé par l'Église septienne pour regagner sa mobilité.",
+    "icon": 14
+  },
+  {
+    "name": "Ruban isolant",
+    "description": "[Soigne du Silence]\nAdhésif à fixation rapide pour réparer un orbement hors service.",
+    "icon": 14
+  },
+  {
+    "name": "Remède Curia",
+    "description": "[Soigne de tous les statuts]\nBaume qui soigne tous les statuts mis à part K.O.",
+    "icon": 14
+  },
+  {
+    "name": "Baume Thelas",
+    "description": "[Ranime et restaure 1000PV]\nRétablit un allié tombé au combat.",
+    "icon": 14
+  },
+  {
+    "name": "Baume Athelas",
+    "description": "[Ranime et restaure tous les PV]\nRétablit un allié tombé au combat.",
+    "icon": 14
+  },
+  {
+    "name": "Recharge PE I",
+    "description": "[Restaure 100PE]\nCapsule contenant de l'énergie orbale.",
+    "icon": 14
+  },
+  {
+    "name": "Recharge PE II",
+    "description": "[Restaure 300PE]\nCapsule contenant de l'énergie orbale.",
+    "icon": 14
+  },
+  {
+    "name": "Stimulant",
+    "description": "[Soigne Confusion/Sommeil/Étourdissement]\nBaume de l'Église septienne qui stimule les sens.",
+    "icon": 14
+  },
+  {
+    "name": "Recharge PE III",
+    "description": "[Restaure 500PE]\nCapsule contenant de l'énergie orbale.",
+    "icon": 14
+  },
+  {
+    "name": "Baume Lacrymal",
+    "description": "[Restaure 5000PV]\nPréparation élaborée par l'Église septienne.",
+    "icon": 14
+  },
+  {
+    "name": "Capsule Zeram",
+    "description": "[Ranime, restaure tous les PV et 200PT]\nRétablit un allié tombé au combat.",
+    "icon": 14
+  },
+  {
+    "name": "Poudre Zeram",
+    "description": "[Ranime, restaure tous les PV et 100PT]\nRétablit un allié tombé au combat.",
+    "icon": 14
+  },
+  {
+    "name": "Comprimé S",
+    "description": "[Soigne de toute baisse de caractéristique et restaure 500PV]\nComprimé restaurant toute caractéristique amoindrie à sa valeur initiale.",
+    "icon": 14
+  },
+  {
+    "name": "Carnet de bracer novice",
+    "description": "Remis à tous les bracers dans le cadre de leurs investigations.\nLes bracers sont tenus d'y consigner les détails de leurs missions.",
+    "icon": 21
+  },
+  {
+    "name": "Carnet de bracer",
+    "description": "Remis à tous les bracers dans le cadre de leurs investigations.\nLes bracers sont tenus d'y consigner les détails de leurs missions.",
+    "icon": 21
+  },
+  {
+    "name": "Livre de recettes",
+    "description": "Sert à consigner les recettes des plats consommés.\nVous devez avoir les ingrédients requis pour les préparer.",
+    "icon": 21
+  },
+  {
+    "name": "Carnet de pêche",
+    "description": "Sert à consigner des informations sur les poissons capturés.",
+    "icon": 21
+  },
+  {
+    "name": "Bestiaire",
+    "description": "Sert à consigner des informations sur les ennemis rencontrés.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 1",
+    "description": "[Les Chroniques Impériales I]\nPremière partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 2",
+    "description": "[Force motrice]\nDeuxième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 3",
+    "description": "[La sœur]\nTroisième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 4",
+    "description": "[Chair à canon]\nQuatrième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 5",
+    "description": "[Les envoyés lors du répit]\nCinquième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 6",
+    "description": "[Vérification du fonctionnement]\nSixième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 7",
+    "description": "[Parti rejoindre la déesse]\nSeptième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 8",
+    "description": "[Les boyaux de la capitale impériale]\nHuitième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 9",
+    "description": "[Carnelia]\nNeuvième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 10",
+    "description": "[Enclenchement]\nDixième partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Carnelia - Chapitre 11",
+    "description": "[Les Chroniques Impériales II]\nDernière partie d'un roman fictif publié au Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 1",
+    "description": "N°1 - [Où en est la réforme de l'Armée royale ?]\nDécouvrez l'avancée de la réforme de l'armée deux mois après le coup d'État !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 2",
+    "description": "N°2 - [Dossier : Les élections municipales de Ruan]\nUne compilation de tout ce qu'il y a à savoir en vue des prochaines élections !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 3",
+    "description": "N°3 - [Altercation entre les candidats à la municipale ?!]\nDes tensions sur le point d'exploser ? Photos inédites de la scène !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 4",
+    "description": "N°4 - [Le directeur du CTZ prédit la fin des secousses]\nN'y aura-t-il plus de tels séismes ? Sur quoi se fonde cette conclusion ?",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 5",
+    "description": "N°5 - [Le nouveau maire de Ruan est élu !]\nLes votes sont clos ! Sur qui les Ruanais ont-ils porté leur choix ?",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 6",
+    "description": "N°6 - [La Division du Renseignement refait surface à Grancel !]\nLa Cité royale est en émoi ! Nous vous dévoilons tout jusqu'à la résolution !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 7",
+    "description": "N°7 - [Le pacte de non-agression tripartite est enfin signé]\nRapport spécial depuis la villa royale d'Erbe, où s'est déroulé l'événement !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Édition spéciale",
+    "description": "N°spécial - [Un dragon antique apparaît !!]\nLa créature de légende se lance à l'assaut sur Bose !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 8",
+    "description": "N°8 - [La menace du dragon antique est écartée]\nSuivez l'opération de capture du dragon ! Nous vous délivrons tous les détails !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 9",
+    "description": "N°9 - [La révolution de l'Armée royale est en marche]\nL'Armée royale est en pleine renaissance... quel en est le point de départ ?",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 10",
+    "description": "N°10 - [Stupeur ! Les coups de feu résonnent dans tout le royaume]\nFlash info concernant les incidents secouant le Liberl !",
+    "icon": 21
+  },
+  {
+    "name": "Liberl News - Numéro 11",
+    "description": "N°11 - [La Cité royale assiégée par des soldats écarlates !]\nLa menace fut repoussée tant bien que mal... Flash info sur les événements !",
+    "icon": 21
+  },
+  {
+    "name": "Manuel du phare",
+    "description": "Le livre peut être lu mais pas pris.",
+    "icon": 21
+  },
+  {
+    "name": "Appareil photo orbal",
+    "description": "Appareil photo emprunté au chercheur Santos du musée historique de Grancel.\nModèle haut de gamme pour prendre des références photographiques.",
+    "icon": 15
+  },
+  {
+    "name": "Pièces d'orbement",
+    "description": "Pièces d'orbement en métal léger et résistant.\nFabriquées avec précision.",
+    "icon": 16
+  },
+  {
+    "name": "Bague de platine",
+    "description": "[ART+2/RÉS+2]\nAnneau sobre. Aucune sceau ne semble y avoir été gravé.",
+    "icon": 13
+  },
+  {
+    "name": "Clé rouillée",
+    "description": "Une clé trouvée avec une carte.\nElle ouvrirait « la porte scellée », mais laquelle... ?",
+    "icon": 16
+  },
+  {
+    "name": "Copie de recette",
+    "description": "Copie d'une vieille recette de Mme Bloom de la maison des Rhett.\nDétaille les étapes pour cuisiner un plat traditionnel de Rolent.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.1",
+    "description": "[Chapitre 1 - La jeune fille]\nPremier volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.2",
+    "description": "[Chapitre 2 - Proposition]\nDeuxième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.3",
+    "description": "[Chapitre 3 - Confrontation en plein jour]\nTroisième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.4",
+    "description": "[Chapitre 4 - Parenté]\nQuatrième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.5",
+    "description": "[Chapitre 5 - Invitation]\nCinquième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.6",
+    "description": "[Chapitre 6 - King]\nSixième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.7",
+    "description": "[Chapitre 7 - Banquet dans l'obscurité]\nSeptième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.8",
+    "description": "[Chapitre 8 - Halle]\nHuitième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.9",
+    "description": "[Chapitre 9 - Nostalgie]\nNeuvième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.10",
+    "description": "[Chapitre 10 - Les jeux sont ouverts]\nDixième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.11",
+    "description": "[Chapitre 11 - Les jeux sont faits]\nOnzième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.12",
+    "description": "[Chapitre 12 - Vérité]\nDouzième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.13",
+    "description": "[Chapitre 13 - Vraisemblance]\nTreizième volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Jack, joueur invétéré - Vol.14",
+    "description": "[Chapitre final - Le désir de chacun]\nDernier volume d'un roman grand public publié au royaume de Liberl.",
+    "icon": 21
+  },
+  {
+    "name": "Canne en bambou",
+    "description": "Canne à pêche basique en bambou. Compatible avec peu de types d'appâts mais permet tout de même d'attraper de gros poissons.",
+    "icon": 25
+  },
+  {
+    "name": "Canne télescopique",
+    "description": "Canne à pêche standard utilisable dans une grande variété de situations. Considérée comme la canne à pêche par défaut par la Guilde des pêcheurs.",
+    "icon": 25
+  },
+  {
+    "name": "Piscis Cœur",
+    "description": "Canne à pêche poussant la finesse et la légèreté à leur paroxysme. Sans aucun doute le matériel le plus adapté pour des prises petites ou moyennes.",
+    "icon": 25
+  },
+  {
+    "name": "Seigneur des lacs II",
+    "description": "Canne à pêche conçue pour faire face aux grosses prises de Valeria. Son application est limitée mais pour pêcher des monstres, il n'y a pas mieux.",
+    "icon": 25
+  },
+  {
+    "name": "Étoile marine",
+    "description": "Canne à pêche par défaut pour la pêche en eau salée. Si vous voulez sérieusement pêcher en mer, cette canne est faite pour vous.",
+    "icon": 25
+  },
+  {
+    "name": "Canne robuste « Trident »",
+    "description": "Canne à pêche très solide destinée aux grosses prises (les petites l'ignoreront). L'équipement ultime pour attraper n'importe quel poisson géant.",
+    "icon": 25
+  },
+  {
+    "name": "Aquamaster",
+    "description": "Canne à pêche miraculeuse supposée nous venir de la civilisation zémurienne. Un pêcheur digne de ce nom mettrait en jeu toute sa fortune pour l'obtenir.",
+    "icon": 25
+  },
+  {
+    "name": "PV 1",
+    "description": "PVmax+3%",
+    "icon": 34
+  },
+  {
+    "name": "PV 2",
+    "description": "PVmax+6%",
+    "icon": 34
+  },
+  {
+    "name": "PV 3",
+    "description": "PVmax+9%",
+    "icon": 34
+  },
+  {
+    "name": "PE 1",
+    "description": "PEmax+3%",
+    "icon": 35
+  },
+  {
+    "name": "PE 2",
+    "description": "PEmax+6%",
+    "icon": 35
+  },
+  {
+    "name": "PE 3",
+    "description": "PEmax+9%",
+    "icon": 35
+  },
+  {
+    "name": "Attaque 1",
+    "description": "FOR+3%/DÉF-1%",
+    "icon": 36
+  },
+  {
+    "name": "Attaque 2",
+    "description": "FOR+6%/DÉF-3%",
+    "icon": 36
+  },
+  {
+    "name": "Attaque 3",
+    "description": "FOR+9%/DÉF-5%",
+    "icon": 36
+  },
+  {
+    "name": "Défense 1",
+    "description": "DÉF+3%/FOR-1%",
+    "icon": 37
+  },
+  {
+    "name": "Défense 2",
+    "description": "DÉF+6%/FOR-3%",
+    "icon": 37
+  },
+  {
+    "name": "Défense 3",
+    "description": "DÉF+9%/FOR-5%",
+    "icon": 37
+  },
+  {
+    "name": "Esprit 1",
+    "description": "ART+3%/RÉS-1",
+    "icon": 38
+  },
+  {
+    "name": "Esprit 2",
+    "description": "ART+5%/RÉS-2",
+    "icon": 38
+  },
+  {
+    "name": "Esprit 3",
+    "description": "ART+9%/RÉS-3",
+    "icon": 38
+  },
+  {
+    "name": "Résistance 1",
+    "description": "RÉS+30/ART-1%",
+    "icon": 39
+  },
+  {
+    "name": "Résistance 2",
+    "description": "RÉS+40/ART-3%",
+    "icon": 39
+  },
+  {
+    "name": "Résistance 3",
+    "description": "RÉS+50/ART-5%",
+    "icon": 39
+  },
+  {
+    "name": "Précision 1",
+    "description": "PRC+5/ESQ-1",
+    "icon": 18
+  },
+  {
+    "name": "Précision 2",
+    "description": "PRC+10/ESQ-2",
+    "icon": 18
+  },
+  {
+    "name": "Précision 3",
+    "description": "PRC+15/ESQ-3",
+    "icon": 18
+  },
+  {
+    "name": "Esquive 1",
+    "description": "ESQ+1",
+    "icon": 18
+  },
+  {
+    "name": "Esquive 2",
+    "description": "ESQ+2",
+    "icon": 18
+  },
+  {
+    "name": "Esquive 3",
+    "description": "ESQ+3",
+    "icon": 18
+  },
+  {
+    "name": "Mobilité 1",
+    "description": "DÉP+1",
+    "icon": 18
+  },
+  {
+    "name": "Mobilité 2",
+    "description": "DÉP+2",
+    "icon": 18
+  },
+  {
+    "name": "Mobilité 3",
+    "description": "DÉP+3",
+    "icon": 18
+  },
+  {
+    "name": "Action 1",
+    "description": "VIT+10%",
+    "icon": 18
+  },
+  {
+    "name": "Action 2",
+    "description": "VIT+20%",
+    "icon": 18
+  },
+  {
+    "name": "Action 3",
+    "description": "VIT+30%",
+    "icon": 18
+  },
+  {
+    "name": "Portée",
+    "description": "Agrandit légèrement la zone d'effet des arts.",
+    "icon": 18
+  },
+  {
+    "name": "L. Poison",
+    "description": "10% de chances d'empoisonner l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Gel",
+    "description": "10% de chances de congeler l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Pétrification",
+    "description": "10% de chances de pétrifier l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Sommeil",
+    "description": "10% de chances d'endormir l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Silence",
+    "description": "10% de chances d'empêcher l'utilisation d'arts. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Cécité",
+    "description": "10% de chances d'aveugler l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Entrave",
+    "description": "10% de chances d'entraver l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Confusion",
+    "description": "10% de chances de désorienter l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Coup critique",
+    "description": "10% de chances d'asséner un coup critique. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Coup mortel 1",
+    "description": "10% de chances de tuer subitement l'ennemi. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "L. Coup mortel 2",
+    "description": "100% de chances de tuer les ennemis vulnérables. Utilisation unique. [Lame]",
+    "icon": 18
+  },
+  {
+    "name": "Information",
+    "description": "Permet de percevoir les forces et faiblesses d'un ennemi.",
+    "icon": 18
+  },
+  {
+    "name": "PV 4",
+    "description": "PVmax+12%",
+    "icon": 34
+  },
+  {
+    "name": "Gemme Aqua",
+    "description": "PVmax+15% (#90IPV 5)",
+    "icon": 34
+  },
+  {
+    "name": "PE 4",
+    "description": "PEmax+12%",
+    "icon": 35
+  },
+  {
+    "name": "Gemme Argem",
+    "description": "PEmax+15% (#95IPE 5)",
+    "icon": 35
+  },
+  {
+    "name": "Attaque 4",
+    "description": "FOR+12%/DÉF-7%",
+    "icon": 36
+  },
+  {
+    "name": "Gemme Carnelia",
+    "description": "FOR+15%/DÉF-9% (#91IAttaque 5)",
+    "icon": 36
+  },
+  {
+    "name": "Défense 4",
+    "description": "DÉF+12%/FOR-7%",
+    "icon": 37
+  },
+  {
+    "name": "Gemme Amberl",
+    "description": "DÉF+15%/FOR-9% (#89IDéfense 5)",
+    "icon": 37
+  },
+  {
+    "name": "Esprit 4",
+    "description": "ART+12%/RÉS-4",
+    "icon": 38
+  },
+  {
+    "name": "Gemme Saphirl",
+    "description": "ART+15%/RÉS-5 (#90IEsprit 5)",
+    "icon": 38
+  },
+  {
+    "name": "Résistance 4",
+    "description": "RÉS+75/ART-7%",
+    "icon": 39
+  },
+  {
+    "name": "Gemme Esmelas",
+    "description": "RÉS+150/ART-9% (#92IRésistance 5)",
+    "icon": 39
+  },
+  {
+    "name": "Précision 4",
+    "description": "PRC+20/ESQ-4",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Illusio",
+    "description": "PRC+25/ESQ-5 (#95IPrécision 5)",
+    "icon": 18
+  },
+  {
+    "name": "Esquive 4",
+    "description": "ESQ+4",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Ventus",
+    "description": "ESQ+5 (#92IEsquive 5)",
+    "icon": 18
+  },
+  {
+    "name": "Action 4",
+    "description": "VIT+40%/DÉP-1",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Nohval",
+    "description": "VIT+50%/DÉP-2 (#93IAction 5)",
+    "icon": 18
+  },
+  {
+    "name": "Interruption 1",
+    "description": "10% de chances d'interrompre arts et techniques.",
+    "icon": 18
+  },
+  {
+    "name": "Interruption 2",
+    "description": "15% de chances de neutraliser arts et techniques.",
+    "icon": 18
+  },
+  {
+    "name": "Interruption 3",
+    "description": "20% de chances de neutraliser arts et techniques.",
+    "icon": 18
+  },
+  {
+    "name": "Interruption 4",
+    "description": "25% de chances de neutraliser arts et techniques.",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Silva",
+    "description": "30% de chances de neutraliser arts et techniques. (#92IInterruption 5)",
+    "icon": 18
+  },
+  {
+    "name": "Catalyse 1",
+    "description": "Réduit le temps d'exécution des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Catalyse 2",
+    "description": "Réduit drastiquement le temps d'exécution des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Réduc PE 1",
+    "description": "Diminue de 10% le coût des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Réduc PE 2",
+    "description": "Diminue de 20% le coût des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Réduc PE 3",
+    "description": "Diminue de 30% le coût des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Réduc PE 4",
+    "description": "Diminue de 40% le coût des arts.",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Goldia",
+    "description": "Diminue de 50% le coût des arts. (#94IRéduc PE 5)",
+    "icon": 18
+  },
+  {
+    "name": "Gemme Tempus",
+    "description": "FOR-14%, DÉF-14%, ART-14% (#93ICatalyse 3)",
+    "icon": 18
+  },
+  {
+    "name": "Senteur",
+    "description": "Attire les ennemis.",
+    "icon": 18
+  },
+  {
+    "name": "Œil de faucon",
+    "description": "Permet de voir les ennemis à distance.",
+    "icon": 18
+  },
+  {
+    "name": "Furtivité",
+    "description": "Les ennemis ignorent votre présence.",
+    "icon": 18
+  },
+  {
+    "name": "Camouflage",
+    "description": "Aucun combat, même au contact des ennemis.",
+    "icon": 18
+  },
+  {
+    "name": "Guérison",
+    "description": "Restauration progressive des PV en marchant.",
+    "icon": 18
+  },
+  {
+    "name": "Veine septienne",
+    "description": "+ 1 ou 2 sepiths de chaque type relâché par les ennemis.",
+    "icon": 18
+  },
+  {
+    "name": "Œil céleste",
+    "description": "Cumule les fonctions d'Œil de faucon et Information.",
+    "icon": 18
+  },
+  {
+    "name": "Yin-Yang",
+    "description": "Cumule les fonctions de Furtivité et Guérison.",
+    "icon": 18
+  },
+  {
+    "name": "Absorption",
+    "description": "Restaure 2% des PV max de l'utilisateur à chaque ennemi vaincu.",
+    "icon": 18
+  },
+  {
+    "name": "Chance",
+    "description": "La probabilité qu'un ennemi vaincu laisse tomber un objet est augmentée de 30%.",
+    "icon": 18
+  },
+  {
+    "name": "Ingéniosité",
+    "description": "Restauration progressive des PE en marchant.",
+    "icon": 18
+  },
+  {
+    "name": "P. Poison",
+    "description": "20% de chances d'empoisonner l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Gel",
+    "description": "20% de chances de congeler l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Pétrification",
+    "description": "20% de chances de pétrifier l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Sommeil",
+    "description": "20% de chances d'endormir l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Silence",
+    "description": "20% de chances d'empêcher l'utilisation d'arts. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Cécité",
+    "description": "20% de chances d'aveugler l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Entrave",
+    "description": "20% de chances d'entraver l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Confusion",
+    "description": "20% de chances de désorienter l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Coup critique",
+    "description": "20% de chances d'asséner un coup critique. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "P. Coup mortel",
+    "description": "20% de chances de tuer subitement l'ennemi. [Paradigme]",
+    "icon": 18
+  },
+  {
+    "name": "Carte des égouts",
+    "description": "Plan des égouts qui s'étendent sous la ville royale de Grancel.",
+    "icon": 21
+  },
+  {
+    "name": "Emblème de bracer novice",
+    "description": "Insigne d'un bracer novice remis par la Guilde. Permet de prouver \nque son porteur est bien un bracer qui doit faire ses preuves.",
+    "icon": 16
+  },
+  {
+    "name": "Emblème de bracer confirmé",
+    "description": "Insigne qui prouve le statut de bracer confirmé décerné par la Guilde. \nIl est orné du symbole officiel de la Guilde des bracers.",
+    "icon": 16
+  },
+  {
+    "name": "Carte du Liberl",
+    "description": "Carte du royaume de Liberl. \nElle peut être utilisée pour confirmer sa localisation.",
+    "icon": 21
+  },
+  {
+    "name": "Carte de Le Locle",
+    "description": "Situé dans les canyons de l'état de Leman.\nCarte sommaire des installations du terrain d'entraînement de la Guilde.",
+    "icon": 21
+  },
+  {
+    "name": "Photo de Raini",
+    "description": "Photo de la nièce de Corna, disparue il y a 10 ans.\nEmpruntée à la cliente pour l'enquête.",
+    "icon": 15
+  },
+  {
+    "name": "Détecteur de métaux",
+    "description": "Un détecteur de métal qui ne réagit qu'à certains métaux.\nUtilisé pour trouver des pièces d'orbement.",
+    "icon": 15
+  },
+  {
+    "name": "Champignon luciole",
+    "description": "Champignon douteux qui émet une lueur verte inquiétante.\nOn raconte qu'il est délicieux s'il est cuisiné avec talent.",
+    "icon": 20
+  },
+  {
+    "name": "Tomate amère",
+    "description": "Nouvelle variété née d'expérimentations scientifiques.\nUne amertume qui dépasse l'entendement.",
+    "icon": 20
+  },
+  {
+    "name": "Griffe d'ours",
+    "description": "Plante médicinale dont les épines ressemblent à des griffes d'ours.\nHerbe aromatique utilisée dans la gastronomie et la médecine.",
+    "icon": 20
+  },
+  {
+    "name": "Riz tricolore",
+    "description": "Mélange de 3 riz complets : rouge, jaune et noir.\nSouvent utilisé dans les plats du Liberl. Il a une bonne consistance.",
+    "icon": 20
+  },
+  {
+    "name": "Miso affiné",
+    "description": "Assaisonnement oriental issu de la fermentation de céréales cuites à la vapeur.\nPossède un umami prononcé. Bon pour la santé.",
+    "icon": 20
+  },
+  {
+    "name": "Cru centenaire",
+    "description": "Alcool maturé année après année.\nGardé précieusement dans les meilleures cuisines pour son arôme riche.",
+    "icon": 20
+  },
+  {
+    "name": "Lait frais",
+    "description": "Lait fraîchement trait, livré tous les jours depuis la ferme.\nLe lait de Rolent est connu pour être particulièrement savoureux.",
+    "icon": 20
+  },
+  {
+    "name": "Œuf frais",
+    "description": "Tout juste pondu par une poule élevée en plein air.\nIngrédient de base indispensable en cuisine.",
+    "icon": 20
+  },
+  {
+    "name": "Fromage affiné",
+    "description": "Fromage fait à partir de lait fraîchement tiré.",
+    "icon": 20
+  },
+  {
+    "name": "Orange passion",
+    "description": "Orange cultivée avec soin dans un village agricole.\nD'une couleur éclatante comme celle du soleil.",
+    "icon": 20
+  },
+  {
+    "name": "Pomme mûre",
+    "description": "Pomme bien rouge récoltée après avoir atteint sa pleine maturité.\nProvient des vergers réputés de Ravennue, près de Bose.",
+    "icon": 20
+  },
+  {
+    "name": "Fruit d'Azelia",
+    "description": "Fruit d'un arbre de la région de Ruan.\nSouvent consommé sous forme de jus à cause de sa peau dure.",
+    "icon": 20
+  },
+  {
+    "name": "Farine moulue",
+    "description": "Le plus basique des ingrédients.\nNi les pâtes ni le pain ne peuvent être faits sans farine.",
+    "icon": 20
+  },
+  {
+    "name": "Anchois salés",
+    "description": "Petit poisson frétillant mariné dans du saumure lors de sa conservation.\nCeux de Manoria sont réputés pour être de très bon goût.",
+    "icon": 20
+  },
+  {
+    "name": "Filet mignon persillé",
+    "description": "Morceau de viande rouge mêlée d'une quantité de gras idéale.\nConsommé dans nombre de plats, du ragoût au simple steak.",
+    "icon": 20
+  },
+  {
+    "name": "Patate moelleuse",
+    "description": "Patate plutôt petite mais bien hydratée.\nIdéale pour les plats mijotés car elle garde bien sa fermeté.",
+    "icon": 20
+  },
+  {
+    "name": "Oignon croquant",
+    "description": "Gros oignon à la texture croquante et agréable.\nComme son goût est très doux, on peut le manger nature.",
+    "icon": 20
+  },
+  {
+    "name": "Carotte terreuse",
+    "description": "Carotte sucrée, idéale pour la cuisson.\nGarder la terre dessus est une astuce pour la conserver fraîche.",
+    "icon": 20
+  },
+  {
+    "name": "Sucre d'érable",
+    "description": "Édulcorant naturel fait à partir de sève d'arbre bouillie.\nSon léger arôme boisé peut apporter une bonne touche en cuisine.",
+    "icon": 20
+  },
+  {
+    "name": "Gros sel",
+    "description": "Du sel gemme grossièrement moulu.\nRiche en minéraux, il possède un goût profond.",
+    "icon": 20
+  },
+  {
+    "name": "Huile d'olive",
+    "description": "Huile extraite des fruits recouvrant les branches d'oliviers.\nIndispensable pour les touches finales des recettes.",
+    "icon": 20
+  },
+  {
+    "name": "Herbe fraîche",
+    "description": "Herbe arômatique à la senteur rafraîchissante.\nAussi bien utilisée pour effacer les relents de la viande que pour le thé.",
+    "icon": 20
+  },
+  {
+    "name": "Fèves du dragon",
+    "description": "Grains de café pleins des saveurs du Liberl.\nCes fèves sont utilisées comme condiment.",
+    "icon": 20
+  },
+  {
+    "name": "Feuille royale",
+    "description": "Feuille d'arbre utilisée comme assaisonnement depuis les temps anciens.\nOn l'utilise aussi pour aromatiser des bonbons.",
+    "icon": 20
+  },
+  {
+    "name": "Poivre noir",
+    "description": "Poivre noir en grains entiers.\nÉpice indispensable pour les plats à base de viande.",
+    "icon": 20
+  },
+  {
+    "name": "Piment rouge",
+    "description": "Piment rouge feu qu'on devine piquant au premier regard.\nSouvent utilisé réduit en poudre après avoir été séché.",
+    "icon": 20
+  },
+  {
+    "name": "Corne de monstre",
+    "description": "Aliment sain plein de minéraux.\nLe préparer demande de l'ingéniosité du fait de sa robustesse.",
+    "icon": 20
+  },
+  {
+    "name": "Aile de monstre",
+    "description": "Aile membraneuse fine et semi-transparente.\nOn l'utilise le plus souvent pour relever le goût des plats.",
+    "icon": 20
+  },
+  {
+    "name": "Queue de monstre",
+    "description": "Queue aux muscles très développés.\nBien qu'un peu pénible à préparer, elle a un excellent goût.",
+    "icon": 20
+  },
+  {
+    "name": "Os de monstre",
+    "description": "Ingrédient essentiel pour les bouillons.\nUtilisé dans de nombreux plats.",
+    "icon": 20
+  },
+  {
+    "name": "Œil de monstre",
+    "description": "Généreuse masse de viande gélatineuse.\nExcellent pour la santé. Beaucoup l'évitent à cause de son apparence.",
+    "icon": 20
+  },
+  {
+    "name": "Croc de monstre",
+    "description": "Croc acéré, aux aspérités semblables à celles d'une scie.\nUne fois réduit en poudre, il est utilisé pour épicer des plats.",
+    "icon": 20
+  },
+  {
+    "name": "Carapace de monstre",
+    "description": "On ne mange pas la carapace mais seulement sa viande.\nLa chair est maigre et a un goût léger.",
+    "icon": 20
+  },
+  {
+    "name": "Viande de monstre",
+    "description": "Viande quelque peu odorante, loin d'être tendre.\nElle prend du goût au fur et à mesure qu'on la mâche.",
+    "icon": 20
+  },
+  {
+    "name": "Chair de monstre",
+    "description": "Chair de monstre marin, légère et assez solide sous la dent.\nSa texture est presque indifférenciable de celle d'une viande terrestre.",
+    "icon": 20
+  },
+  {
+    "name": "Volaille de monstre",
+    "description": "Cette viande n'a pas un goût aussi caractéristique que les autres.\nSa légèreté la rend très populaire auprès des jeunes femmes.",
+    "icon": 20
+  },
+  {
+    "name": "Gélatine de monstre",
+    "description": "Fibre gélatineuse sans goût ni odeur.\nFond dans la bouche comme de la mousse.",
+    "icon": 20
+  },
+  {
+    "name": "Œuf de monstre",
+    "description": "Œuf géant aussi gros que la tête d'un enfant.\nPrisé en Orient en tant qu'ingrédient énergisant.",
+    "icon": 20
+  },
+  {
+    "name": "Caviar de monstre",
+    "description": "Petits œufs de monstre marin roulant sur la langue.\nIngrédient populaire dans la cuisine orientale.",
+    "icon": 20
+  },
+  {
+    "name": "Graine de monstre",
+    "description": "Graine de monstre végétal recouverte de petites épines.\nLes faire sauter à la poêle fait ressortir leur goût.",
+    "icon": 20
+  },
+  {
+    "name": "Filet tendre",
+    "description": "Chair rebondie d'un poisson blanc.\nSe consomme soit cuit, soit cru s'il est encore suffisamment frais.",
+    "icon": 20
+  },
+  {
+    "name": "Pierroux",
+    "description": "[100 miras] Poisson très prudent aimant se cacher dans l'ombre des rochers.",
+    "icon": 24
+  },
+  {
+    "name": "Multalpe",
+    "description": "[Appât, 50 miras] Le plus commun des poissons d'eau douce. Ses flancs sont tachetés de noir.",
+    "icon": 24
+  },
+  {
+    "name": "Truite arc-en-ciel",
+    "description": "[80 miras] Poisson aux flancs duquel brille une lueur arc-en-ciel. Adore les sepiths.",
+    "icon": 24
+  },
+  {
+    "name": "Chevesne braise",
+    "description": "[300 miras] Sous-espèce de la famille des pierroux à l'abdomen orange de toute beauté.",
+    "icon": 24
+  },
+  {
+    "name": "Perlucée",
+    "description": "[1000 miras] Un grand poisson d'eau douce à la robe argentée et au tempérament calme.",
+    "icon": 24
+  },
+  {
+    "name": "Éperlan argenté",
+    "description": "[Appât, 25 miras] Un petit poisson du Liberl. Très adaptable, il prolifère dans tout le pays.",
+    "icon": 24
+  },
+  {
+    "name": "Truite",
+    "description": "[Appât, 150 miras] Sous-espèce continentale de saumon, au corps d'une couleur d'acier prononcée.",
+    "icon": 24
+  },
+  {
+    "name": "Bar de Valleria",
+    "description": "[10 miras] Poisson habitant lacs et marais. Mange tout ce qui lui passe sous la dent.",
+    "icon": 24
+  },
+  {
+    "name": "Tête-de-serpent",
+    "description": "[250 miras] Poisson grand et féroce des eaux stagnantes. Sa nage rappelle celle du serpent.",
+    "icon": 24
+  },
+  {
+    "name": "Garvelze",
+    "description": "[1500 miras] Grand poisson des fonds vaseux. Surnommé « canaille des bas-fonds. »",
+    "icon": 24
+  },
+  {
+    "name": "Carassin du Liberl",
+    "description": "[50 miras] Poisson à la barbe iconique. Présent presque partout où l'eau est douce.",
+    "icon": 24
+  },
+  {
+    "name": "Anguille",
+    "description": "[Appât, 300 miras] Poisson rare apprécié en Orient pour ses propriétés vivifiantes.",
+    "icon": 24
+  },
+  {
+    "name": "Carpe",
+    "description": "[Appât, 150 miras] Poisson très vivace. Sa longévité moyenne est de 15 à 20 ans.",
+    "icon": 24
+  },
+  {
+    "name": "Saumon",
+    "description": "[Appât, 350 miras] Poisson remontant les cours d'eau lors de sa période de ponte.",
+    "icon": 24
+  },
+  {
+    "name": "Grannagriffe",
+    "description": "[1250 miras] Énorme crabe dont la taille atteint les 2 arges lorsque ses pattes sont écartées.",
+    "icon": 24
+  },
+  {
+    "name": "Soleillant",
+    "description": "[100 miras] Petit poisson de la baie d'Azelia d'une couleur dorée étincellante.",
+    "icon": 24
+  },
+  {
+    "name": "Octo",
+    "description": "[175 miras] Mollusque d'apparence monstrueuse sévissant dans une part de la baie d'Azelia.",
+    "icon": 24
+  },
+  {
+    "name": "Coryphénère",
+    "description": "[625 miras] Un poisson de taille et d'apparence monstrueuses : il mesure plus de 1,5 arge.",
+    "icon": 24
+  },
+  {
+    "name": "Sauvar",
+    "description": "[Appât, 125 miras] Poisson-promotion : Salva, puis Sauvar, et enfin Sauvictor, selon son statut.",
+    "icon": 24
+  },
+  {
+    "name": "Marlin bleu",
+    "description": "[2500 miras] Le Noble Bleu. Son corps bleu marine est aussi beau qu'un joyau.",
+    "icon": 24
+  },
+  {
+    "name": "Serbaste marbré",
+    "description": "[Appât, 100 miras] Poisson nichant dans les failles de reliefs accidentés, comme le pied des rochers.",
+    "icon": 24
+  },
+  {
+    "name": "Rouffe salvatrice",
+    "description": "[125 miras] Poisson inséparable des parties de pêche en mer. Tout le monde le connait.",
+    "icon": 24
+  },
+  {
+    "name": "Chrabe",
+    "description": "[Appât, 20 miras] Crustacé vivant dans les rochers littoraux. Peut appâter de grosses prises.",
+    "icon": 24
+  },
+  {
+    "name": "Claudine",
+    "description": "[425 miras] Grand poisson hermaphrodite aux belles écailles sombres.",
+    "icon": 24
+  },
+  {
+    "name": "Gigangora",
+    "description": "[1750 miras] Un énorme poisson d'apparence grotesque des abysses de la baie d'Azelia.",
+    "icon": 24
+  },
+  {
+    "name": "Dynatruite",
+    "description": "[10000 miras] Gardien du lac Valleria. Nombreux s'y sont frotté, tous ont échoué à l'attraper.",
+    "icon": 24
+  },
+  {
+    "name": "Ver de terre",
+    "description": "Principalement utilisé dans les lacs et les rivières. Nombreux sont ceux dégoutés par leur aspect, mais les poissons les adorent.",
+    "icon": 23
+  },
+  {
+    "name": "Larve riveraine",
+    "description": "Principalement utilisée dans les lacs et les rivières. Vit entre autres sous les rochers des rivières. Devient insecte ailé à sa maturité.",
+    "icon": 23
+  },
+  {
+    "name": "Boulette",
+    "description": "Utilisée dans les lacs et les rivières. Boule faite d'une poudre à base de légumes appréciés des poissons.",
+    "icon": 23
+  },
+  {
+    "name": "Œuf de poisson",
+    "description": "Utilisé dans les lacs et les rivières. Œuf de saumon. Nourriture très prisée dans la cuisine orientale.",
+    "icon": 23
+  },
+  {
+    "name": "Escargot de marais",
+    "description": "Utilisé dans les lacs et les rivières. Race de gastéropode considérée comme nuisible dans le domaine agricole.",
+    "icon": 23
+  },
+  {
+    "name": "Grenouille",
+    "description": "Utilisée dans les lacs et les rivières. Très appréciée des poissons féroces, mais elle laisse les autres indifférents.",
+    "icon": 23
+  },
+  {
+    "name": "Insecte rouge",
+    "description": "Utilisé dans les lacs et les rivières. Larve recouverte d'une rouge tape à l'œil. Très appréciée des petits poissons.",
+    "icon": 23
+  },
+  {
+    "name": "Polychète",
+    "description": "Utilisé en mer. Être primitif vivant dans le sable des littoraux. De taille très variable.",
+    "icon": 23
+  },
+  {
+    "name": "Crevettine",
+    "description": "Principalement utilisée en mer. Très pratique à utiliser, elle connaît le succès chez un grand nombre d'espèces.",
+    "icon": 23
+  },
+  {
+    "name": "Arme d'entraînement",
+    "description": "Manque de puissance, mais c'est mieux que rien.",
+    "icon": 1
+  },
+  {
+    "name": "Billet d'embarquement",
+    "description": "Billet pour une place réservée sur l'aéronef\nà destination de Ruan.",
+    "icon": 16
+  },
+  {
+    "name": "Clé du deuxième portail",
+    "description": "La clé du portail à l'arrière de l'Académie royale,\nprêtée par un professeur à Hans.",
+    "icon": 16
+  },
+  {
+    "name": "Clé du portail",
+    "description": "La clé du portail de bois situé à l'arrière d'Elmo,\nempruntée à Mme Mao.",
+    "icon": 16
+  },
+  {
+    "name": "Clé de contact du Lynx",
+    "description": "Une clé servant à démarrer le moteur du Lynx.",
+    "icon": 16
+  },
+  {
+    "name": "Chocolats amers",
+    "description": "Une boite de chocolats achetée pour offrir en cadeau à quelqu'un.\nPeu sucrés, donc même ceux qui n'aiment pas trop ça peuvent en profiter.",
+    "icon": 16
+  },
+  {
+    "name": "Clé du débarras",
+    "description": "La clé ouvrant la porte du débarras de la maison des Bright.",
+    "icon": 16
+  },
+  {
+    "name": "Harmonica",
+    "description": "Un harmonica qui se trouvait dans le débarras de la maison des Bright.",
+    "icon": 15
+  },
+  {
+    "name": "Carte de sécurité rouge",
+    "description": "Une carte de sécurité qui se trouvait dans le laboratoire du lac.\nUne ligne rouge est tracée à sa surface.",
+    "icon": 16
+  },
+  {
+    "name": "Carte de sécurité verte",
+    "description": "Une carte de sécurité qui se trouvait dans le laboratoire du lac.\nUne ligne verte est tracée à sa surface.",
+    "icon": 16
+  },
+  {
+    "name": "Carte de sécurité bleue",
+    "description": "Une carte de sécurité qui se trouvait dans le laboratoire du lac.\nUne ligne bleue est tracée à sa surface.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 0",
+    "description": "Cristal en forme de pilier trouvé dans la tour Esmelas.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 1",
+    "description": "Cristal en forme de pilier trouvé dans la tour Esmelas.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 2",
+    "description": "Cristal en forme de pilier trouvé dans la tour Esmelas.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 3",
+    "description": "Cristal en forme de pilier trouvé dans la tour Esmelas.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 4",
+    "description": "Cristal en forme de pilier trouvé dans la tour Carnelia.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 5",
+    "description": "Cristal en forme de pilier trouvé dans la tour Carnelia.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 6",
+    "description": "Cristal en forme de pilier trouvé dans la tour Carnelia.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 7",
+    "description": "Cristal en forme de pilier trouvé dans la tour Carnelia.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 8",
+    "description": "Cristal en forme de pilier trouvé dans la tour Saphirl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 9",
+    "description": "Cristal en forme de pilier trouvé dans la tour Saphirl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 10",
+    "description": "Cristal en forme de pilier trouvé dans la tour Saphirl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 11",
+    "description": "Cristal en forme de pilier trouvé dans la tour Saphirl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 12",
+    "description": "Cristal en forme de pilier trouvé dans la tour Amberl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Clé de la station de pompage",
+    "description": "Clé de la station de pompage d'Elmo. Empruntée à Mme Mao.",
+    "icon": 16
+  },
+  {
+    "name": "Lettre de Murdock",
+    "description": "Une lettre d'introduction du directeur Murdock pour le\nresponsable du port de Ruan.",
+    "icon": 16
+  },
+  {
+    "name": "Bidon d'essence",
+    "description": "Bidon rempli d'un liquide combustible, produit par la \nRépublique de Calvard.",
+    "icon": 16
+  },
+  {
+    "name": "Moteur à combustion",
+    "description": "Machine complexe qui transforme l'énergie thermique en\nénergie cinétique en brûlant du carburant dans un tuyau.",
+    "icon": 16
+  },
+  {
+    "name": "Liste des otages",
+    "description": "Liste des personnes retenues en otage à l'Académie royale\nrépertoriés par Jill et Hans.",
+    "icon": 16
+  },
+  {
+    "name": "Gospel original",
+    "description": "Version originale du Gospel obtenue sur la ville volante.\nCeux utilisés par la Société seraient des répliques de celui-ci.",
+    "icon": 15
+  },
+  {
+    "name": "Badge de sécurité",
+    "description": "Badge de sécurité moderne obtenue dans le Glorieux.",
+    "icon": 16
+  },
+  {
+    "name": "Harmonica de Joshua",
+    "description": "Harmonica reçu de Joshua.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 13",
+    "description": "Cristal en forme de pilier trouvé dans la tour Amberl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 14",
+    "description": "Cristal en forme de pilier trouvé dans la tour Amberl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données 15",
+    "description": "Cristal en forme de pilier trouvé dans la tour Amberl.\nIl contient des informations mais il est endommagé et ne peut pas être visualisé.",
+    "icon": 16
+  },
+  {
+    "name": "Certificat de maître-pêcheur",
+    "description": "Papier certifiant l'accréditation au rang de maître au sein de la guilde des\npêcheurs. Accorde de beaux privilèges au siège de celle-ci.",
+    "icon": 16
+  },
+  {
+    "name": "Module d'identification",
+    "description": "Un dispositif étrange découvert au fort Grimsel.\nIl semble fonctionner à l'énergie orbale...",
+    "icon": 15
+  },
+  {
+    "name": "Roche zémurienne",
+    "description": "Un amas minéral étincelant comme un ciel étoilé.\nD'une telle dureté qu'aucune méthode ne semble appropriée pour le rafiner.",
+    "icon": 16
+  },
+  {
+    "name": "Cristal de données Z",
+    "description": "Cristal extrait d'un terminal du secteur résidentiel.\nSemblait réagir à la roche zémurienne que vous possédiez.",
+    "icon": 16
+  },
+  {
+    "name": "Billet de séjour",
+    "description": "Billet de réservation pour une nuit à l'auberge du Martin-pêcheur.\nIl couvre les réservation de tous les membres de l'équipe.",
+    "icon": 16
+  },
+  {
+    "name": "Photo de Joshua",
+    "description": "Une photographie prise par Dorothy dans l'ancien repaire des pirates du ciel.\nOn y aperçoit une silhouette ressemblant à Joshua.",
+    "icon": 16
+  }
+]

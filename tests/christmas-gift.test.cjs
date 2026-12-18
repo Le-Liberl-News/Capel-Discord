@@ -12,13 +12,12 @@ const {
 } = require('../commands/cadeau.js');
 const { commands } = require('../utils/applicationCommands.js');
 
-test('SKY_ITEMS contains Trails in the Sky and fun items with valid categories', () => {
-    assert.ok(SKY_ITEMS.length >= 40);
-    const validCategories = new Set(['potion', 'food', 'quartz', 'accessory', 'book', 'key', 'fun']);
+test('SKY_ITEMS contains Trails in the Sky FR items with icons and fun items', () => {
+    assert.ok(SKY_ITEMS.length >= 500);
     for (const item of SKY_ITEMS) {
         assert.ok(item.name && typeof item.name === 'string');
         assert.ok(item.description && typeof item.description === 'string');
-        assert.ok(validCategories.has(item.category), `Invalid category: ${item.category}`);
+        assert.ok(item.icon === null || typeof item.icon === 'number');
     }
     const picked = pickRandomGift(() => 0);
     assert.equal(picked.name, SKY_ITEMS[0].name);
@@ -94,7 +93,7 @@ test('/cadeau enforces 1-hour per-user cooldown and does not consume cooldown if
     assert.match(editPayload.content, /Personne d'autre/);
     assert.equal(getRemainingCooldownMs('u1', now, store), 0);
 
-    // 2. Succès -> cooldown d'1 heure appliqué
+    // 2. Succès -> message normal avec PJ (pas d'embed) + cooldown d'1 heure appliqué
     editPayload = null;
     await execute({
         channelId: CHRISTMAS_GIFT_CHANNEL_ID,
@@ -109,10 +108,10 @@ test('/cadeau enforces 1-hour per-user cooldown and does not consume cooldown if
         getAssignedCharacterNames: async () => ['Estelle', 'Tita'],
         pickRandomGift: () => SKY_ITEMS[0],
         renderChristmasGiftGif: async () => Buffer.from('GIF89a'),
-        renderAvatarWithSantaHat: async () => Buffer.from('PNG'),
     });
-    assert.equal(editPayload.files.length, 2);
-    assert.equal(editPayload.embeds.length, 1);
+    assert.equal(editPayload.files.length, 1);
+    assert.equal(editPayload.embeds, undefined);
+    assert.match(editPayload.content, /Estelle.*Tita/);
     assert.equal(getRemainingCooldownMs('u1', now, store), COOLDOWN_MS);
 
     // 3. Re-tentative immédiate -> bloquée en éphémère
@@ -129,6 +128,9 @@ test('/cadeau enforces 1-hour per-user cooldown and does not consume cooldown if
     });
     assert.match(replyPayload.content, /déjà offert un cadeau/);
     assert.deepEqual(replyPayload.flags, ['Ephemeral']);
+
+    // 4. Bypass cooldown pour l'utilisateur de test 744964573249011712
+    assert.equal(getRemainingCooldownMs('744964573249011712', now, store), 0);
 });
 
 test('/cadeau is registered in applicationCommands and hidden from non-admins during tests', () => {

@@ -44,24 +44,25 @@ async function handleMessage(message, { state, databasePersos }) {
         const allowed = message.author.id === TEST_USER_ID
             || message.member?.roles.cache.some(role => ADMIN_ROLES.includes(role.id));
         if (!allowed) return true;
+        await message.delete().catch(() => {});
         const cmdCadeau = require('../commands/cadeau.js');
-        let pendingReply = null;
         await cmdCadeau.execute({
             channelId: message.channelId,
             user: message.author,
             reply: async (payload) => {
-                const msg = await message.reply(typeof payload === 'string'
+                const body = typeof payload === 'string'
                     ? { content: payload }
-                    : { content: payload.content, embeds: payload.embeds, files: payload.files });
+                    : { content: payload.content, files: payload.files };
+                const msg = await message.channel.send(body);
                 if (payload?.flags?.includes('Ephemeral')) setTimeout(() => msg.delete().catch(() => {}), 8000);
                 return msg;
             },
-            deferReply: async () => {
-                pendingReply = await message.reply('🎁 Préparation du cadeau…');
-            },
+            deferReply: async () => {},
             editReply: async (payload) => {
-                if (pendingReply) return pendingReply.edit(payload);
-                return message.reply(payload);
+                const body = typeof payload === 'string'
+                    ? { content: payload }
+                    : { content: payload.content, files: payload.files };
+                return message.channel.send(body);
             },
         });
         return true;

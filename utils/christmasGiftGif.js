@@ -17,6 +17,16 @@ const GROUND_Y = 220;
 
 const spriteCache = new Map();
 const headBoundsCache = new Map();
+const ICON_SHEET_PATH = path.join(__dirname, '../resources/pom/h_icon1.png');
+let iconSheetPromise = null;
+
+async function loadIconSheet() {
+    if (!fs.existsSync(ICON_SHEET_PATH)) return null;
+    if (!iconSheetPromise) {
+        iconSheetPromise = loadImage(ICON_SHEET_PATH).catch(() => null);
+    }
+    return iconSheetPromise;
+}
 
 // Directions dans les spritesheets Sky : 0=gauche, 4=droite, 5=bas-droite, 6=face, 7=bas-gauche
 const DIR_LEFT = 0;
@@ -375,7 +385,7 @@ function drawGiftBox(ctx, x, y, { scale = 1, shake = 0, openProgress = 0 } = {})
     ctx.restore();
 }
 
-function drawCategoryIcon(ctx, category, cx, cy, pulse) {
+function drawGiftIcon(ctx, iconSheet, gift, cx, cy, pulse) {
     ctx.save();
     ctx.translate(cx, cy);
 
@@ -388,84 +398,12 @@ function drawCategoryIcon(ctx, category, cx, cy, pulse) {
     ctx.arc(0, 0, 28, 0, Math.PI * 2);
     ctx.fill();
 
-    if (category === 'potion') {
-        ctx.fillStyle = '#a8dadc';
-        ctx.beginPath();
-        ctx.arc(0, 4, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#2ec4b6';
-        ctx.beginPath();
-        ctx.arc(0, 6, 8, 0, Math.PI);
-        ctx.fill();
-        ctx.fillStyle = '#e0fbfc';
-        ctx.fillRect(-4, -10, 8, 6);
-        ctx.fillStyle = '#b07d4f';
-        ctx.fillRect(-3, -14, 6, 4);
-    } else if (category === 'food') {
-        ctx.fillStyle = '#f8f9fa';
-        ctx.beginPath();
-        ctx.ellipse(0, 6, 15, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f4a261';
-        ctx.beginPath();
-        ctx.arc(0, 2, 10, Math.PI, 0);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-4, -10);
-        ctx.quadraticCurveTo(-7, -14, -3, -18);
-        ctx.moveTo(4, -10);
-        ctx.quadraticCurveTo(7, -14, 3, -18);
-        ctx.stroke();
-    } else if (category === 'quartz') {
-        ctx.fillStyle = '#4cc9f0';
-        ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.lineTo(11, -3);
-        ctx.lineTo(7, 13);
-        ctx.lineTo(-7, 13);
-        ctx.lineTo(-11, -3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#caf0f8';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-    } else if (category === 'accessory') {
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(0, 2, 10, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#ef476f';
-        ctx.beginPath();
-        ctx.moveTo(0, -13);
-        ctx.lineTo(5, -8);
-        ctx.lineTo(0, -3);
-        ctx.lineTo(-5, -8);
-        ctx.closePath();
-        ctx.fill();
-    } else if (category === 'book') {
-        ctx.fillStyle = '#8d2b2b';
-        ctx.beginPath();
-        ctx.roundRect(-11, -12, 22, 24, 2);
-        ctx.fill();
-        ctx.fillStyle = '#fcbf49';
-        ctx.fillRect(-11, -12, 4, 24);
-        ctx.fillStyle = '#fff3d6';
-        ctx.fillRect(-3, -7, 10, 4);
-    } else if (category === 'key') {
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(-6, -2, 6, 0, Math.PI * 2);
-        ctx.moveTo(0, -2);
-        ctx.lineTo(13, -2);
-        ctx.moveTo(9, -2);
-        ctx.lineTo(9, 4);
-        ctx.moveTo(13, -2);
-        ctx.lineTo(13, 4);
-        ctx.stroke();
+    if (iconSheet && typeof gift?.icon === 'number' && gift.icon > 0) {
+        const col = gift.icon % 16;
+        const row = Math.floor(gift.icon / 16);
+        const size = 40;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(iconSheet, col * 32, row * 32, 32, 32, -size / 2, -size / 2, size, size);
     } else {
         drawStar(ctx, 0, 0, 14, 6, 5, '#ffd166');
     }
@@ -538,9 +476,10 @@ function drawSparkles(ctx, cx, cy, progress) {
 }
 
 async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
-    const [giverSprite, receiverSprite] = await Promise.all([
+    const [giverSprite, receiverSprite, iconSheet] = await Promise.all([
         loadCharacterSprite(giverName),
         loadCharacterSprite(receiverName),
+        loadIconSheet(),
     ]);
 
     const canvas = createCanvas(WIDTH, HEIGHT);
@@ -616,7 +555,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
 
         if (f >= 22) {
             const floatY = giftY - 46 - Math.sin((f - 22) * 0.35) * 3;
-            drawCategoryIcon(ctx, gift.category, giftX, floatY, Math.sin(f * 0.5));
+            drawGiftIcon(ctx, iconSheet, gift, giftX, floatY, Math.sin(f * 0.5));
         }
 
         drawSnowflakes(ctx, f);

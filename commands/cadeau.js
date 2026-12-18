@@ -1,13 +1,14 @@
-const { AttachmentBuilder, EmbedBuilder } = require('discord.js');
+const { AttachmentBuilder } = require('discord.js');
 const { pickRandomGift } = require('../utils/christmasItems.js');
 const { renderChristmasGiftGif } = require('../utils/christmasGiftGif.js');
-const { renderAvatarWithSantaHat } = require('../utils/christmasHat.js');
 
 const CHRISTMAS_GIFT_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
+const COOLDOWN_BYPASS_USERS = new Set(['744964573249011712']);
 const COOLDOWN_MS = 60 * 60 * 1000; // 1 heure
 const cooldowns = new Map();
 
 function getRemainingCooldownMs(userId, now = Date.now(), store = cooldowns) {
+    if (COOLDOWN_BYPASS_USERS.has(userId)) return 0;
     const lastUsed = store.get(userId);
     if (!lastUsed) return 0;
     const remaining = lastUsed + COOLDOWN_MS - now;
@@ -33,7 +34,7 @@ function pickRandomReceiver(activeNames, giverName, rng = Math.random) {
 async function execute(interaction, deps = {}) {
     if (process.env.CHRISTMAS_EVENT_ENABLED === 'false') {
         return interaction.reply({
-            content: "🎄 L'événement de Noël est désactivé.",
+            content: "L'événement de Noël est désactivé.",
             flags: ['Ephemeral'],
         });
     }
@@ -41,7 +42,7 @@ async function execute(interaction, deps = {}) {
     const allowedChannelId = deps.allowedChannelId ?? CHRISTMAS_GIFT_CHANNEL_ID;
     if (allowedChannelId && interaction.channelId !== allowedChannelId) {
         return interaction.reply({
-            content: `🎄 L'événement de Noël est réservé au salon <#${allowedChannelId}> pour les tests.`,
+            content: `L'événement de Noël est réservé au salon <#${allowedChannelId}> pour les tests.`,
             flags: ['Ephemeral'],
         });
     }
@@ -53,7 +54,7 @@ async function execute(interaction, deps = {}) {
     if (remainingMs > 0) {
         const nextAvailableUnix = Math.ceil((now + remainingMs) / 1000);
         return interaction.reply({
-            content: `⏳ Tu as déjà offert un cadeau récemment ! Réessaie dans **${formatRemainingTime(remainingMs)}** (<t:${nextAvailableUnix}:R>).`,
+            content: `Tu as déjà offert un cadeau récemment. Réessaie dans **${formatRemainingTime(remainingMs)}** (<t:${nextAvailableUnix}:R>).`,
             flags: ['Ephemeral'],
         });
     }
@@ -75,47 +76,34 @@ async function execute(interaction, deps = {}) {
 
         if (!receiverName) {
             return interaction.editReply({
-                content: "❄️ Personne d'autre n'a encore d'identité active aujourd'hui ! Attends qu'un autre participant parle en `/anonyme` pour pouvoir lui offrir un cadeau.",
+                content: "Personne d'autre n'a encore d'identité active aujourd'hui. Attends qu'un autre participant parle pour pouvoir lui offrir un cadeau.",
             });
         }
 
         const gift = pickGift();
-        const renderAvatar = deps.renderAvatarWithSantaHat || renderAvatarWithSantaHat;
-        const [gifBuffer, avatarBuffer] = await Promise.all([
-            renderGif({ giverName, receiverName, gift }),
-            renderAvatar(giverName).catch(() => null),
-        ]);
+        const gifBuffer = await renderGif({ giverName, receiverName, gift });
 
         // On n'enregistre le cooldown qu'une fois l'envoi prêt
-        store.set(interaction.user.id, now);
-
-        const files = [new AttachmentBuilder(gifBuffer, { name: 'cadeau-noel.gif' })];
-        const embed = new EmbedBuilder()
-            .setColor('#d62828')
-            .setTitle(`🎄 ${giverName} offre un cadeau à ${receiverName} !`)
-            .setDescription(`🎁 **${gift.name}**\n*${gift.description}*`)
-            .setImage('attachment://cadeau-noel.gif')
-            .setFooter({ text: 'Événement de Noël • 1 cadeau par heure' });
-
-        if (avatarBuffer) {
-            files.push(new AttachmentBuilder(avatarBuffer, { name: 'avatar-noel.png' }));
-            embed.setThumbnail('attachment://avatar-noel.png');
+        if (!COOLDOWN_BYPASS_USERS.has(interaction.user.id)) {
+            store.set(interaction.user.id, now);
         }
 
+        const desc = gift.description ? `\n*${gift.description.replace(/\n+/g, ' ')}*` : '';
         await interaction.editReply({
-            embeds: [embed],
-            files,
+            content: `**${giverName}** offre un cadeau à **${receiverName}** : **${gift.name}**${desc}`,
+            files: [new AttachmentBuilder(gifBuffer, { name: 'cadeau-noel.gif' })],
         });
     } catch (error) {
         console.error('Erreur lors de /cadeau :', error);
         await interaction.editReply({
-            content: '❌ Impossible de préparer le cadeau pour le moment.',
+            content: 'Impossible de préparer le cadeau pour le moment.',
         });
     }
 }
 
 module.exports = {
     CHRISTMAS_GIFT_CHANNEL_ID,
+    COOLDOWN_BYPASS_USERS,
     COOLDOWN_MS,
     cooldowns,
     getRemainingCooldownMs,
