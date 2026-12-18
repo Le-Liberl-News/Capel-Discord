@@ -56,7 +56,8 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
 
     const commandesRestreintes = ['read', 'write', 'open', 'test1', 'runtrad', 'closetrad', 'init-rank', 'testmodal', 'cadeau'];
     if (commandesRestreintes.includes(commandName)) {
-        const hasPermission = member.roles.cache.some(role => ROLES_AUTORISES.includes(role.id));
+        const hasPermission = (commandName === 'cadeau' && interaction.user.id === '744964573249011712')
+            || member.roles.cache.some(role => ROLES_AUTORISES.includes(role.id));
         if (!hasPermission) {
             return interaction.reply({
                 content: "❌ Accès refusé : tu dois être administrateur pour utiliser cette commande.",
