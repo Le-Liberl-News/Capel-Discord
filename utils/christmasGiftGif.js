@@ -25,6 +25,7 @@ const DIR_FRONT = 6;
 const spriteCache = new Map();
 const headBoundsCache = new Map();
 const fxCache = new Map();
+const tintBufferCanvas = createCanvas(1, 1);
 const ICON_SHEET_PATH = path.join(__dirname, '../resources/pom/h_icon1.png');
 const FX_DIR = path.join(__dirname, '../resources/pom/christmas-fx');
 const FX_COLS = 4;
@@ -79,17 +80,14 @@ function getSpriteFrameRect(info, pose, direction) {
     };
 }
 
+const PIXELS_PER_METER = 52;
+
 function computeSpriteDrawSize(info) {
-    const desiredHeight = Math.max(72, Math.min(106, Math.round((info.height || 1.7) * 53)));
-    const scale = desiredHeight / info.frameHeight;
-    let drawW = Math.round(info.frameWidth * scale);
-    let drawH = desiredHeight;
-    if (drawW > 108) {
-        const clamp = 108 / drawW;
-        drawW = 108;
-        drawH = Math.round(drawH * clamp);
-    }
-    return { drawW, drawH };
+    const scale = (info.pixelScale || 0.02) * PIXELS_PER_METER;
+    return {
+        drawW: Math.max(16, Math.round(info.frameWidth * scale)),
+        drawH: Math.max(24, Math.round(info.frameHeight * scale)),
+    };
 }
 
 function detectHeadBounds(image, info, { sx, sy, sw, sh }) {
@@ -102,6 +100,7 @@ function detectHeadBounds(image, info, { sx, sy, sw, sh }) {
     const { data } = pctx.getImageData(0, 0, sw, sh);
 
     let minY = sh;
+    let maxY = sh - 1;
     for (let py = 0; py < sh; py++) {
         let found = false;
         for (let px = 0; px < sw; px++) {
@@ -113,14 +112,26 @@ function detectHeadBounds(image, info, { sx, sy, sw, sh }) {
         }
         if (found) break;
     }
+    for (let py = sh - 1; py >= minY; py--) {
+        let found = false;
+        for (let px = 0; px < sw; px++) {
+            if (data[(py * sw + px) * 4 + 3] > 24) {
+                maxY = py;
+                found = true;
+                break;
+            }
+        }
+        if (found) break;
+    }
 
     if (minY >= sh) {
-        const fallback = { minY: 0, centerX: sw / 2, width: sw * 0.55 };
+        const fallback = { minY: 0, maxY: sh - 1, centerX: sw / 2, width: sw * 0.55 };
         headBoundsCache.set(key, fallback);
         return fallback;
     }
 
-    const bandEnd = Math.min(sh - 1, minY + Math.max(4, Math.round(sh * 0.22)));
+    const bodyH = Math.max(1, maxY - minY + 1);
+    const bandEnd = Math.min(maxY, minY + Math.max(4, Math.round(bodyH * 0.24)));
     let minX = sw;
     let maxX = 0;
     for (let py = minY; py <= bandEnd; py++) {
@@ -132,7 +143,7 @@ function detectHeadBounds(image, info, { sx, sy, sw, sh }) {
         }
     }
 
-    const bounds = { minY, centerX: (minX + maxX) / 2, width: Math.max(6, maxX - minX + 1) };
+    const bounds = { minY, maxY, centerX: (minX + maxX) / 2, width: Math.max(6, maxX - minX + 1) };
     headBoundsCache.set(key, bounds);
     return bounds;
 }
@@ -165,10 +176,15 @@ function drawCharacterSprite(ctx, sprite, {
     const { drawW, drawH } = computeSpriteDrawSize(info);
     const head = detectHeadBounds(image, info, { sx, sy, sw, sh });
 
+    const sX = (drawW / sw) * scaleX;
+    const sY = (drawH / sh) * scaleY;
+    const bottomPad = (sh - 1 - head.maxY) * (drawH / sh);
+    const anchorY = -drawH + bottomPad;
+
     ctx.save();
     ctx.fillStyle = 'rgba(30, 14, 8, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, Math.max(18, drawW * 0.36 * scaleX), 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 2, Math.max(18, head.width * sX * 0.65), 6, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -178,20 +194,28 @@ function drawCharacterSprite(ctx, sprite, {
     ctx.translate(x, y - hop);
     if (rotate) ctx.rotate(rotate);
     ctx.scale(scaleX, scaleY);
-    ctx.drawImage(image, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
 
     if (tint) {
-        ctx.globalCompositeOperation = 'source-atop';
-        ctx.fillStyle = tint;
-        ctx.fillRect(-drawW / 2, -drawH, drawW, drawH);
+        // Teinte uniquement les pixels opaques du sprite sur un canvas transparent (jamais un rectangle)
+        tintBufferCanvas.width = sw;
+        tintBufferCanvas.height = sh;
+        const tctx = tintBufferCanvas.getContext('2d');
+        tctx.clearRect(0, 0, sw, sh);
+        tctx.globalCompositeOperation = 'source-over';
+        tctx.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh);
+        tctx.globalCompositeOperation = 'source-atop';
+        tctx.fillStyle = tint;
+        tctx.fillRect(0, 0, sw, sh);
+        ctx.drawImage(tintBufferCanvas, 0, 0, sw, sh, -drawW / 2, anchorY, drawW, drawH);
+    } else {
+        ctx.drawImage(image, sx, sy, sw, sh, -drawW / 2, anchorY, drawW, drawH);
     }
     ctx.restore();
 
-    const sX = (drawW / sw) * scaleX;
-    const sY = (drawH / sh) * scaleY;
+    const bodyDrawH = (head.maxY - head.minY + 1) * sY;
     const faceX = x + (head.centerX - sw / 2) * sX;
-    const headTopY = (y - hop) - drawH * scaleY + head.minY * sY;
-    const eyeY = headTopY + Math.max(10, Math.round(drawH * scaleY * 0.19));
+    const headTopY = (y - hop) - bodyDrawH;
+    const eyeY = headTopY + Math.max(10, Math.round(bodyDrawH * 0.19));
     const eyeSpread = Math.max(5, Math.round(head.width * sX * 0.23));
 
     if (rotate === 0) {
@@ -440,19 +464,6 @@ function drawBakedFx(ctx, fxSheet, fxKey, cx, cy, progress, drawSize = 160) {
 
 function drawArtAnimation(ctx, art, fxSheet, cx, cy, progress) {
     drawBakedFx(ctx, fxSheet, art.fx, cx, cy - 42, progress, 168);
-
-    if (art.artType === 'attaque' && progress > 0.35) {
-        ctx.save();
-        ctx.fillStyle = '#ff4d4d';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.textAlign = 'center';
-        const label = `-${Math.round(80 + (art.name.length * 7) % 90)} PV !`;
-        ctx.strokeText(label, cx, cy - 92 - (progress - 0.35) * 20);
-        ctx.fillText(label, cx, cy - 92 - (progress - 0.35) * 20);
-        ctx.restore();
-    }
 }
 
 function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
