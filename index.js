@@ -283,6 +283,8 @@ const adventure=require('./utils/adventure/discord').createAdventureDiscord({cli
 client.on('messageCreate',message=>{adventure.message(message);});
 client.on('raw',packet=>{adventure.rawMessage(packet);});
 require('./utils/adventure/opening').scheduleOpening({client,adventure,store:require('./utils/stateStore').createStateStore(path.join(__dirname,'.runtime/dolce-opening.json'))});
+// the Sky SC patch's release, announced in the announcements channel on 2026-12-18 at 18:00
+require('./utils/scReleaseAnnouncement').scheduleScReleaseAnnouncement({client,store:require('./utils/stateStore').createStateStore(path.join(__dirname,'.runtime/sc-release-announcement.json'))});
 // the games followed and the hints sent from the platform's editor
 require('./utils/adventure/platformSync').startAdventureSync({adventure,log:console.error});
 try { require('./utils/adventure/web').registerAdventureWeb({app,adventure,teaserNotifications:require('./utils/adventure/teaserNotifications').createTeaserNotifications({client,store:require('./utils/stateStore').createStateStore(path.join(__dirname,'.runtime/teaser-visits.json'))})}); }
