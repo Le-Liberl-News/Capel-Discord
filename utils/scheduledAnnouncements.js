@@ -88,7 +88,7 @@ function createScheduledAnnouncements({ client, store, dir, now = Date.now, down
                         nonce: `annonce-${post.id}`, enforceNonce: true,
                     });
                     state.posts = state.posts.filter(p => p !== post);
-                    state.sent = [...(state.sent || []), { id: post.id, at: post.at, message: message.id }].slice(-50);
+                    state.sent = [...(state.sent || []), { id: post.id, key: post.key, at: post.at, message: message.id }].slice(-50);
                     save();
                     dropImage(post);
                 } finally { sending.delete(post.id); }
@@ -183,7 +183,23 @@ function createScheduledAnnouncements({ client, store, dir, now = Date.now, down
         return true;
     }
 
-    return { handle, tick, state };
+    // A post made elsewhere (by code), added once: a second call with the same key changes nothing.
+    function add({ key, text, at, image }) {
+        if (state.posts.some(post => post.key === key) || (state.sent || []).some(post => post.key === key)) return null;
+        const post = { id: state.next, key, text, at, image: null, author: null };
+        if (image) {
+            fs.mkdirSync(dir, { recursive: true });
+            const file = `${post.id}-${safeName(image.name)}`;
+            fs.copyFileSync(image.path, path.join(dir, file));
+            post.image = { file, name: safeName(image.name) };
+        }
+        state.next += 1;
+        state.posts.push(post);
+        save();
+        return post;
+    }
+
+    return { handle, tick, add, state };
 }
 
 function scheduleAnnouncements(options) {

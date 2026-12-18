@@ -1,6 +1,5 @@
 // The announcement of the Sky SC patch's release (2026-12-18, 18:00 in Paris), in the announcements channel with an
-// @everyone, as the opening of Dolce Traccia was (utils/adventure/opening.js): posted once, at that time or as soon as
-// the bot is back if it was down, never again after (its id in .runtime/sc-release-announcement.json, and a nonce).
+// @everyone.
 const path=require('node:path');
 const IMAGE=path.join(__dirname,'../rpg/data/annonces/sortie-sc.png');
 const RELEASE_AT=Date.UTC(2026,11,18,17);
@@ -18,22 +17,18 @@ Pour l'installer, téléchargez notre installateur depuis [ce message](https://d
 En cas de problème, n'hésitez pas à nous décrire la situation dans le salon <#1218165356728684604>.
 
 Bon jeu à tous !`;}
-function createScReleaseAnnouncement({client,store,now=Date.now}){
- const state=store.load()||{};let running=false;
- return async function tick(){
-  if(running||state.message||now()<RELEASE_AT||!client.isReady())return;
-  running=true;
-  try{
-   const channel=await client.channels.fetch(ANNOUNCEMENTS);
-   const sent=await channel.send({content:text(channel.guildId),files:[{attachment:IMAGE,name:'patch-sc-disponible.png'}],allowedMentions:{parse:['everyone']},nonce:'sc-release-20261218',enforceNonce:true});
-   state.message=sent.id;store.save(state);
-  }finally{running=false;}
- };
+// Now one of the posts of /annonce (utils/scheduledAnnouncements.js), to be seen and changed there: moved once, unless it
+// was already posted by this module before.
+async function moveScReleaseAnnouncement({client,store,service}){
+ const state=store.load()||{};
+ if(state.message||state.moved)return null;
+ const channel=await client.channels.fetch(ANNOUNCEMENTS);
+ const post=service.add({key:'sc-release-20261218',text:text(channel.guildId),at:RELEASE_AT,image:{path:IMAGE,name:'patch-sc-disponible.png'}});
+ state.moved=post?post.id:true;store.save(state);
+ return post;
 }
-function scheduleScReleaseAnnouncement(options){
- let retryAt=0;
- const tick=createScReleaseAnnouncement(options),run=()=>{if(Date.now()<retryAt)return;return tick().catch(error=>{retryAt=Date.now()+30000;console.error('Annonce de la sortie de SC impossible :',error.code||error.status||'erreur');});};
- options.client.once('clientReady',run);
- const timer=setInterval(run,1000);timer.unref();return timer;
+function scheduleScReleaseMove(options){
+ const run=()=>moveScReleaseAnnouncement(options).catch(error=>{console.error('Annonce de SC non déplacée :',error.code||error.status||error.message);setTimeout(run,30000).unref();});
+ if(options.client.isReady())run();else options.client.once('clientReady',run);
 }
-module.exports={RELEASE_AT,ANNOUNCEMENTS,INSTALLERS,text,createScReleaseAnnouncement,scheduleScReleaseAnnouncement};
+module.exports={RELEASE_AT,ANNOUNCEMENTS,INSTALLERS,IMAGE,text,moveScReleaseAnnouncement,scheduleScReleaseMove};
