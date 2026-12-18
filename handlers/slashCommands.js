@@ -49,8 +49,12 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
         const cmdAnonyme = require('../commands/anonyme.js');
         return cmdAnonyme.monIdentite(interaction);
     }
+    if (commandName === 'cadeau') {
+        const cmdCadeau = require('../commands/cadeau.js');
+        return cmdCadeau.execute(interaction);
+    }
 
-    const commandesRestreintes = ['read', 'write', 'open', 'test1', 'runtrad', 'closetrad', 'init-rank', 'testmodal'];
+    const commandesRestreintes = ['read', 'write', 'open', 'test1', 'runtrad', 'closetrad', 'init-rank', 'testmodal', 'cadeau'];
     if (commandesRestreintes.includes(commandName)) {
         const hasPermission = member.roles.cache.some(role => ROLES_AUTORISES.includes(role.id));
         if (!hasPermission) {

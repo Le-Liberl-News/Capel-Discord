@@ -245,6 +245,20 @@ app.get('/api/health', (req,res) => res.status(client.isReady()?200:503).json({r
 app.use(require('./utils/runtimeDiagnostics').middleware);
 app.use(express.json({ limit: '16kb' }));
 app.use('/img', express.static('./img'));
+app.get('/pp-noel/:file', async (req, res) => {
+    try {
+        const raw = decodeURIComponent(req.params.file || '').replace(/\.(png|webp|jpg|jpeg)$/i, '').replace(/_ko$/i, '');
+        const { renderAvatarWithSantaHat } = require('./utils/christmasHat.js');
+        const png = await renderAvatarWithSantaHat(raw);
+        if (!png) return res.status(404).send('Avatar introuvable.');
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+        return res.send(png);
+    } catch (error) {
+        console.error('Erreur /pp-noel :', error);
+        return res.status(500).send('Erreur interne.');
+    }
+});
 require('./utils/testerPresenceWeb').registerTesterPresenceWeb({ app, service: testerPresenceService });
 overlayInbox.register({ app, multer });
 const upload = multer({ dest: 'uploads/' });

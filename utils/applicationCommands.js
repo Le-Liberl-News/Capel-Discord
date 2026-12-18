@@ -9,6 +9,7 @@ const commands = [
     new SlashCommandBuilder().setName('context').setDescription('Donne le contexte de la réplique du jour'),
     new SlashCommandBuilder().setName('profil').setDescription('Affiche la progression de l\'utilisateur.'),
     new SlashCommandBuilder().setName('kisekijesuis').setDescription('Vous indique quel est votre rôle anonyme du jour'),
+    new SlashCommandBuilder().setName('cadeau').setDescription('Offre un cadeau de Noël aléatoire à un autre personnage actif du jour (1/heure)').setDMPermission(false).setDefaultMemberPermissions(0),
     new SlashCommandBuilder().setName('closetrad').setDescription('Clore les soumissions'),
     new SlashCommandBuilder().setName('init-rank').setDescription('Commande système : Initialise le panneau de classement'),
     new SlashCommandBuilder().setName('actu-rank').setDescription('Commande système : Actualise le panneau de classement'),

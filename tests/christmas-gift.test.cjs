@@ -1,0 +1,138 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { SKY_ITEMS, pickRandomGift } = require('../utils/christmasItems.js');
+const { renderChristmasGiftGif } = require('../utils/christmasGiftGif.js');
+const { renderAvatarWithSantaHat } = require('../utils/christmasHat.js');
+const {
+    CHRISTMAS_GIFT_CHANNEL_ID,
+    COOLDOWN_MS,
+    getRemainingCooldownMs,
+    pickRandomReceiver,
+    execute,
+} = require('../commands/cadeau.js');
+const { commands } = require('../utils/applicationCommands.js');
+
+test('SKY_ITEMS contains Trails in the Sky and fun items with valid categories', () => {
+    assert.ok(SKY_ITEMS.length >= 40);
+    const validCategories = new Set(['potion', 'food', 'quartz', 'accessory', 'book', 'key', 'fun']);
+    for (const item of SKY_ITEMS) {
+        assert.ok(item.name && typeof item.name === 'string');
+        assert.ok(item.description && typeof item.description === 'string');
+        assert.ok(validCategories.has(item.category), `Invalid category: ${item.category}`);
+    }
+    const picked = pickRandomGift(() => 0);
+    assert.equal(picked.name, SKY_ITEMS[0].name);
+});
+
+test('pickRandomReceiver excludes giver and handles empty active list', () => {
+    assert.equal(pickRandomReceiver(['Estelle'], 'Estelle'), null);
+    assert.equal(pickRandomReceiver([], 'Estelle'), null);
+    const receiver = pickRandomReceiver(['Estelle', 'Tita', 'Joshua'], 'Estelle', () => 0);
+    assert.equal(receiver, 'Tita');
+});
+
+test('renderChristmasGiftGif produces a valid animated GIF buffer with Sky sprites', async () => {
+    const buffer = await renderChristmasGiftGif({
+        giverName: 'Estelle',
+        receiverName: 'Tita',
+        gift: SKY_ITEMS[0],
+    });
+    assert.ok(Buffer.isBuffer(buffer));
+    assert.ok(buffer.length > 5000, 'GIF buffer should be non-trivial');
+    assert.equal(buffer.subarray(0, 6).toString('ascii'), 'GIF89a');
+});
+
+test('renderChristmasGiftGif handles 1-direction illustration characters without error', async () => {
+    const buffer = await renderChristmasGiftGif({
+        giverName: 'Jack',
+        receiverName: 'Ein Selnate',
+        gift: SKY_ITEMS[SKY_ITEMS.length - 1],
+    });
+    assert.equal(buffer.subarray(0, 6).toString('ascii'), 'GIF89a');
+});
+
+test('renderAvatarWithSantaHat produces a valid PNG buffer', async () => {
+    const png = await renderAvatarWithSantaHat('Estelle');
+    assert.ok(Buffer.isBuffer(png));
+    assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
+});
+
+test('/cadeau is confined to channel 889835278494203915', async () => {
+    assert.equal(CHRISTMAS_GIFT_CHANNEL_ID, '889835278494203915');
+    const store = new Map();
+    let replyPayload = null;
+    await execute({
+        channelId: '123456789',
+        user: { id: 'u1' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => { throw new Error('Should not defer outside allowed channel'); },
+    }, { cooldowns: store });
+    assert.match(replyPayload.content, /889835278494203915/);
+    assert.deepEqual(replyPayload.flags, ['Ephemeral']);
+    assert.equal(getRemainingCooldownMs('u1', Date.now(), store), 0);
+});
+
+test('/cadeau enforces 1-hour per-user cooldown and does not consume cooldown if no other active user', async () => {
+    const store = new Map();
+    let now = 1_000_000;
+
+    // 1. Aucun autre personnage actif -> pas de cooldown consommé
+    let replyPayload = null;
+    let editPayload = null;
+    await execute({
+        channelId: CHRISTMAS_GIFT_CHANNEL_ID,
+        user: { id: 'u1' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => {},
+        editReply: async (p) => { editPayload = p; },
+    }, {
+        now: () => now,
+        cooldowns: store,
+        getPseudoAnonyme: async () => 'Estelle',
+        getAssignedCharacterNames: async () => ['Estelle'],
+    });
+    assert.match(editPayload.content, /Personne d'autre/);
+    assert.equal(getRemainingCooldownMs('u1', now, store), 0);
+
+    // 2. Succès -> cooldown d'1 heure appliqué
+    editPayload = null;
+    await execute({
+        channelId: CHRISTMAS_GIFT_CHANNEL_ID,
+        user: { id: 'u1' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => {},
+        editReply: async (p) => { editPayload = p; },
+    }, {
+        now: () => now,
+        cooldowns: store,
+        getPseudoAnonyme: async () => 'Estelle',
+        getAssignedCharacterNames: async () => ['Estelle', 'Tita'],
+        pickRandomGift: () => SKY_ITEMS[0],
+        renderChristmasGiftGif: async () => Buffer.from('GIF89a'),
+        renderAvatarWithSantaHat: async () => Buffer.from('PNG'),
+    });
+    assert.equal(editPayload.files.length, 2);
+    assert.equal(editPayload.embeds.length, 1);
+    assert.equal(getRemainingCooldownMs('u1', now, store), COOLDOWN_MS);
+
+    // 3. Re-tentative immédiate -> bloquée en éphémère
+    replyPayload = null;
+    await execute({
+        channelId: CHRISTMAS_GIFT_CHANNEL_ID,
+        user: { id: 'u1' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => { throw new Error('Should not defer when on cooldown'); },
+        editReply: async () => {},
+    }, {
+        now: () => now + 60_000,
+        cooldowns: store,
+    });
+    assert.match(replyPayload.content, /déjà offert un cadeau/);
+    assert.deepEqual(replyPayload.flags, ['Ephemeral']);
+});
+
+test('/cadeau is registered in applicationCommands and hidden from non-admins during tests', () => {
+    const cmd = commands.find(c => c.name === 'cadeau');
+    assert.ok(cmd, 'cadeau command should be registered');
+    assert.equal(cmd.default_member_permissions, '0');
+});
