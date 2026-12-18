@@ -15,7 +15,7 @@ const TOTAL_FRAMES = 38;
 const FRAME_DELAY_MS = 85;
 const FINAL_FRAME_DELAY_MS = 1600;
 const FLOOR_Y = 216;
-const RUG_Y = 222;
+const RUG_Y = 218;
 
 const DIR_RIGHT = 4;
 const DIR_DOWN_RIGHT = 5;
@@ -139,36 +139,20 @@ function drawStar(ctx, cx, cy, outerR, innerR, points, fill) {
 function drawCharacterSprite(ctx, sprite, {
     x, y, pose, direction, hop = 0, hatTilt = 1,
     scaleX = 1, scaleY = 1, rotate = 0, alpha = 1,
-    seated = false, tint = null,
+    tint = null,
 }) {
-    if (!sprite) return;
+    if (!sprite) return null;
     const { image, info } = sprite;
     const { sx, sy, sw, sh } = getSpriteFrameRect(info, pose, direction);
     const { drawW, drawH } = computeSpriteDrawSize(info);
     const head = detectHeadBounds(image, info, { sx, sy, sw, sh });
 
-    // Coussin + ombre si assis sur le tapis
-    if (seated) {
-        ctx.save();
-        ctx.fillStyle = '#9b2226';
-        ctx.beginPath();
-        ctx.ellipse(x, y + 2, 24, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fcbf49';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-    } else {
-        ctx.save();
-        ctx.fillStyle = 'rgba(30, 14, 8, 0.28)';
-        ctx.beginPath();
-        ctx.ellipse(x, y + 2, Math.max(18, drawW * 0.36 * scaleX), 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    }
-
-    const visibleH = seated ? Math.round(drawH * 0.84) : drawH;
-    const srcH = seated ? Math.round(sh * 0.84) : sh;
+    ctx.save();
+    ctx.fillStyle = 'rgba(30, 14, 8, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 2, Math.max(18, drawW * 0.36 * scaleX), 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -176,26 +160,31 @@ function drawCharacterSprite(ctx, sprite, {
     ctx.translate(x, y - hop);
     if (rotate) ctx.rotate(rotate);
     ctx.scale(scaleX, scaleY);
-    ctx.drawImage(image, sx, sy, sw, srcH, -drawW / 2, -visibleH, drawW, visibleH);
+    ctx.drawImage(image, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
 
     if (tint) {
         ctx.globalCompositeOperation = 'source-atop';
         ctx.fillStyle = tint;
-        ctx.fillRect(-drawW / 2, -visibleH, drawW, visibleH);
+        ctx.fillRect(-drawW / 2, -drawH, drawW, drawH);
     }
     ctx.restore();
 
+    const sX = (drawW / sw) * scaleX;
+    const sY = (drawH / sh) * scaleY;
+    const faceX = x + (head.centerX - sw / 2) * sX;
+    const headTopY = (y - hop) - drawH * scaleY + head.minY * sY;
+    const eyeY = headTopY + Math.max(10, Math.round(drawH * scaleY * 0.19));
+    const eyeSpread = Math.max(5, Math.round(head.width * sX * 0.23));
+
     if (rotate === 0) {
-        const sX = (drawW / sw) * scaleX;
-        const sY = (visibleH / srcH) * scaleY;
-        const hatCx = x + (head.centerX - sw / 2) * sX;
-        const hatTopY = (y - hop) - visibleH * scaleY + head.minY * sY;
         const hatWidth = Math.max(14, Math.min(34, head.width * sX * 0.95));
         ctx.save();
         ctx.globalAlpha = alpha;
-        drawSantaHat(ctx, { cx: hatCx, topY: hatTopY, width: hatWidth, tilt: hatTilt });
+        drawSantaHat(ctx, { cx: faceX, topY: headTopY, width: hatWidth, tilt: hatTilt });
         ctx.restore();
     }
+
+    return { faceX, headTopY, eyeY, eyeSpread, drawW, drawH };
 }
 
 function drawChristmasTree(ctx, cx, baseY, frameIndex) {
@@ -503,41 +492,103 @@ function drawArtAnimation(ctx, art, cx, cy, progress) {
     ctx.restore();
 }
 
-function drawStatusOverlayOnScene(ctx, statusId, cx, cy, frameIndex) {
+function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    drawStar(ctx, 0, 0, outerR, innerR, 4, fill);
+    ctx.restore();
+}
+
+function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex) {
     if (!statusId) return;
+    const faceX = geom?.faceX ?? cx;
+    const headTopY = geom?.headTopY ?? (cy - 86);
+    const eyeY = geom?.eyeY ?? (cy - 68);
+    const eyeSpread = geom?.eyeSpread ?? 7;
+
     ctx.save();
     if (statusId === 'gele') {
         ctx.fillStyle = 'rgba(135, 225, 255, 0.42)';
         ctx.strokeStyle = '#e0f7ff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(cx - 26, cy - 82, 52, 84, 6);
+        ctx.roundRect(cx - 26, headTopY - 4, 52, (cy - headTopY) + 8, 6);
         ctx.fill();
         ctx.stroke();
+        const glintY = headTopY + ((frameIndex * 7) % 60);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fillRect(cx - 18, glintY, 8, 2);
     } else if (statusId === 'sommeil') {
         ctx.fillStyle = '#fff8d6';
         ctx.font = 'bold 14px sans-serif';
-        const off = (frameIndex % 8) * 2;
-        ctx.fillText('Zzz', cx + 16, cy - 32 - off);
+        const off = ((frameIndex - 22) % 10) * 2.4;
+        ctx.fillText('Z', cx + 12, cy - 28 - off);
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('z', cx + 24, cy - 38 - off);
     } else if (statusId === 'paralyse') {
+        const j = (frameIndex % 2 === 0) ? 1 : -1;
         ctx.strokeStyle = '#ffd60a';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(cx - 24, cy - 68);
-        ctx.lineTo(cx - 32, cy - 52);
-        ctx.lineTo(cx - 20, cy - 52);
-        ctx.lineTo(cx - 28, cy - 36);
+        ctx.moveTo(cx - 22 * j, headTopY + 10);
+        ctx.lineTo(cx - 30 * j, headTopY + 26);
+        ctx.lineTo(cx - 18 * j, headTopY + 26);
+        ctx.lineTo(cx - 26 * j, headTopY + 42);
         ctx.stroke();
     } else if (statusId === 'furax') {
+        const pulse = 1 + 0.2 * Math.sin(frameIndex * 1.4);
+        ctx.save();
+        ctx.translate(faceX + 16, headTopY + 10);
+        ctx.scale(pulse, pulse);
         ctx.strokeStyle = '#ff2a2a';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(cx + 18, cy - 78); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 22, cy - 82);
-        ctx.moveTo(cx + 26, cy - 78); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 22, cy - 74);
+        ctx.moveTo(-4, -1); ctx.lineTo(-1, -1); ctx.lineTo(-1, -4);
+        ctx.moveTo(4, -1); ctx.lineTo(1, -1); ctx.lineTo(1, -4);
+        ctx.moveTo(-4, 1); ctx.lineTo(-1, 1); ctx.lineTo(-1, 4);
+        ctx.moveTo(4, 1); ctx.lineTo(1, 1); ctx.lineTo(1, 4);
         ctx.stroke();
+        ctx.restore();
+        const puffY = headTopY - 8 - ((frameIndex * 3) % 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath();
+        ctx.arc(faceX - 10, puffY, 4, 0, Math.PI * 2);
+        ctx.arc(faceX + 10, puffY - 4, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (statusId === 'robot') {
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.85)';
+        ctx.fillRect(faceX - eyeSpread - 4, eyeY - 2, eyeSpread * 2 + 8, 4);
+    } else if (statusId === 'intoxique') {
+        ctx.fillStyle = 'rgba(110, 225, 85, 0.85)';
+        for (let i = 0; i < 3; i++) {
+            const by = headTopY - 4 - (((frameIndex * 3 + i * 9) % 22));
+            const bx = faceX + Math.sin(frameIndex * 0.5 + i * 2) * 12;
+            ctx.beginPath();
+            ctx.arc(bx, by, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    } else if (statusId === 'ivre') {
+        for (let i = 0; i < 3; i++) {
+            const a = frameIndex * 0.5 + (i * Math.PI * 2) / 3;
+            drawTwinklingStar(ctx, faceX + Math.cos(a) * 18, headTopY - 4 + Math.sin(a) * 5, 4, 1.6, a, '#ffd166');
+        }
     } else if (statusId === 'happy') {
-        drawStar(ctx, cx - 18, cy - 86, 5, 2, 4, '#ffd166');
-        drawStar(ctx, cx + 18, cy - 84, 5, 2, 4, '#fff8d6');
+        // Étoiles scintillantes et rotatives directement sur les yeux
+        const pulse = 3.2 + Math.abs(Math.sin(frameIndex * 0.85)) * 3.0;
+        const rot = frameIndex * 0.35;
+        const colorA = frameIndex % 2 === 0 ? '#ffd166' : '#ffffff';
+        const colorB = frameIndex % 2 === 0 ? '#ffffff' : '#ffd166';
+        drawTwinklingStar(ctx, faceX - eyeSpread, eyeY, pulse, pulse * 0.36, rot, colorA);
+        drawTwinklingStar(ctx, faceX + eyeSpread, eyeY, pulse, pulse * 0.36, -rot, colorB);
+
+        // Petites étincelles qui montent autour de la tête
+        for (let i = 0; i < 4; i++) {
+            const sy = headTopY - 4 - ((frameIndex * 3 + i * 11) % 24);
+            const sx = faceX + (i % 2 === 0 ? -1 : 1) * (18 + (i * 4));
+            const sr = 2.5 + 1.5 * Math.abs(Math.sin(frameIndex * 0.7 + i));
+            drawTwinklingStar(ctx, sx, sy, sr, sr * 0.4, frameIndex * 0.25 + i, '#fff8d6');
+        }
     }
     ctx.restore();
 }
@@ -626,6 +677,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
             } else if (activeStatus === 'intoxique') {
                 rTint = 'rgba(85, 195, 65, 0.45)';
                 rRotate = Math.sin(f * 0.8) * 0.14;
+                sceneOverlay = 'intoxique';
             } else if (activeStatus === 'paralyse') {
                 rOffsetX = (f % 2 === 0 ? -4 : 4);
                 rTint = 'rgba(255, 220, 40, 0.35)';
@@ -644,9 +696,11 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
                 sceneOverlay = 'furax';
             } else if (activeStatus === 'robot') {
                 rTint = 'rgba(130, 170, 190, 0.55)';
+                sceneOverlay = 'robot';
             } else if (activeStatus === 'ivre') {
                 rRotate = Math.sin(f * 0.5) * 0.2;
                 rTint = 'rgba(255, 120, 140, 0.25)';
+                sceneOverlay = 'ivre';
             } else if (activeStatus === 'gele') {
                 rTint = 'rgba(120, 220, 255, 0.45)';
                 sceneOverlay = 'gele';
@@ -668,12 +722,11 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
             hatTilt: -1,
         });
 
-        drawCharacterSprite(ctx, receiverSprite, {
+        const receiverGeom = drawCharacterSprite(ctx, receiverSprite, {
             x: receiverX + rOffsetX,
             y: RUG_Y,
             pose: receiverIdle[0],
             direction: DIR_FRONT,
-            seated: true,
             hop: rHop,
             scaleX: rScaleX,
             scaleY: rScaleY,
@@ -684,7 +737,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         });
 
         if (sceneOverlay) {
-            drawStatusOverlayOnScene(ctx, sceneOverlay, receiverX, RUG_Y, f);
+            drawStatusOverlayOnScene(ctx, sceneOverlay, receiverGeom, receiverX + rOffsetX, RUG_Y, f);
         }
 
         // Cadeau
