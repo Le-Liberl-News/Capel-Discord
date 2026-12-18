@@ -179,7 +179,14 @@ const mailbox = require('./utils/mailbox.js').createMailbox({
 });
 client.once('clientReady', () => { setTimeout(mailbox.tick, 30_000); });
 
+// Posts scheduled in the announcements channel by the team, from /annonce.
+const scheduledAnnouncements = require('./utils/scheduledAnnouncements.js').scheduleAnnouncements({
+    client, dir: require('path').join(__dirname, '.runtime', 'annonces'),
+    store: require('./utils/stateStore').createStateStore(require('path').join(__dirname, '.runtime', 'scheduled-announcements.json')),
+});
+
 client.on('interactionCreate', async interaction => {
+    if (await scheduledAnnouncements.handle(interaction)) return;
     if (await playerReviews.handle(interaction)) return;
     if (await patchStreams.handle(interaction)) return;
     if (await mailbox.handle(interaction)) return;

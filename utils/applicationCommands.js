@@ -61,6 +61,7 @@ const commands = [
         .addStringOption(opt => opt.setName('description').setDescription('Description de l\'action').setRequired(true)),
     
 
+    require('./scheduledAnnouncements.js').command,
 ].map(c => c.toJSON());
 
 module.exports = { commands };
