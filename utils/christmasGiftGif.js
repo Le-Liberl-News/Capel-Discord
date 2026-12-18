@@ -23,8 +23,25 @@ const DIR_FRONT = 6;
 
 const spriteCache = new Map();
 const headBoundsCache = new Map();
+const fxCache = new Map();
 const ICON_SHEET_PATH = path.join(__dirname, '../resources/pom/h_icon1.png');
+const FX_DIR = path.join(__dirname, '../resources/pom/christmas-fx');
+const FX_COLS = 4;
+const FX_ROWS = 3;
+const FX_CELL = 128;
+const FX_FRAMES = FX_COLS * FX_ROWS;
+const ADDITIVE_FX = new Set(['ragna', 'fire_beam', 'wind_storm', 'saint', 'crest', 'heal', 'silver_thorn']);
 let iconSheetPromise = null;
+
+async function loadFxSheet(key) {
+    if (!key) return null;
+    const file = path.join(FX_DIR, `${key}.png`);
+    if (!fs.existsSync(file)) return null;
+    if (!fxCache.has(file)) {
+        fxCache.set(file, loadImage(file).catch(() => null));
+    }
+    return fxCache.get(file);
+}
 
 async function loadIconSheet() {
     if (!fs.existsSync(ICON_SHEET_PATH)) return null;
@@ -403,93 +420,38 @@ function drawZoomedItem(ctx, iconSheet, gift, cx, cy, zoomScale, frameIndex) {
     ctx.restore();
 }
 
-function drawArtAnimation(ctx, art, cx, cy, progress) {
+function drawBakedFx(ctx, fxSheet, fxKey, cx, cy, progress, drawSize = 160) {
+    if (!fxSheet) return;
+    const frameIdx = Math.max(0, Math.min(FX_FRAMES - 1, Math.floor(progress * FX_FRAMES)));
+    const col = frameIdx % FX_COLS;
+    const row = Math.floor(frameIdx / FX_COLS);
     ctx.save();
-    const element = art.element || 'fire';
-
-    if (art.artType === 'soin' || art.artType === 'buff') {
-        const color = art.artType === 'soin' ? 'rgba(82, 235, 140, 0.85)' : 'rgba(255, 215, 90, 0.85)';
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 3; i++) {
-            const r = 14 + ((progress * 50 + i * 16) % 48);
-            ctx.beginPath();
-            ctx.ellipse(cx, cy - i * 18 - progress * 20, r, r * 0.35, 0, 0, Math.PI * 2);
-            ctx.stroke();
-        }
-        for (let i = 0; i < 6; i++) {
-            drawStar(ctx, cx + Math.sin(progress * 5 + i) * 26, cy - 10 - ((progress * 70 + i * 15) % 75), 4.5, 1.8, 4, '#ffffff');
-        }
-        ctx.restore();
-        return;
+    if (ADDITIVE_FX.has(fxKey)) {
+        ctx.globalCompositeOperation = 'lighter';
     }
+    ctx.drawImage(
+        fxSheet,
+        col * FX_CELL, row * FX_CELL, FX_CELL, FX_CELL,
+        cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize
+    );
+    ctx.restore();
+}
 
-    if (element === 'fire') {
-        const r = 18 + Math.sin(progress * Math.PI) * 38;
-        const g = ctx.createRadialGradient(cx, cy - 28, 4, cx, cy - 28, r);
-        g.addColorStop(0, 'rgba(255, 245, 160, 0.95)');
-        g.addColorStop(0.5, 'rgba(255, 110, 20, 0.85)');
-        g.addColorStop(1, 'rgba(180, 20, 10, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy - 28, r, 0, Math.PI * 2);
-        ctx.fill();
-    } else if (element === 'water') {
-        ctx.fillStyle = 'rgba(140, 225, 255, 0.85)';
-        for (let i = 0; i < 7; i++) {
-            const ix = cx - 32 + i * 11;
-            const iy = cy - 90 + progress * 90 + (i % 2) * 14;
-            ctx.beginPath();
-            ctx.moveTo(ix, iy - 10);
-            ctx.lineTo(ix + 5, iy);
-            ctx.lineTo(ix, iy + 10);
-            ctx.lineTo(ix - 5, iy);
-            ctx.closePath();
-            ctx.fill();
-        }
-    } else if (element === 'wind') {
-        ctx.strokeStyle = 'rgba(120, 255, 195, 0.9)';
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 4; i++) {
-            ctx.beginPath();
-            ctx.ellipse(cx, cy - 12 - i * 18, 28 - i * 3, 9, progress * 3 + i, 0, Math.PI * 1.5);
-            ctx.stroke();
-        }
-    } else if (element === 'earth') {
-        ctx.fillStyle = '#8d6e63';
-        for (let i = -1; i <= 1; i++) {
-            const drop = Math.min(1, progress * 1.6);
-            const ry = (cy - 110) + drop * 85;
-            ctx.beginPath();
-            ctx.moveTo(cx + i * 18, ry - 14);
-            ctx.lineTo(cx + i * 18 + 12, ry + 6);
-            ctx.lineTo(cx + i * 18 - 12, ry + 6);
-            ctx.closePath();
-            ctx.fill();
-        }
-    } else {
-        ctx.strokeStyle = element === 'time' ? '#b5179e' : '#e0e7ff';
-        ctx.lineWidth = 3.5;
-        for (let i = 0; i < 4; i++) {
-            const a = progress * 4 + (i * Math.PI) / 2;
-            ctx.beginPath();
-            ctx.moveTo(cx - Math.cos(a) * 36, cy - 32 - Math.sin(a) * 36);
-            ctx.lineTo(cx + Math.cos(a) * 36, cy - 32 + Math.sin(a) * 36);
-            ctx.stroke();
-        }
-    }
+function drawArtAnimation(ctx, art, fxSheet, cx, cy, progress) {
+    drawBakedFx(ctx, fxSheet, art.fx, cx, cy - 42, progress, 168);
 
-    if (progress > 0.35) {
+    if (art.artType === 'attaque' && progress > 0.35) {
+        ctx.save();
         ctx.fillStyle = '#ff4d4d';
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.5;
         ctx.font = 'bold 16px sans-serif';
         ctx.textAlign = 'center';
         const label = `-${Math.round(80 + (art.name.length * 7) % 90)} PV !`;
-        ctx.strokeText(label, cx, cy - 88 - (progress - 0.35) * 20);
-        ctx.fillText(label, cx, cy - 88 - (progress - 0.35) * 20);
+        ctx.strokeText(label, cx, cy - 92 - (progress - 0.35) * 20);
+        ctx.fillText(label, cx, cy - 92 - (progress - 0.35) * 20);
+        ctx.restore();
     }
-    ctx.restore();
 }
 
 function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
@@ -500,7 +462,7 @@ function drawTwinklingStar(ctx, cx, cy, outerR, innerR, angle, fill) {
     ctx.restore();
 }
 
-function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex) {
+function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex, freezeFxSheet = null) {
     if (!statusId) return;
     const faceX = geom?.faceX ?? cx;
     const headTopY = geom?.headTopY ?? (cy - 86);
@@ -509,16 +471,18 @@ function drawStatusOverlayOnScene(ctx, statusId, geom, cx, cy, frameIndex) {
 
     ctx.save();
     if (statusId === 'gele') {
-        ctx.fillStyle = 'rgba(135, 225, 255, 0.42)';
-        ctx.strokeStyle = '#e0f7ff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cx - 26, headTopY - 4, 52, (cy - headTopY) + 8, 6);
-        ctx.fill();
-        ctx.stroke();
-        const glintY = headTopY + ((frameIndex * 7) % 60);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.fillRect(cx - 18, glintY, 8, 2);
+        if (freezeFxSheet) {
+            const prog = Math.min(1, (frameIndex - 22) / 14);
+            drawBakedFx(ctx, freezeFxSheet, 'freeze', cx, cy - 42, prog, 132);
+        } else {
+            ctx.fillStyle = 'rgba(135, 225, 255, 0.42)';
+            ctx.strokeStyle = '#e0f7ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx - 26, headTopY - 4, 52, (cy - headTopY) + 8, 6);
+            ctx.fill();
+            ctx.stroke();
+        }
     } else if (statusId === 'sommeil') {
         ctx.fillStyle = '#fff8d6';
         ctx.font = 'bold 14px sans-serif';
@@ -625,10 +589,12 @@ function drawRevealBanner(ctx, giverName, receiverName, giftName) {
 }
 
 async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
-    const [giverSprite, receiverSprite, iconSheet] = await Promise.all([
+    const [giverSprite, receiverSprite, iconSheet, artFxSheet, freezeFxSheet] = await Promise.all([
         loadCharacterSprite(giverName),
         loadCharacterSprite(receiverName),
         loadIconSheet(),
+        gift.kind === 'art' ? loadFxSheet(gift.fx) : Promise.resolve(null),
+        gift.status === 'gele' ? loadFxSheet('freeze') : Promise.resolve(null),
     ]);
 
     const canvas = createCanvas(WIDTH, HEIGHT);
@@ -737,7 +703,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         });
 
         if (sceneOverlay) {
-            drawStatusOverlayOnScene(ctx, sceneOverlay, receiverGeom, receiverX + rOffsetX, RUG_Y, f);
+            drawStatusOverlayOnScene(ctx, sceneOverlay, receiverGeom, receiverX + rOffsetX, RUG_Y, f, freezeFxSheet);
         }
 
         // Cadeau
@@ -765,7 +731,7 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
         if (f >= 22) {
             if (isArt) {
                 const artProg = Math.min(1, (f - 22) / 14);
-                drawArtAnimation(ctx, gift, receiverX, RUG_Y, artProg);
+                drawArtAnimation(ctx, gift, artFxSheet, receiverX, RUG_Y, artProg);
             } else {
                 const zoomT = Math.min(1, (f - 22) / 6);
                 const zoomScale = 1 + zoomT * 0.65;
