@@ -1,11 +1,9 @@
-const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, WebhookClient, EmbedBuilder, AttachmentBuilder } = require('discord.js');
+const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, WebhookClient, EmbedBuilder } = require('discord.js');
 const db = require('../utils/db.js');
 const { state, saveState } = require('../rpg/joueurs.js');
 const databasePersos = require('../rpg/data/persos.json');
 const { defendreLeLiberl } = require('../rpg/defenseLiberl.js');
-const { renderAvatarWithSantaHat } = require('../utils/christmasHat.js');
-
-const CHRISTMAS_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
+const christmasEvent = require('../utils/christmasEvent.js');
 
 const {characterNames:PSEUDOS,characterCombos:COMBO}=require('../utils/characters');
 
@@ -138,19 +136,14 @@ async function execute(interaction) {
 async function monIdentite(interaction) {
     const pseudo = await getPseudoAnonyme(interaction.user.id);
     const BASE_URL = process.env.BASE_URL;
-    const isChristmasChannel = interaction.channelId === CHRISTMAS_CHANNEL_ID;
 
     const embedProfil = new EmbedBuilder()
         .setColor('#2b2d31')
         .setTitle(`Tu es : ${pseudo}`);
 
-    if (isChristmasChannel) {
-        const avatarBuffer = await renderAvatarWithSantaHat(pseudo).catch(() => null);
-        if (avatarBuffer) {
-            const attachment = new AttachmentBuilder(avatarBuffer, { name: 'avatar-noel.png' });
-            embedProfil.setThumbnail('attachment://avatar-noel.png');
-            return interaction.reply({ embeds: [embedProfil], files: [attachment], ephemeral: true });
-        }
+    const files = await christmasEvent.decorateIdentityEmbed(interaction, pseudo, embedProfil);
+    if (files) {
+        return interaction.reply({ embeds: [embedProfil], files, ephemeral: true });
     }
 
     embedProfil.setThumbnail(`${BASE_URL}/pp/${encodeURIComponent(pseudo)}.webp`);

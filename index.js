@@ -245,20 +245,8 @@ app.get('/api/health', (req,res) => res.status(client.isReady()?200:503).json({r
 app.use(require('./utils/runtimeDiagnostics').middleware);
 app.use(express.json({ limit: '16kb' }));
 app.use('/img', express.static('./img'));
-app.get('/pp-noel/:file', async (req, res) => {
-    try {
-        const raw = decodeURIComponent(req.params.file || '').replace(/\.(png|webp|jpg|jpeg)$/i, '').replace(/_ko$/i, '');
-        const { renderAvatarWithSantaHat } = require('./utils/christmasHat.js');
-        const png = await renderAvatarWithSantaHat(raw);
-        if (!png) return res.status(404).send('Avatar introuvable.');
-        res.setHeader('Content-Type', 'image/png');
-        res.setHeader('Cache-Control', 'public, max-age=3600');
-        return res.send(png);
-    } catch (error) {
-        console.error('Erreur /pp-noel :', error);
-        return res.status(500).send('Erreur interne.');
-    }
-});
+const christmasEvent = require('./utils/christmasEvent.js');
+christmasEvent.registerWeb(app);
 require('./utils/testerPresenceWeb').registerTesterPresenceWeb({ app, service: testerPresenceService });
 overlayInbox.register({ app, multer });
 const upload = multer({ dest: 'uploads/' });
@@ -304,22 +292,6 @@ client.rhumertume=rhumertume;
 client.once('clientReady',()=>{const rattraper=()=>miseAJourQuotidienne(client).catch(e=>console.error('Classement :',e));setTimeout(rattraper,60000);setInterval(rattraper,15*60000);});
 
 const cooldownsXP = new Map();
-let christmasTestHook = null;
-let christmasTestLastPseudo = null;
-const CHRISTMAS_TEST_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
-const CHRISTMAS_TEST_USER_ID = '744964573249011712';
-const CHRISTMAS_ADMIN_ROLES = ['1306002617725353997', '1020694737725956106'];
-
-async function getChristmasTestWebhook(channel) {
-    if (christmasTestHook) return christmasTestHook;
-    const hooks = await channel.fetchWebhooks();
-    let hook = hooks.find(h => h.name === 'Capel Noël' && h.token);
-    if (!hook) {
-        hook = await channel.createWebhook({ name: 'Capel Noël' });
-    }
-    christmasTestHook = hook;
-    return christmasTestHook;
-}
 
 client.on('messageCreate', message => {
     if (testerPresenceService.acceptsMessage(message)) {
@@ -343,47 +315,15 @@ client.on('messageCreate', async message => {
         cooldownsXP.set(message.author.id, now);
     }
 
+    if (await christmasEvent.handleMessage(message, { state, databasePersos: require('./rpg/data/persos.json') })) return;
+
     const threadId = process.env.THREAD_ID;
     const roleplayId = process.env.ROLEPLAY_ID;
-    const isChristmasTestChannel = message.channelId === CHRISTMAS_TEST_CHANNEL_ID;
-
-    if (isChristmasTestChannel && message.content.trim() === '!cadeau') {
-        const allowed = message.author.id === CHRISTMAS_TEST_USER_ID
-            || message.member?.roles.cache.some(role => CHRISTMAS_ADMIN_ROLES.includes(role.id));
-        if (!allowed) return;
-        const cmdCadeau = require('./commands/cadeau.js');
-        let pendingReply = null;
-        await cmdCadeau.execute({
-            channelId: message.channelId,
-            user: message.author,
-            reply: async (payload) => {
-                const msg = await message.reply(typeof payload === 'string' ? { content: payload } : { content: payload.content, embeds: payload.embeds, files: payload.files });
-                if (payload?.flags?.includes('Ephemeral')) setTimeout(() => msg.delete().catch(() => {}), 8000);
-                return msg;
-            },
-            deferReply: async () => {
-                pendingReply = await message.reply('🎁 Préparation du cadeau…');
-            },
-            editReply: async (payload) => {
-                if (pendingReply) return pendingReply.edit(payload);
-                return message.reply(payload);
-            },
-        });
-        return;
-    }
-
     let webhook;
     if (message.channelId === threadId) {
         webhook = new WebhookClient({ url: process.env.WEBHOOK_URL });
     } else if (message.channelId === roleplayId) {
         webhook = new WebhookClient({ url: process.env.WEBHOOK_ROLEPLAY_URL });
-    } else if (isChristmasTestChannel) {
-        try {
-            webhook = await getChristmasTestWebhook(message.channel);
-        } catch (e) {
-            console.error('Impossible de créer/récupérer le webhook de test Noël :', e.message);
-            return;
-        }
     } else {
         return;
     }
@@ -401,10 +341,8 @@ client.on('messageCreate', async message => {
             };
         })
     );
-    if (!isChristmasTestChannel) {
-        const avertissement = await message.reply({ content: "⚠️ Utilisez `/anonyme` pour poster dans ce fil !"});
-        setTimeout(() => avertissement.delete().catch(() => {}), 5000);
-    }
+    const avertissement = await message.reply({ content: "⚠️ Utilisez `/anonyme` pour poster dans ce fil !"});
+    setTimeout(() => avertissement.delete().catch(() => {}), 5000);
 
     try { await message.delete();
     } catch (e) { return console.error("Impossible de supprimer le message :", e.message); }
@@ -422,20 +360,7 @@ client.on('messageCreate', async message => {
         const payload = {
             content: texte,
             username: pseudo,
-        };
-        if (isChristmasTestChannel) {
-            const { renderAvatarWithSantaHat } = require('./utils/christmasHat.js');
-            const avatarBuffer = await renderAvatarWithSantaHat(pseudo).catch(() => null);
-            if (avatarBuffer) {
-                if (christmasTestLastPseudo !== pseudo) {
-                    await webhook.edit({ avatar: avatarBuffer }).catch(() => {});
-                    christmasTestLastPseudo = pseudo;
-                }
-            } else {
-                payload.avatarURL = `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`;
-            }
-        } else {
-            payload.avatarURL = `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`;
+            avatarURL: `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`
         }
         // the rhumertume: the pom's words in place of the text, its name and avatar
         const malade = message.channelId === roleplayId ? await rhumertume.message(pseudo, texte) : null;
@@ -443,9 +368,7 @@ client.on('messageCreate', async message => {
         if (fichiersTelecharges.length > 0) payload.files = fichiersTelecharges;
         if (message.channelId === threadId) payload.threadId = threadId;
         await webhook.send( payload );
-        if (!isChristmasTestChannel) {
-            await defendreLeLiberl({ channel: message.channel, pseudo, texte, state, saveState, databasePersos });
-        }
+        await defendreLeLiberl({ channel: message.channel, pseudo, texte, state, saveState, databasePersos });
 
     } catch (e) { console.error("Erreur envoi anonymisé :", e); }
 });

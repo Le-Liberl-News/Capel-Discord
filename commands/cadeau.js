@@ -31,6 +31,13 @@ function pickRandomReceiver(activeNames, giverName, rng = Math.random) {
 }
 
 async function execute(interaction, deps = {}) {
+    if (process.env.CHRISTMAS_EVENT_ENABLED === 'false') {
+        return interaction.reply({
+            content: "🎄 L'événement de Noël est désactivé.",
+            flags: ['Ephemeral'],
+        });
+    }
+
     const allowedChannelId = deps.allowedChannelId ?? CHRISTMAS_GIFT_CHANNEL_ID;
     if (allowedChannelId && interaction.channelId !== allowedChannelId) {
         return interaction.reply({
