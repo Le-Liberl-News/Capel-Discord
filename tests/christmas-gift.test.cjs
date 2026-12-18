@@ -1,8 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { SKY_ITEMS, pickRandomGift } = require('../utils/christmasItems.js');
+const { SKY_ITEMS, GAME_ITEMS, LORE_ITEMS, SKY_ARTS, pickRandomGift } = require('../utils/christmasItems.js');
 const { renderChristmasGiftGif } = require('../utils/christmasGiftGif.js');
 const { renderAvatarWithSantaHat } = require('../utils/christmasHat.js');
+const { STATUS_DEFINITIONS, applyStatusToText } = require('../utils/christmasStatuses.js');
 const {
     CHRISTMAS_GIFT_CHANNEL_ID,
     COOLDOWN_MS,
@@ -12,15 +13,37 @@ const {
 } = require('../commands/cadeau.js');
 const { commands } = require('../utils/applicationCommands.js');
 
-test('SKY_ITEMS contains Trails in the Sky FR items with icons and fun items', () => {
-    assert.ok(SKY_ITEMS.length >= 500);
+test('SKY_ITEMS contains 30 game items, 10 lore items, and 20 arts', () => {
+    assert.equal(GAME_ITEMS.length, 30);
+    assert.equal(LORE_ITEMS.length, 10);
+    assert.equal(SKY_ARTS.length, 20);
+    assert.equal(SKY_ITEMS.length, 60);
     for (const item of SKY_ITEMS) {
         assert.ok(item.name && typeof item.name === 'string');
         assert.ok(item.description && typeof item.description === 'string');
-        assert.ok(item.icon === null || typeof item.icon === 'number');
     }
     const picked = pickRandomGift(() => 0);
     assert.equal(picked.name, SKY_ITEMS[0].name);
+});
+
+test('all 10 statuses transform text and render avatar overlays', async () => {
+    const keys = Object.keys(STATUS_DEFINITIONS);
+    assert.equal(keys.length, 10);
+    for (const id of keys) {
+        const out = applyStatusToText('Bonjour les amis', id, () => 0.1);
+        assert.ok(out && typeof out === 'string');
+        const png = await renderAvatarWithSantaHat('Estelle', 128, id);
+        assert.equal(png.subarray(1, 4).toString('ascii'), 'PNG');
+    }
+});
+
+test('renderChristmasGiftGif renders offensive Art animation', async () => {
+    const buffer = await renderChristmasGiftGif({
+        giverName: 'Joshua',
+        receiverName: 'Tita',
+        gift: SKY_ARTS[6],
+    });
+    assert.equal(buffer.subarray(0, 6).toString('ascii'), 'GIF89a');
 });
 
 test('pickRandomReceiver excludes giver and handles empty active list', () => {
@@ -106,8 +129,10 @@ test('/cadeau enforces 1-hour per-user cooldown and does not consume cooldown if
         cooldowns: store,
         getPseudoAnonyme: async () => 'Estelle',
         getAssignedCharacterNames: async () => ['Estelle', 'Tita'],
+        getIdFromPseudo: async () => 'u2',
         pickRandomGift: () => SKY_ITEMS[0],
         renderChristmasGiftGif: async () => Buffer.from('GIF89a'),
+        setUserStatus: () => {},
     });
     assert.equal(editPayload.files.length, 1);
     assert.equal(editPayload.embeds, undefined);

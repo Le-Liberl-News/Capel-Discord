@@ -13,10 +13,6 @@ const faces = fs.existsSync(path.join(PORTRAITS_DIR, 'catalogue.json'))
 const catalogue = require(path.join(SKY_ASSETS_DIR, 'characters.json'));
 const avatarCache = new Map();
 
-/**
- * Dessine un bonnet de Noël vectoriel centré horizontalement sur (cx, topY).
- * topY correspond au sommet de la tête du personnage.
- */
 function drawSantaHat(ctx, { cx, topY, width = 24, tilt = 1 } = {}) {
     const w = Math.max(14, width);
     const h = w * 0.85;
@@ -27,7 +23,6 @@ function drawSantaHat(ctx, { cx, topY, width = 24, tilt = 1 } = {}) {
     ctx.translate(cx, baseY);
     ctx.scale(tilt < 0 ? -1 : 1, 1);
 
-    // Cône rouge recourbé vers la droite
     ctx.fillStyle = '#d62828';
     ctx.beginPath();
     ctx.moveTo(-w * 0.48, 0);
@@ -37,7 +32,6 @@ function drawSantaHat(ctx, { cx, topY, width = 24, tilt = 1 } = {}) {
     ctx.closePath();
     ctx.fill();
 
-    // Ombre légère sur le côté droit du bonnet
     ctx.fillStyle = 'rgba(110, 12, 18, 0.26)';
     ctx.beginPath();
     ctx.moveTo(w * 0.08, -h * 0.86);
@@ -47,7 +41,6 @@ function drawSantaHat(ctx, { cx, topY, width = 24, tilt = 1 } = {}) {
     ctx.closePath();
     ctx.fill();
 
-    // Bordure blanche duveteuse
     ctx.fillStyle = '#f8fbff';
     ctx.beginPath();
     ctx.roundRect(-w * 0.54, -brimH * 0.55, w * 1.08, brimH, brimH * 0.5);
@@ -57,7 +50,6 @@ function drawSantaHat(ctx, { cx, topY, width = 24, tilt = 1 } = {}) {
     ctx.lineWidth = Math.max(0.8, w * 0.03);
     ctx.stroke();
 
-    // Pompon blanc au bout du bonnet
     const pomR = Math.max(2.6, w * 0.16);
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -121,15 +113,96 @@ async function loadPortraitImage(name) {
     return null;
 }
 
-async function renderAvatarWithSantaHat(name, size = 128) {
+function applyAvatarStatusOverlay(ctx, size, statusId) {
+    if (!statusId) return;
+    ctx.save();
+
+    if (statusId === 'intoxique') {
+        ctx.fillStyle = 'rgba(85, 195, 65, 0.34)';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#2d6a2e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(size * 0.8, size * 0.28, 7, 0, Math.PI * 1.6);
+        ctx.stroke();
+    } else if (statusId === 'furax') {
+        ctx.fillStyle = 'rgba(220, 35, 35, 0.36)';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#ff2a2a';
+        ctx.lineWidth = 3;
+        const vx = size * 0.78;
+        const vy = size * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(vx - 7, vy - 2); ctx.lineTo(vx - 2, vy - 2); ctx.lineTo(vx - 2, vy - 7);
+        ctx.moveTo(vx + 7, vy - 2); ctx.lineTo(vx + 2, vy - 2); ctx.lineTo(vx + 2, vy - 7);
+        ctx.moveTo(vx - 7, vy + 2); ctx.lineTo(vx - 2, vy + 2); ctx.lineTo(vx - 2, vy + 7);
+        ctx.moveTo(vx + 7, vy + 2); ctx.lineTo(vx + 2, vy + 2); ctx.lineTo(vx + 2, vy + 7);
+        ctx.stroke();
+    } else if (statusId === 'paralyse') {
+        ctx.fillStyle = 'rgba(255, 220, 40, 0.18)';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#ffd60a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(size * 0.2, size * 0.18);
+        ctx.lineTo(size * 0.12, size * 0.35);
+        ctx.lineTo(size * 0.22, size * 0.35);
+        ctx.lineTo(size * 0.14, size * 0.52);
+        ctx.moveTo(size * 0.84, size * 0.22);
+        ctx.lineTo(size * 0.76, size * 0.38);
+        ctx.lineTo(size * 0.86, size * 0.38);
+        ctx.lineTo(size * 0.78, size * 0.55);
+        ctx.stroke();
+    } else if (statusId === 'sommeil') {
+        ctx.fillStyle = 'rgba(18, 36, 86, 0.32)';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#e0e7ff';
+        ctx.font = `bold ${Math.round(size * 0.18)}px sans-serif`;
+        ctx.fillText('Zzz', size * 0.62, size * 0.24);
+    } else if (statusId === 'robot') {
+        // Désaturation métallique + scanlines cyan
+        const imgData = ctx.getImageData(0, 0, size, size);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const g = Math.round(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+            d[i] = Math.min(255, g);
+            d[i + 1] = Math.min(255, g + 8);
+            d[i + 2] = Math.min(255, g + 16);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.18)';
+        for (let y = 0; y < size; y += 6) ctx.fillRect(0, y, size, 2);
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, size - 4, size - 4);
+    } else if (statusId === 'ivre') {
+        ctx.fillStyle = 'rgba(255, 105, 135, 0.28)';
+        ctx.beginPath();
+        ctx.arc(size * 0.32, size * 0.62, size * 0.08, 0, Math.PI * 2);
+        ctx.arc(size * 0.68, size * 0.62, size * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (statusId === 'gele') {
+        ctx.fillStyle = 'rgba(130, 220, 255, 0.34)';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#e0f7ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(3, 3, size - 6, size - 6);
+    } else if (statusId === 'fantome') {
+        ctx.fillStyle = 'rgba(155, 93, 229, 0.32)';
+        ctx.fillRect(0, 0, size, size);
+    }
+
+    ctx.restore();
+}
+
+async function renderAvatarWithSantaHat(name, size = 128, statusId = null) {
     const loaded = await loadPortraitImage(name);
     if (!loaded) return null;
 
     const { img, isSpriteFallback, info } = loaded;
-    const canvas = createCanvas(size, size);
-    const ctx = canvas.getContext('2d');
+    const base = createCanvas(size, size);
+    const bctx = base.getContext('2d');
 
-    // Espace en haut pour que le bonnet ne soit pas coupé
     const padTop = Math.round(size * 0.28);
     const availH = size - padTop;
 
@@ -146,32 +219,58 @@ async function renderAvatarWithSantaHat(name, size = 128) {
         const dx = Math.round((size - drawW) / 2);
         const dy = size - drawH;
 
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(img, sx, sy, info.frameWidth, info.frameHeight, dx, dy, drawW, drawH);
-        drawSantaHat(ctx, {
+        bctx.imageSmoothingEnabled = false;
+        bctx.drawImage(img, sx, sy, info.frameWidth, info.frameHeight, dx, dy, drawW, drawH);
+        drawSantaHat(bctx, {
             cx: size / 2,
             topY: dy + Math.round(drawH * 0.08),
             width: Math.round(drawW * 0.72),
             tilt: 1,
         });
-        return canvas.toBuffer('image/png');
+    } else {
+        const scale = Math.min(size / img.width, availH / img.height);
+        const drawW = Math.round(img.width * scale);
+        const drawH = Math.round(img.height * scale);
+        const dx = Math.round((size - drawW) / 2);
+        const dy = size - drawH;
+
+        bctx.drawImage(img, dx, dy, drawW, drawH);
+        drawSantaHat(bctx, {
+            cx: size / 2,
+            topY: dy + Math.round(drawH * 0.05),
+            width: Math.round(drawW * 0.54),
+            tilt: 1,
+        });
     }
 
-    const scale = Math.min(size / img.width, availH / img.height);
-    const drawW = Math.round(img.width * scale);
-    const drawH = Math.round(img.height * scale);
-    const dx = Math.round((size - drawW) / 2);
-    const dy = size - drawH;
+    const out = createCanvas(size, size);
+    const octx = out.getContext('2d');
+    octx.save();
+    if (statusId === 'gourmand') {
+        octx.translate(size / 2, size / 2);
+        octx.scale(1.28, 0.92);
+        octx.drawImage(base, -size / 2, -size / 2);
+    } else if (statusId === 'mini') {
+        const mini = Math.round(size * 0.46);
+        octx.drawImage(base, Math.round((size - mini) / 2), size - mini, mini, mini);
+    } else if (statusId === 'sommeil') {
+        octx.translate(size / 2, size / 2);
+        octx.rotate(Math.PI / 2);
+        octx.drawImage(base, -size / 2, -size / 2);
+    } else if (statusId === 'ivre') {
+        octx.translate(size / 2, size / 2);
+        octx.rotate(-0.18);
+        octx.drawImage(base, -size / 2, -size / 2);
+    } else if (statusId === 'fantome') {
+        octx.globalAlpha = 0.62;
+        octx.drawImage(base, 0, 0);
+    } else {
+        octx.drawImage(base, 0, 0);
+    }
+    octx.restore();
 
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-    drawSantaHat(ctx, {
-        cx: size / 2,
-        topY: dy + Math.round(drawH * 0.05),
-        width: Math.round(drawW * 0.54),
-        tilt: 1,
-    });
-
-    return canvas.toBuffer('image/png');
+    applyAvatarStatusOverlay(octx, size, statusId);
+    return out.toBuffer('image/png');
 }
 
 module.exports = {

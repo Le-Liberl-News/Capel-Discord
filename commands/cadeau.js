@@ -1,6 +1,7 @@
 const { AttachmentBuilder } = require('discord.js');
 const { pickRandomGift } = require('../utils/christmasItems.js');
 const { renderChristmasGiftGif } = require('../utils/christmasGiftGif.js');
+const { setUserStatus } = require('../utils/christmasStatuses.js');
 
 const CHRISTMAS_GIFT_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
 const COOLDOWN_BYPASS_USERS = new Set(['744964573249011712']);
@@ -62,13 +63,15 @@ async function execute(interaction, deps = {}) {
     await interaction.deferReply();
 
     try {
-        const anonyme = (!deps.getPseudoAnonyme || !deps.getAssignedCharacterNames)
+        const anonyme = (!deps.getPseudoAnonyme || !deps.getAssignedCharacterNames || !deps.getIdFromPseudo)
             ? require('./anonyme.js')
             : null;
         const getPseudo = deps.getPseudoAnonyme || anonyme.getPseudoAnonyme;
         const getAssigned = deps.getAssignedCharacterNames || anonyme.getAssignedCharacterNames;
+        const getReceiverId = deps.getIdFromPseudo || anonyme.getIdFromPseudo;
         const pickGift = deps.pickRandomGift || pickRandomGift;
         const renderGif = deps.renderChristmasGiftGif || renderChristmasGiftGif;
+        const applyStatus = deps.setUserStatus || setUserStatus;
 
         const giverName = await getPseudo(interaction.user.id);
         const activeNames = await getAssigned();
@@ -82,6 +85,12 @@ async function execute(interaction, deps = {}) {
 
         const gift = pickGift();
         const gifBuffer = await renderGif({ giverName, receiverName, gift });
+
+        // Applique le statut éventuel au destinataire pour le salon de Noël
+        if (gift.status) {
+            const receiverUserId = await getReceiverId(receiverName).catch(() => null);
+            if (receiverUserId) applyStatus(receiverUserId, gift.status);
+        }
 
         // On n'enregistre le cooldown qu'une fois l'envoi prêt
         if (!COOLDOWN_BYPASS_USERS.has(interaction.user.id)) {

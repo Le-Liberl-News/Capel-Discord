@@ -8,12 +8,18 @@ const SKY_ASSETS_DIR = fs.existsSync(path.join(__dirname, '../resources/pom/char
     ? path.join(__dirname, '../resources/pom')
     : path.join(__dirname, '../activity/assets/sky');
 const catalogue = require(path.join(SKY_ASSETS_DIR, 'characters.json'));
+
 const WIDTH = 520;
 const HEIGHT = 280;
-const TOTAL_FRAMES = 34;
+const TOTAL_FRAMES = 38;
 const FRAME_DELAY_MS = 85;
-const FINAL_FRAME_DELAY_MS = 1500;
-const GROUND_Y = 220;
+const FINAL_FRAME_DELAY_MS = 1600;
+const FLOOR_Y = 216;
+const RUG_Y = 222;
+
+const DIR_RIGHT = 4;
+const DIR_DOWN_RIGHT = 5;
+const DIR_FRONT = 6;
 
 const spriteCache = new Map();
 const headBoundsCache = new Map();
@@ -27,13 +33,6 @@ async function loadIconSheet() {
     }
     return iconSheetPromise;
 }
-
-// Directions dans les spritesheets Sky : 0=gauche, 4=droite, 5=bas-droite, 6=face, 7=bas-gauche
-const DIR_LEFT = 0;
-const DIR_RIGHT = 4;
-const DIR_DOWN_RIGHT = 5;
-const DIR_FRONT = 6;
-const DIR_DOWN_LEFT = 7;
 
 async function loadCharacterSprite(name) {
     const info = catalogue[name];
@@ -63,13 +62,13 @@ function getSpriteFrameRect(info, pose, direction) {
 }
 
 function computeSpriteDrawSize(info) {
-    const desiredHeight = Math.max(72, Math.min(108, Math.round((info.height || 1.7) * 54)));
+    const desiredHeight = Math.max(72, Math.min(106, Math.round((info.height || 1.7) * 53)));
     const scale = desiredHeight / info.frameHeight;
     let drawW = Math.round(info.frameWidth * scale);
     let drawH = desiredHeight;
-    if (drawW > 110) {
-        const clamp = 110 / drawW;
-        drawW = 110;
+    if (drawW > 108) {
+        const clamp = 108 / drawW;
+        drawW = 108;
         drawH = Math.round(drawH * clamp);
     }
     return { drawW, drawH };
@@ -115,47 +114,9 @@ function detectHeadBounds(image, info, { sx, sy, sw, sh }) {
         }
     }
 
-    const bounds = {
-        minY,
-        centerX: (minX + maxX) / 2,
-        width: Math.max(6, maxX - minX + 1),
-    };
+    const bounds = { minY, centerX: (minX + maxX) / 2, width: Math.max(6, maxX - minX + 1) };
     headBoundsCache.set(key, bounds);
     return bounds;
-}
-
-function drawCharacterSprite(ctx, sprite, { x, y, pose, direction, flipX = false, hop = 0, hatTilt = 1 }) {
-    if (!sprite) return;
-    const { image, info } = sprite;
-    const { sx, sy, sw, sh } = getSpriteFrameRect(info, pose, direction);
-    const { drawW, drawH } = computeSpriteDrawSize(info);
-    const head = detectHeadBounds(image, info, { sx, sy, sw, sh });
-
-    // Ombre au sol
-    ctx.save();
-    ctx.fillStyle = 'rgba(20, 42, 74, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2, Math.max(18, drawW * 0.36), 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.translate(x, y - hop);
-    if (flipX && (info.directions || 1) === 1) {
-        ctx.scale(-1, 1);
-    }
-    ctx.drawImage(image, sx, sy, sw, sh, -drawW / 2, -drawH, drawW, drawH);
-    ctx.restore();
-
-    const scaleX = drawW / sw;
-    const scaleY = drawH / sh;
-    const headCenterOffset = (head.centerX - sw / 2) * scaleX * (flipX && (info.directions || 1) === 1 ? -1 : 1);
-    const hatCx = x + headCenterOffset;
-    const hatTopY = (y - hop) - drawH + head.minY * scaleY;
-    const hatWidth = Math.max(16, Math.min(34, head.width * scaleX * 0.95));
-
-    drawSantaHat(ctx, { cx: hatCx, topY: hatTopY, width: hatWidth, tilt: hatTilt });
 }
 
 function drawStar(ctx, cx, cy, outerR, innerR, points, fill) {
@@ -175,130 +136,82 @@ function drawStar(ctx, cx, cy, outerR, innerR, points, fill) {
     ctx.restore();
 }
 
-function drawVectorBackground(ctx, frameIndex) {
-    // Ciel nocturne hivernal
-    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, '#091326');
-    sky.addColorStop(0.55, '#162b4d');
-    sky.addColorStop(1, '#264978');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+function drawCharacterSprite(ctx, sprite, {
+    x, y, pose, direction, hop = 0, hatTilt = 1,
+    scaleX = 1, scaleY = 1, rotate = 0, alpha = 1,
+    seated = false, tint = null,
+}) {
+    if (!sprite) return;
+    const { image, info } = sprite;
+    const { sx, sy, sw, sh } = getSpriteFrameRect(info, pose, direction);
+    const { drawW, drawH } = computeSpriteDrawSize(info);
+    const head = detectHeadBounds(image, info, { sx, sy, sw, sh });
 
-    // Lune douce
-    ctx.save();
-    const moonGlow = ctx.createRadialGradient(445, 48, 8, 445, 48, 46);
-    moonGlow.addColorStop(0, 'rgba(255, 244, 196, 0.45)');
-    moonGlow.addColorStop(1, 'rgba(255, 244, 196, 0)');
-    ctx.fillStyle = moonGlow;
-    ctx.beginPath();
-    ctx.arc(445, 48, 46, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fff5cc';
-    ctx.beginPath();
-    ctx.arc(445, 48, 18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#112340';
-    ctx.beginPath();
-    ctx.arc(452, 43, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Étoiles scintillantes
-    const stars = [
-        [45, 34, 3], [92, 58, 2], [148, 26, 3.5], [202, 48, 2],
-        [275, 24, 3], [326, 52, 2.5], [385, 30, 3], [492, 74, 2]
-    ];
-    stars.forEach(([sx, sy, r], idx) => {
-        const twinkle = 0.55 + 0.45 * Math.sin(frameIndex * 0.45 + idx * 1.3);
+    // Coussin + ombre si assis sur le tapis
+    if (seated) {
         ctx.save();
-        ctx.globalAlpha = twinkle;
-        drawStar(ctx, sx, sy, r * 1.6, r * 0.5, 4, '#fff8d6');
+        ctx.fillStyle = '#9b2226';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2, 24, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fcbf49';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         ctx.restore();
-    });
+    } else {
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 14, 8, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2, Math.max(18, drawW * 0.36 * scaleX), 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
 
-    // Collines enneigées lointaines
-    ctx.fillStyle = '#89a7c9';
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    ctx.quadraticCurveTo(95, 162, 200, 190);
-    ctx.quadraticCurveTo(330, 148, 440, 186);
-    ctx.quadraticCurveTo(490, 174, WIDTH, 188);
-    ctx.lineTo(WIDTH, HEIGHT);
-    ctx.lineTo(0, HEIGHT);
-    ctx.closePath();
-    ctx.fill();
+    const visibleH = seated ? Math.round(drawH * 0.84) : drawH;
+    const srcH = seated ? Math.round(sh * 0.84) : sh;
 
-    ctx.fillStyle = '#b9d1ea';
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y);
-    ctx.quadraticCurveTo(130, 178, 270, 198);
-    ctx.quadraticCurveTo(400, 176, WIDTH, 198);
-    ctx.lineTo(WIDTH, HEIGHT);
-    ctx.lineTo(0, HEIGHT);
-    ctx.closePath();
-    ctx.fill();
-
-    // Lampadaire chaleureux à gauche
     ctx.save();
-    ctx.fillStyle = '#2d3748';
-    ctx.fillRect(52, 108, 5, 106);
-    ctx.fillRect(46, 209, 17, 6);
-    ctx.fillRect(44, 104, 21, 5);
-    const lanternGlow = ctx.createRadialGradient(54.5, 94, 3, 54.5, 94, 36);
-    lanternGlow.addColorStop(0, 'rgba(255, 214, 102, 0.75)');
-    lanternGlow.addColorStop(1, 'rgba(255, 214, 102, 0)');
-    ctx.fillStyle = lanternGlow;
-    ctx.beginPath();
-    ctx.arc(54.5, 94, 36, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath();
-    ctx.roundRect(47, 84, 15, 20, 3);
-    ctx.fill();
-    ctx.fillStyle = '#1f2937';
-    ctx.beginPath();
-    ctx.moveTo(43, 85);
-    ctx.lineTo(54.5, 75);
-    ctx.lineTo(66, 85);
-    ctx.closePath();
-    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(x, y - hop);
+    if (rotate) ctx.rotate(rotate);
+    ctx.scale(scaleX, scaleY);
+    ctx.drawImage(image, sx, sy, sw, srcH, -drawW / 2, -visibleH, drawW, visibleH);
+
+    if (tint) {
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = tint;
+        ctx.fillRect(-drawW / 2, -visibleH, drawW, visibleH);
+    }
     ctx.restore();
 
-    // Sol enneigé au premier plan
-    const snow = ctx.createLinearGradient(0, GROUND_Y - 14, 0, HEIGHT);
-    snow.addColorStop(0, '#f4f9ff');
-    snow.addColorStop(1, '#cfe1f5');
-    ctx.fillStyle = snow;
-    ctx.beginPath();
-    ctx.moveTo(0, GROUND_Y - 6);
-    ctx.quadraticCurveTo(WIDTH * 0.5, GROUND_Y - 18, WIDTH, GROUND_Y - 4);
-    ctx.lineTo(WIDTH, HEIGHT);
-    ctx.lineTo(0, HEIGHT);
-    ctx.closePath();
-    ctx.fill();
-
-    // Sapin de Noël vectoriel au centre-arrière
-    drawChristmasTree(ctx, 260, GROUND_Y - 10, frameIndex);
+    if (rotate === 0) {
+        const sX = (drawW / sw) * scaleX;
+        const sY = (visibleH / srcH) * scaleY;
+        const hatCx = x + (head.centerX - sw / 2) * sX;
+        const hatTopY = (y - hop) - visibleH * scaleY + head.minY * sY;
+        const hatWidth = Math.max(14, Math.min(34, head.width * sX * 0.95));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawSantaHat(ctx, { cx: hatCx, topY: hatTopY, width: hatWidth, tilt: hatTilt });
+        ctx.restore();
+    }
 }
 
 function drawChristmasTree(ctx, cx, baseY, frameIndex) {
     ctx.save();
-    // Ombre du sapin
-    ctx.fillStyle = 'rgba(20, 42, 74, 0.18)';
+    ctx.fillStyle = 'rgba(30, 14, 8, 0.28)';
     ctx.beginPath();
     ctx.ellipse(cx, baseY + 2, 42, 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tronc
-    ctx.fillStyle = '#6b4226';
+    ctx.fillStyle = '#5c3419';
     ctx.fillRect(cx - 8, baseY - 18, 16, 20);
 
-    // 3 étages de branches
     const tiers = [
-        { topY: baseY - 82, bottomY: baseY - 16, halfW: 46, color: '#1b5e3a' },
-        { topY: baseY - 116, bottomY: baseY - 52, halfW: 36, color: '#227247' },
-        { topY: baseY - 148, bottomY: baseY - 90, halfW: 25, color: '#2a8754' },
+        { topY: baseY - 82, bottomY: baseY - 16, halfW: 44, color: '#1b5e3a' },
+        { topY: baseY - 116, bottomY: baseY - 52, halfW: 34, color: '#227247' },
+        { topY: baseY - 148, bottomY: baseY - 90, halfW: 24, color: '#2a8754' },
     ];
     for (const tier of tiers) {
         ctx.fillStyle = tier.color;
@@ -310,33 +223,121 @@ function drawChristmasTree(ctx, cx, baseY, frameIndex) {
         ctx.fill();
     }
 
-    // Guirlande dorée
-    ctx.strokeStyle = 'rgba(255, 224, 130, 0.75)';
+    ctx.strokeStyle = 'rgba(255, 224, 130, 0.8)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx - 17, baseY - 104);
-    ctx.quadraticCurveTo(cx + 2, baseY - 92, cx + 22, baseY - 98);
-    ctx.moveTo(cx - 28, baseY - 68);
-    ctx.quadraticCurveTo(cx, baseY - 53, cx + 31, baseY - 62);
+    ctx.moveTo(cx - 16, baseY - 104);
+    ctx.quadraticCurveTo(cx + 2, baseY - 92, cx + 21, baseY - 98);
+    ctx.moveTo(cx - 27, baseY - 68);
+    ctx.quadraticCurveTo(cx, baseY - 53, cx + 29, baseY - 62);
     ctx.stroke();
 
-    // Boules de Noël clignotantes doucement
     const ornaments = [
-        [-10, -110, '#ef476f'], [11, -100, '#ffd166'], [-18, -74, '#4cc9f0'],
-        [4, -64, '#ef476f'], [21, -70, '#ffd166'], [-26, -34, '#ffd166'],
-        [-4, -30, '#4cc9f0'], [22, -32, '#ef476f'],
+        [-9, -110, '#ef476f'], [10, -100, '#ffd166'], [-17, -74, '#4cc9f0'],
+        [4, -64, '#ef476f'], [20, -70, '#ffd166'], [-24, -34, '#ffd166'],
+        [-4, -30, '#4cc9f0'], [21, -32, '#ef476f'],
     ];
     ornaments.forEach(([ox, oy, color], i) => {
-        const pulse = 3.2 + 0.6 * Math.sin(frameIndex * 0.35 + i);
+        const pulse = 3.1 + 0.6 * Math.sin(frameIndex * 0.35 + i);
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(cx + ox, baseY + oy, pulse, 0, Math.PI * 2);
         ctx.fill();
     });
 
-    // Étoile au sommet
     drawStar(ctx, cx, baseY - 152, 10, 4.5, 5, '#ffd166');
     ctx.restore();
+}
+
+function drawCozyLivingRoom(ctx, frameIndex) {
+    // Mur chaleureux en bois
+    const wall = ctx.createLinearGradient(0, 0, 0, FLOOR_Y - 18);
+    wall.addColorStop(0, '#432518');
+    wall.addColorStop(1, '#6b3e2b');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, WIDTH, FLOOR_Y - 18);
+
+    // Lambris en bois en bas du mur
+    ctx.fillStyle = '#3a2015';
+    ctx.fillRect(0, FLOOR_Y - 58, WIDTH, 40);
+    ctx.fillStyle = '#855138';
+    ctx.fillRect(0, FLOOR_Y - 60, WIDTH, 4);
+
+    // Fenêtre sur la nuit enneigée (à gauche)
+    ctx.save();
+    ctx.fillStyle = '#0e1d38';
+    ctx.beginPath();
+    ctx.roundRect(42, 32, 84, 78, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fff5cc';
+    ctx.beginPath();
+    ctx.arc(104, 54, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < 6; i++) {
+        const sx = 50 + ((i * 19 + frameIndex * 2) % 68);
+        const sy = 40 + ((i * 17 + frameIndex * 3) % 60);
+        ctx.fillRect(sx, sy, 2, 2);
+    }
+    ctx.strokeStyle = '#d4a373';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(42, 32, 84, 78);
+    ctx.beginPath();
+    ctx.moveTo(84, 32); ctx.lineTo(84, 110);
+    ctx.moveTo(42, 71); ctx.lineTo(126, 71);
+    ctx.stroke();
+    ctx.restore();
+
+    // Guirlande lumineuse au mur
+    ctx.save();
+    ctx.strokeStyle = '#2d6a4f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(145, 22);
+    ctx.quadraticCurveTo(260, 48, 385, 22);
+    ctx.stroke();
+    for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const gx = 145 + t * 240;
+        const gy = 22 + Math.sin(t * Math.PI) * 18;
+        const glow = (i + Math.floor(frameIndex / 3)) % 2 === 0;
+        ctx.fillStyle = glow ? '#ffd166' : '#ef476f';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // Parquet chaleureux
+    const floor = ctx.createLinearGradient(0, FLOOR_Y - 18, 0, HEIGHT);
+    floor.addColorStop(0, '#7f4f32');
+    floor.addColorStop(1, '#58331e');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, FLOOR_Y - 18, WIDTH, HEIGHT - (FLOOR_Y - 18));
+    ctx.strokeStyle = 'rgba(40, 20, 10, 0.25)';
+    ctx.lineWidth = 1;
+    for (let y = FLOOR_Y - 4; y < HEIGHT; y += 14) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(WIDTH, y);
+        ctx.stroke();
+    }
+
+    // Tapis festif au centre
+    ctx.save();
+    ctx.fillStyle = '#8b1e2b';
+    ctx.beginPath();
+    ctx.ellipse(290, RUG_Y, 138, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fcbf49';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(290, RUG_Y, 128, 23, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sapin de Noël sur le côté droit
+    drawChristmasTree(ctx, 458, FLOOR_Y - 4, frameIndex);
 }
 
 function drawGiftBox(ctx, x, y, { scale = 1, shake = 0, openProgress = 0 } = {}) {
@@ -345,23 +346,19 @@ function drawGiftBox(ctx, x, y, { scale = 1, shake = 0, openProgress = 0 } = {})
     ctx.rotate(shake);
     ctx.scale(scale, scale);
 
-    // Ombre
-    ctx.fillStyle = 'rgba(20, 42, 74, 0.22)';
+    ctx.fillStyle = 'rgba(30, 14, 8, 0.26)';
     ctx.beginPath();
     ctx.ellipse(0, 3, 18, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Corps de la boîte
     ctx.fillStyle = '#d62828';
     ctx.beginPath();
     ctx.roundRect(-14, -22, 28, 22, 3);
     ctx.fill();
 
-    // Ruban vertical
     ctx.fillStyle = '#fcbf49';
     ctx.fillRect(-3, -22, 6, 22);
 
-    // Couvercle (s'envole quand openProgress > 0)
     ctx.save();
     const lidLift = openProgress * 22;
     const lidRot = -openProgress * 0.65;
@@ -373,7 +370,6 @@ function drawGiftBox(ctx, x, y, { scale = 1, shake = 0, openProgress = 0 } = {})
     ctx.fill();
     ctx.fillStyle = '#fcbf49';
     ctx.fillRect(-3, -6, 6, 8);
-    // Nœud du ruban
     ctx.strokeStyle = '#fcbf49';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -385,61 +381,178 @@ function drawGiftBox(ctx, x, y, { scale = 1, shake = 0, openProgress = 0 } = {})
     ctx.restore();
 }
 
-function drawGiftIcon(ctx, iconSheet, gift, cx, cy, pulse) {
+function drawZoomedItem(ctx, iconSheet, gift, cx, cy, zoomScale, frameIndex) {
     ctx.save();
     ctx.translate(cx, cy);
+    ctx.scale(zoomScale, zoomScale);
 
-    // Halo doré derrière l'objet
-    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 26 + pulse * 3);
-    aura.addColorStop(0, 'rgba(255, 224, 130, 0.9)');
-    aura.addColorStop(1, 'rgba(255, 224, 130, 0)');
+    // Aura étincelante
+    const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+    aura.addColorStop(0, 'rgba(255, 232, 145, 0.95)');
+    aura.addColorStop(1, 'rgba(255, 232, 145, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.arc(0, 0, 32, 0, Math.PI * 2);
     ctx.fill();
+
+    for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2 + frameIndex * 0.22;
+        const sx = Math.cos(angle) * 24;
+        const sy = Math.sin(angle) * 24;
+        drawStar(ctx, sx, sy, 4, 1.5, 4, '#fff8d6');
+    }
 
     if (iconSheet && typeof gift?.icon === 'number' && gift.icon > 0) {
         const col = gift.icon % 16;
         const row = Math.floor(gift.icon / 16);
-        const size = 40;
+        const size = 38;
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(iconSheet, col * 32, row * 32, 32, 32, -size / 2, -size / 2, size, size);
     } else {
-        drawStar(ctx, 0, 0, 14, 6, 5, '#ffd166');
+        drawStar(ctx, 0, 0, 15, 6.5, 5, '#ffd166');
     }
-
     ctx.restore();
 }
 
-function drawSnowflakes(ctx, frameIndex) {
+function drawArtAnimation(ctx, art, cx, cy, progress) {
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    for (let i = 0; i < 26; i++) {
-        const seedX = (i * 73 + 19) % WIDTH;
-        const speed = 2.6 + (i % 4) * 0.9;
-        const sway = Math.sin(frameIndex * 0.28 + i) * 7;
-        const x = (seedX + sway + WIDTH) % WIDTH;
-        const y = ((i * 29 + frameIndex * speed) % (HEIGHT - 30));
-        const r = 1.4 + (i % 3) * 0.7;
+    const element = art.element || 'fire';
+
+    if (art.artType === 'soin' || art.artType === 'buff') {
+        const color = art.artType === 'soin' ? 'rgba(82, 235, 140, 0.85)' : 'rgba(255, 215, 90, 0.85)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+            const r = 14 + ((progress * 50 + i * 16) % 48);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - i * 18 - progress * 20, r, r * 0.35, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        for (let i = 0; i < 6; i++) {
+            drawStar(ctx, cx + Math.sin(progress * 5 + i) * 26, cy - 10 - ((progress * 70 + i * 15) % 75), 4.5, 1.8, 4, '#ffffff');
+        }
+        ctx.restore();
+        return;
+    }
+
+    if (element === 'fire') {
+        const r = 18 + Math.sin(progress * Math.PI) * 38;
+        const g = ctx.createRadialGradient(cx, cy - 28, 4, cx, cy - 28, r);
+        g.addColorStop(0, 'rgba(255, 245, 160, 0.95)');
+        g.addColorStop(0.5, 'rgba(255, 110, 20, 0.85)');
+        g.addColorStop(1, 'rgba(180, 20, 10, 0)');
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.arc(cx, cy - 28, r, 0, Math.PI * 2);
         ctx.fill();
+    } else if (element === 'water') {
+        ctx.fillStyle = 'rgba(140, 225, 255, 0.85)';
+        for (let i = 0; i < 7; i++) {
+            const ix = cx - 32 + i * 11;
+            const iy = cy - 90 + progress * 90 + (i % 2) * 14;
+            ctx.beginPath();
+            ctx.moveTo(ix, iy - 10);
+            ctx.lineTo(ix + 5, iy);
+            ctx.lineTo(ix, iy + 10);
+            ctx.lineTo(ix - 5, iy);
+            ctx.closePath();
+            ctx.fill();
+        }
+    } else if (element === 'wind') {
+        ctx.strokeStyle = 'rgba(120, 255, 195, 0.9)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - 12 - i * 18, 28 - i * 3, 9, progress * 3 + i, 0, Math.PI * 1.5);
+            ctx.stroke();
+        }
+    } else if (element === 'earth') {
+        ctx.fillStyle = '#8d6e63';
+        for (let i = -1; i <= 1; i++) {
+            const drop = Math.min(1, progress * 1.6);
+            const ry = (cy - 110) + drop * 85;
+            ctx.beginPath();
+            ctx.moveTo(cx + i * 18, ry - 14);
+            ctx.lineTo(cx + i * 18 + 12, ry + 6);
+            ctx.lineTo(cx + i * 18 - 12, ry + 6);
+            ctx.closePath();
+            ctx.fill();
+        }
+    } else {
+        ctx.strokeStyle = element === 'time' ? '#b5179e' : '#e0e7ff';
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < 4; i++) {
+            const a = progress * 4 + (i * Math.PI) / 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(a) * 36, cy - 32 - Math.sin(a) * 36);
+            ctx.lineTo(cx + Math.cos(a) * 36, cy - 32 + Math.sin(a) * 36);
+            ctx.stroke();
+        }
+    }
+
+    if (progress > 0.35) {
+        ctx.fillStyle = '#ff4d4d';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        const label = `-${Math.round(80 + (art.name.length * 7) % 90)} PV !`;
+        ctx.strokeText(label, cx, cy - 88 - (progress - 0.35) * 20);
+        ctx.fillText(label, cx, cy - 88 - (progress - 0.35) * 20);
+    }
+    ctx.restore();
+}
+
+function drawStatusOverlayOnScene(ctx, statusId, cx, cy, frameIndex) {
+    if (!statusId) return;
+    ctx.save();
+    if (statusId === 'gele') {
+        ctx.fillStyle = 'rgba(135, 225, 255, 0.42)';
+        ctx.strokeStyle = '#e0f7ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 26, cy - 82, 52, 84, 6);
+        ctx.fill();
+        ctx.stroke();
+    } else if (statusId === 'sommeil') {
+        ctx.fillStyle = '#fff8d6';
+        ctx.font = 'bold 14px sans-serif';
+        const off = (frameIndex % 8) * 2;
+        ctx.fillText('Zzz', cx + 16, cy - 32 - off);
+    } else if (statusId === 'paralyse') {
+        ctx.strokeStyle = '#ffd60a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 24, cy - 68);
+        ctx.lineTo(cx - 32, cy - 52);
+        ctx.lineTo(cx - 20, cy - 52);
+        ctx.lineTo(cx - 28, cy - 36);
+        ctx.stroke();
+    } else if (statusId === 'furax') {
+        ctx.strokeStyle = '#ff2a2a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 18, cy - 78); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 22, cy - 82);
+        ctx.moveTo(cx + 26, cy - 78); ctx.lineTo(cx + 22, cy - 78); ctx.lineTo(cx + 22, cy - 74);
+        ctx.stroke();
+    } else if (statusId === 'happy') {
+        drawStar(ctx, cx - 18, cy - 86, 5, 2, 4, '#ffd166');
+        drawStar(ctx, cx + 18, cy - 84, 5, 2, 4, '#fff8d6');
     }
     ctx.restore();
 }
 
 function drawRevealBanner(ctx, giverName, receiverName, giftName) {
     ctx.save();
-    const bx = 24;
-    const by = HEIGHT - 54;
-    const bw = WIDTH - 48;
-    const bh = 44;
+    const bx = 22;
+    const by = HEIGHT - 50;
+    const bw = WIDTH - 44;
+    const bh = 42;
 
-    ctx.fillStyle = 'rgba(9, 19, 38, 0.88)';
+    ctx.fillStyle = 'rgba(26, 14, 10, 0.88)';
     ctx.beginPath();
     ctx.roundRect(bx, by, bw, bh, 10);
     ctx.fill();
-
     ctx.strokeStyle = '#fcbf49';
     ctx.lineWidth = 1.8;
     ctx.stroke();
@@ -448,7 +561,7 @@ function drawRevealBanner(ctx, giverName, receiverName, giftName) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffd166';
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(`${giverName} offre à ${receiverName} :`, WIDTH / 2, by + 14);
+    ctx.fillText(`${giverName} offre à ${receiverName} :`, WIDTH / 2, by + 13);
 
     let title = giftName;
     ctx.font = 'bold 15px sans-serif';
@@ -456,22 +569,7 @@ function drawRevealBanner(ctx, giverName, receiverName, giftName) {
         title = title.slice(0, -2) + '…';
     }
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(title, WIDTH / 2, by + 31);
-    ctx.restore();
-}
-
-function drawSparkles(ctx, cx, cy, progress) {
-    ctx.save();
-    const count = 10;
-    for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2 + progress * 0.6;
-        const dist = 12 + progress * 38;
-        const sx = cx + Math.cos(angle) * dist;
-        const sy = cy + Math.sin(angle) * dist - progress * 10;
-        const alpha = Math.max(0, 1 - progress * 0.85);
-        ctx.globalAlpha = alpha;
-        drawStar(ctx, sx, sy, 4.5, 1.8, 4, i % 2 === 0 ? '#ffd166' : '#ffffff');
-    }
+    ctx.fillText(title, WIDTH / 2, by + 30);
     ctx.restore();
 }
 
@@ -486,18 +584,18 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
     const ctx = canvas.getContext('2d');
     const gif = GIFEncoder();
 
+    const isArt = gift.kind === 'art';
+    const isAttackArt = isArt && gift.artType === 'attaque';
+    const activeStatus = gift.status || null;
+
     for (let f = 0; f < TOTAL_FRAMES; f++) {
         if (f % 4 === 0) await new Promise(setImmediate);
 
-        drawVectorBackground(ctx, f);
+        drawCozyLivingRoom(ctx, f);
 
-        // Phase 0..9 : le donneur marche vers le centre
-        // Phase 10..15 : remise du cadeau
-        // Phase 16..20 : le cadeau tremble
-        // Phase 21..33 : ouverture + révélation de l'objet
         const walkT = Math.min(1, f / 9);
-        const giverX = Math.round(115 + walkT * 95);
-        const receiverX = 385;
+        const giverX = Math.round(92 + walkT * 110);
+        const receiverX = 338;
 
         const giverRun = giverSprite?.info?.run?.length ? giverSprite.info.run : [0];
         const giverIdle = giverSprite?.info?.idle?.length ? giverSprite.info.idle : [0];
@@ -505,62 +603,121 @@ async function renderChristmasGiftGif({ giverName, receiverName, gift }) {
 
         const giverWalking = f < 10;
         const giverPose = giverWalking ? giverRun[f % giverRun.length] : giverIdle[0];
-        const giverDir = giverWalking ? DIR_RIGHT : (f >= 22 ? DIR_DOWN_RIGHT : DIR_RIGHT);
-        const giverHop = f >= 23 && f <= 29 ? Math.abs(Math.sin((f - 23) * 0.9)) * 7 : 0;
+        const giverDir = giverWalking ? DIR_RIGHT : DIR_DOWN_RIGHT;
 
-        const receiverDir = f >= 24 ? DIR_DOWN_LEFT : DIR_LEFT;
-        const receiverHop = f >= 22 && f <= 30 ? Math.abs(Math.sin((f - 22) * 0.85)) * 10 : 0;
+        // Réaction du receveur assis sur le tapis (toujours de face DIR_FRONT = 6)
+        let rScaleX = 1;
+        let rScaleY = 1;
+        let rRotate = 0;
+        let rAlpha = 1;
+        let rTint = null;
+        let rHop = 0;
+        let rOffsetX = 0;
+        let sceneOverlay = null;
+
+        if (f >= 22) {
+            if (isAttackArt) {
+                rOffsetX = Math.sin(f * 3.1) * 6;
+                rTint = f % 2 === 0 ? 'rgba(255, 60, 60, 0.55)' : 'rgba(255, 255, 255, 0.45)';
+            } else if (activeStatus === 'gourmand') {
+                const t = Math.min(1, (f - 22) / 6);
+                rScaleX = 1 + t * 0.42;
+                rScaleY = 1 - t * 0.08;
+            } else if (activeStatus === 'intoxique') {
+                rTint = 'rgba(85, 195, 65, 0.45)';
+                rRotate = Math.sin(f * 0.8) * 0.14;
+            } else if (activeStatus === 'paralyse') {
+                rOffsetX = (f % 2 === 0 ? -4 : 4);
+                rTint = 'rgba(255, 220, 40, 0.35)';
+                sceneOverlay = 'paralyse';
+            } else if (activeStatus === 'sommeil') {
+                rRotate = Math.PI / 2;
+                rHop = -18;
+                sceneOverlay = 'sommeil';
+            } else if (activeStatus === 'mini') {
+                const t = Math.min(1, (f - 22) / 5);
+                rScaleX = 1 - t * 0.45;
+                rScaleY = 1 - t * 0.45;
+            } else if (activeStatus === 'furax') {
+                rTint = 'rgba(235, 35, 35, 0.5)';
+                rHop = Math.abs(Math.sin((f - 22) * 1.4)) * 9;
+                sceneOverlay = 'furax';
+            } else if (activeStatus === 'robot') {
+                rTint = 'rgba(130, 170, 190, 0.55)';
+            } else if (activeStatus === 'ivre') {
+                rRotate = Math.sin(f * 0.5) * 0.2;
+                rTint = 'rgba(255, 120, 140, 0.25)';
+            } else if (activeStatus === 'gele') {
+                rTint = 'rgba(120, 220, 255, 0.45)';
+                sceneOverlay = 'gele';
+            } else if (activeStatus === 'fantome') {
+                rAlpha = 0.58;
+                rHop = 10 + Math.sin(f * 0.4) * 4;
+                rTint = 'rgba(155, 93, 229, 0.35)';
+            } else {
+                rHop = Math.abs(Math.sin((f - 22) * 0.9)) * 10;
+                sceneOverlay = 'happy';
+            }
+        }
 
         drawCharacterSprite(ctx, giverSprite, {
             x: giverX,
-            y: GROUND_Y,
+            y: FLOOR_Y,
             pose: giverPose,
             direction: giverDir,
-            hop: giverHop,
             hatTilt: -1,
         });
 
         drawCharacterSprite(ctx, receiverSprite, {
-            x: receiverX,
-            y: GROUND_Y,
+            x: receiverX + rOffsetX,
+            y: RUG_Y,
             pose: receiverIdle[0],
-            direction: receiverDir,
-            hop: receiverHop,
+            direction: DIR_FRONT,
+            seated: true,
+            hop: rHop,
+            scaleX: rScaleX,
+            scaleY: rScaleY,
+            rotate: rRotate,
+            alpha: rAlpha,
+            tint: rTint,
             hatTilt: 1,
         });
 
-        // Position et état du cadeau
-        let giftX = giverX + 28;
-        let giftY = GROUND_Y - 4;
+        if (sceneOverlay) {
+            drawStatusOverlayOnScene(ctx, sceneOverlay, receiverX, RUG_Y, f);
+        }
+
+        // Cadeau
+        let giftX = giverX + 26;
+        let giftY = FLOOR_Y - 2;
         let shake = 0;
         let openProgress = 0;
 
         if (f >= 10 && f <= 15) {
             const handoffT = (f - 10) / 5;
-            giftX = Math.round(238 + handoffT * 94);
-            giftY = Math.round(GROUND_Y - 4 - Math.sin(handoffT * Math.PI) * 18);
+            giftX = Math.round(228 + handoffT * 52);
+            giftY = Math.round(FLOOR_Y - Math.sin(handoffT * Math.PI) * 18);
         } else if (f >= 16 && f <= 20) {
-            giftX = 332;
-            shake = Math.sin((f - 16) * 2.2) * 0.14;
+            giftX = 280;
+            giftY = RUG_Y;
+            shake = Math.sin((f - 16) * 2.2) * 0.15;
         } else if (f >= 21) {
-            giftX = 332;
+            giftX = 280;
+            giftY = RUG_Y;
             openProgress = Math.min(1, (f - 21) / 3);
         }
 
         drawGiftBox(ctx, giftX, giftY, { shake, openProgress });
 
-        if (f >= 21 && f <= 28) {
-            drawSparkles(ctx, giftX, giftY - 28, (f - 21) / 7);
-        }
-
         if (f >= 22) {
-            const floatY = giftY - 46 - Math.sin((f - 22) * 0.35) * 3;
-            drawGiftIcon(ctx, iconSheet, gift, giftX, floatY, Math.sin(f * 0.5));
-        }
-
-        drawSnowflakes(ctx, f);
-
-        if (f >= 22) {
+            if (isArt) {
+                const artProg = Math.min(1, (f - 22) / 14);
+                drawArtAnimation(ctx, gift, receiverX, RUG_Y, artProg);
+            } else {
+                const zoomT = Math.min(1, (f - 22) / 6);
+                const zoomScale = 1 + zoomT * 0.65;
+                drawZoomedItem(ctx, iconSheet, gift, 260, 118, zoomScale, f);
+            }
             drawRevealBanner(ctx, giverName, receiverName, gift.name);
         }
 
