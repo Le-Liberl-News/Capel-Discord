@@ -2,8 +2,9 @@ const { AttachmentBuilder } = require('discord.js');
 const { pickRandomGift } = require('../utils/christmasItems.js');
 const { renderChristmasGiftGif } = require('../utils/christmasGiftGif.js');
 const { setUserStatus } = require('../utils/christmasStatuses.js');
+const christmasEvent = require('../utils/christmasEvent.js');
 
-const CHRISTMAS_GIFT_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
+const CHRISTMAS_GIFT_CHANNEL_ID = christmasEvent.TEST_CHANNEL_ID;
 const COOLDOWN_BYPASS_USERS = new Set(['744964573249011712']);
 const COOLDOWN_MS = 60 * 60 * 1000; // 1 heure
 const cooldowns = new Map();
@@ -40,15 +41,20 @@ async function execute(interaction, deps = {}) {
         });
     }
 
-    const allowedChannelId = deps.allowedChannelId ?? CHRISTMAS_GIFT_CHANNEL_ID;
-    if (allowedChannelId && interaction.channelId !== allowedChannelId) {
+    const now = deps.now ? deps.now() : Date.now();
+    const nowDate = new Date(now);
+    const allowed = deps.allowedChannelId
+        ? interaction.channelId === deps.allowedChannelId
+        : christmasEvent.isActiveChannel(interaction.channelId, nowDate);
+    if (!allowed) {
+        const hintChannel = deps.allowedChannelId
+            || (christmasEvent.isPublicChristmasActive(nowDate) ? christmasEvent.ROLEPLAY_CHANNEL_ID : christmasEvent.TEST_CHANNEL_ID);
         return interaction.reply({
-            content: `L'événement de Noël est réservé au salon <#${allowedChannelId}> pour les tests.`,
+            content: `L'événement de Noël est réservé au salon <#${hintChannel}>.`,
             flags: ['Ephemeral'],
         });
     }
 
-    const now = deps.now ? deps.now() : Date.now();
     const store = deps.cooldowns || cooldowns;
     const remainingMs = getRemainingCooldownMs(interaction.user.id, now, store);
 

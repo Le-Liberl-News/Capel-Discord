@@ -49,7 +49,9 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
         const cmdAnonyme = require('../commands/anonyme.js');
         return cmdAnonyme.monIdentite(interaction);
     }
-    if (commandName === 'cadeau') {
+
+    const christmasEvent = require('../utils/christmasEvent.js');
+    if (commandName === 'cadeau' && christmasEvent.isPublicChristmasActive()) {
         const cmdCadeau = require('../commands/cadeau.js');
         return cmdCadeau.execute(interaction);
     }
@@ -64,6 +66,11 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
                 ephemeral: true
             });
         }
+    }
+
+    if (commandName === 'cadeau') {
+        const cmdCadeau = require('../commands/cadeau.js');
+        return cmdCadeau.execute(interaction);
     }
 
     if (commandName === 'test1') {

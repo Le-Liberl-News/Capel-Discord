@@ -111,6 +111,17 @@ async function execute(interaction) {
         saveState();
     }
     try {
+        if (christmasEvent.isActiveChannel(interaction.channelId)) {
+            await christmasEvent.sendChristmasWebhookMessage(interaction.channel, {
+                userId: interaction.user.id,
+                pseudo,
+                ko,
+                content: texte,
+                files: image ? [image.url] : [],
+            });
+            await interaction.reply({ content: "Message anonyme envoyé !", flags: ['Ephemeral'] });
+            return;
+        }
         const payload = {
             content: texte,
             username: pseudo,

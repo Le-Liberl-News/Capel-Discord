@@ -254,6 +254,12 @@ app.use(express.json({ limit: '16kb' }));
 app.use('/img', express.static('./img'));
 const christmasEvent = require('./utils/christmasEvent.js');
 christmasEvent.registerWeb(app);
+christmasEvent.scheduleRollover({
+    cron,
+    rest,
+    syncApplicationCommands: require('./utils/syncApplicationCommands.js').syncApplicationCommands,
+    buildCommands: require('./utils/applicationCommands.js').buildCommands,
+});
 require('./utils/testerPresenceWeb').registerTesterPresenceWeb({ app, service: testerPresenceService });
 overlayInbox.register({ app, multer });
 const upload = multer({ dest: 'uploads/' });
@@ -393,6 +399,7 @@ cron.schedule('0 0 * * *', async () => {
     await miseAJourQuotidienne(client);
     // Daily character renewal stays active independently of the retired automatic RP events.
     await db.query('DELETE FROM pseudos_anonymes');
+    christmasEvent.resetDailyState();
     const discu_channel = await client.channels.fetch(SALON_VOTE_ID);
     const [voting_rows] = await db.query(`SELECT voting FROM mission_actuelle WHERE id = 1`);
     const voting = voting_rows[0]?.voting;

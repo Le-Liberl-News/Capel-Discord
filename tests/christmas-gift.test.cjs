@@ -11,7 +11,15 @@ const {
     pickRandomReceiver,
     execute,
 } = require('../commands/cadeau.js');
-const { commands } = require('../utils/applicationCommands.js');
+const { commands, buildCommands } = require('../utils/applicationCommands.js');
+const {
+    TEST_CHANNEL_ID,
+    ROLEPLAY_CHANNEL_ID,
+    isChristmasDayParis,
+    isActiveChannel,
+    resetDailyState,
+} = require('../utils/christmasEvent.js');
+const { userStatuses } = require('../utils/christmasStatuses.js');
 
 test('SKY_ITEMS contains 30 game items, 10 lore items, 1 empty gift, and 20 arts', () => {
     assert.equal(GAME_ITEMS.length, 30);
@@ -165,4 +173,68 @@ test('/cadeau is registered in applicationCommands and hidden from non-admins du
     const cmd = commands.find(c => c.name === 'cadeau');
     assert.ok(cmd, 'cadeau command should be registered');
     assert.equal(cmd.default_member_permissions, '0');
+});
+
+test('Christmas rollover activates roleplay channel 1499373178483507210 only on Dec 25 (Europe/Paris)', async () => {
+    const dec24Late = new Date('2026-12-24T22:59:59Z'); // 23:59:59 Paris
+    const dec25Start = new Date('2026-12-24T23:00:00Z'); // 00:00:00 Paris
+    const dec25End = new Date('2026-12-25T22:59:59Z'); // 23:59:59 Paris
+    const dec26Start = new Date('2026-12-25T23:00:00Z'); // 00:00:00 Paris
+
+    assert.equal(TEST_CHANNEL_ID, '889835278494203915');
+    assert.equal(ROLEPLAY_CHANNEL_ID, '1499373178483507210');
+
+    assert.equal(isChristmasDayParis(dec24Late), false);
+    assert.equal(isChristmasDayParis(dec25Start), true);
+    assert.equal(isChristmasDayParis(dec25End), true);
+    assert.equal(isChristmasDayParis(dec26Start), false);
+
+    assert.equal(isActiveChannel(ROLEPLAY_CHANNEL_ID, dec24Late), false);
+    assert.equal(isActiveChannel(ROLEPLAY_CHANNEL_ID, dec25Start), true);
+    assert.equal(isActiveChannel(ROLEPLAY_CHANNEL_ID, dec25End), true);
+    assert.equal(isActiveChannel(ROLEPLAY_CHANNEL_ID, dec26Start), false);
+
+    assert.equal(isActiveChannel(TEST_CHANNEL_ID, dec24Late), true);
+    assert.equal(isActiveChannel(TEST_CHANNEL_ID, dec25Start), true);
+    assert.equal(isActiveChannel(TEST_CHANNEL_ID, dec26Start), true);
+
+    assert.equal(buildCommands(dec24Late).find(c => c.name === 'cadeau').default_member_permissions, '0');
+    assert.equal(buildCommands(dec25Start).find(c => c.name === 'cadeau').default_member_permissions, undefined);
+    assert.equal(buildCommands(dec26Start).find(c => c.name === 'cadeau').default_member_permissions, '0');
+
+    // Bloqué dans le salon roleplay le 24
+    let replyPayload = null;
+    await execute({
+        channelId: ROLEPLAY_CHANNEL_ID,
+        user: { id: 'u-rp' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => { throw new Error('Should not defer on Dec 24 in roleplay channel'); },
+    }, { now: () => dec24Late.getTime(), cooldowns: new Map() });
+    assert.deepEqual(replyPayload.flags, ['Ephemeral']);
+    assert.match(replyPayload.content, /889835278494203915/);
+
+    // Autorisé dans le salon roleplay le 25
+    let editPayload = null;
+    await execute({
+        channelId: ROLEPLAY_CHANNEL_ID,
+        user: { id: 'u-rp' },
+        reply: async (p) => { replyPayload = p; },
+        deferReply: async () => {},
+        editReply: async (p) => { editPayload = p; },
+    }, {
+        now: () => dec25Start.getTime(),
+        cooldowns: new Map(),
+        getPseudoAnonyme: async () => 'Estelle',
+        getAssignedCharacterNames: async () => ['Estelle', 'Tita'],
+        getIdFromPseudo: async () => 'u2',
+        pickRandomGift: () => SKY_ITEMS[0],
+        renderChristmasGiftGif: async () => Buffer.from('GIF89a'),
+        setUserStatus: () => {},
+    });
+    assert.equal(editPayload.files.length, 1);
+
+    // resetDailyState nettoie les statuts
+    userStatuses.set('u-test-reset', { id: 'gourmand' });
+    resetDailyState();
+    assert.equal(userStatuses.size, 0);
 });
