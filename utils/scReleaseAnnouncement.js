@@ -1,6 +1,8 @@
 // The announcement of the Sky SC patch's release (2026-12-18, 18:00 in Paris), in the announcements channel with an
 // @everyone, as the opening of Dolce Traccia was (utils/adventure/opening.js): posted once, at that time or as soon as
 // the bot is back if it was down, never again after (its id in .runtime/sc-release-announcement.json, and a nonce).
+const path=require('node:path');
+const IMAGE=path.join(__dirname,'../rpg/data/annonces/sortie-sc.png');
 const RELEASE_AT=Date.UTC(2026,11,18,17);
 const ANNOUNCEMENTS='915557045774716969';
 // The installers' message (posted by the site's webhook, app/DownloadsMessage.php), in its channel.
@@ -23,7 +25,7 @@ function createScReleaseAnnouncement({client,store,now=Date.now}){
   running=true;
   try{
    const channel=await client.channels.fetch(ANNOUNCEMENTS);
-   const sent=await channel.send({content:text(channel.guildId),allowedMentions:{parse:['everyone']},nonce:'sc-release-20261218',enforceNonce:true});
+   const sent=await channel.send({content:text(channel.guildId),files:[{attachment:IMAGE,name:'patch-sc-disponible.png'}],allowedMentions:{parse:['everyone']},nonce:'sc-release-20261218',enforceNonce:true});
    state.message=sent.id;store.save(state);
   }finally{running=false;}
  };

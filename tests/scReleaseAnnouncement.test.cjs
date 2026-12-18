@@ -29,6 +29,7 @@ test('nothing before the release, then one announcement with @everyone in the an
     assert.ok(run.sent[0].content.includes('[ce message](https://discord.com/channels/42/1219535068121534505/1573964663845294130)'));
     assert.deepEqual(run.sent[0].allowedMentions, { parse: ['everyone'] });
     assert.equal(run.sent[0].enforceNonce, true);
+    assert.ok(require('node:fs').statSync(run.sent[0].files[0].attachment).size > 0);
     assert.equal(run.store.data.message, 'm1');
 });
 
