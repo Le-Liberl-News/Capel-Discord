@@ -94,7 +94,13 @@ async function loadPortraitImage(name) {
     if (baseUrl) {
         const url = `${baseUrl}/pp/${encodeURIComponent(name)}.webp`;
         if (!avatarCache.has(url)) {
-            avatarCache.set(url, loadImage(url).catch(() => null));
+            avatarCache.set(
+                url,
+                fetch(url)
+                    .then(res => (res.ok ? res.arrayBuffer() : null))
+                    .then(buf => (buf ? loadImage(Buffer.from(buf)) : null))
+                    .catch(() => null)
+            );
         }
         const img = await avatarCache.get(url);
         if (img) return { img, isSpriteFallback: false };

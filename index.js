@@ -304,20 +304,21 @@ client.rhumertume=rhumertume;
 client.once('clientReady',()=>{const rattraper=()=>miseAJourQuotidienne(client).catch(e=>console.error('Classement :',e));setTimeout(rattraper,60000);setInterval(rattraper,15*60000);});
 
 const cooldownsXP = new Map();
-let christmasTestWebhook = null;
+let christmasTestHook = null;
+let christmasTestLastPseudo = null;
 const CHRISTMAS_TEST_CHANNEL_ID = process.env.CHRISTMAS_GIFT_CHANNEL_ID || '889835278494203915';
 const CHRISTMAS_TEST_USER_ID = '744964573249011712';
 const CHRISTMAS_ADMIN_ROLES = ['1306002617725353997', '1020694737725956106'];
 
 async function getChristmasTestWebhook(channel) {
-    if (christmasTestWebhook) return christmasTestWebhook;
+    if (christmasTestHook) return christmasTestHook;
     const hooks = await channel.fetchWebhooks();
     let hook = hooks.find(h => h.name === 'Capel Noël' && h.token);
     if (!hook) {
         hook = await channel.createWebhook({ name: 'Capel Noël' });
     }
-    christmasTestWebhook = new WebhookClient({ id: hook.id, token: hook.token });
-    return christmasTestWebhook;
+    christmasTestHook = hook;
+    return christmasTestHook;
 }
 
 client.on('messageCreate', message => {
@@ -418,13 +419,23 @@ client.on('messageCreate', async message => {
     const ko = (playerInstance.hpActuel > statsJoueur.hpMax / 5) ? "" : "_ko";
 
     try {
-        const avatarURL = isChristmasTestChannel
-            ? `${BASE_URL}/pp-noel/${encodeURIComponent(pseudo + ko)}.png`
-            : `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`;
         const payload = {
             content: texte,
             username: pseudo,
-            avatarURL
+        };
+        if (isChristmasTestChannel) {
+            const { renderAvatarWithSantaHat } = require('./utils/christmasHat.js');
+            const avatarBuffer = await renderAvatarWithSantaHat(pseudo).catch(() => null);
+            if (avatarBuffer) {
+                if (christmasTestLastPseudo !== pseudo) {
+                    await webhook.edit({ avatar: avatarBuffer }).catch(() => {});
+                    christmasTestLastPseudo = pseudo;
+                }
+            } else {
+                payload.avatarURL = `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`;
+            }
+        } else {
+            payload.avatarURL = `${BASE_URL}/pp/${encodeURIComponent(pseudo + ko)}.webp`;
         }
         // the rhumertume: the pom's words in place of the text, its name and avatar
         const malade = message.channelId === roleplayId ? await rhumertume.message(pseudo, texte) : null;
