@@ -3,7 +3,6 @@ const db = require('../utils/db.js');
 const { state, saveState } = require('../rpg/joueurs.js');
 const databasePersos = require('../rpg/data/persos.json');
 const { defendreLeLiberl } = require('../rpg/defenseLiberl.js');
-const christmasEvent = require('../utils/christmasEvent.js');
 
 const {characterNames:PSEUDOS,characterCombos:COMBO}=require('../utils/characters');
 
@@ -111,17 +110,6 @@ async function execute(interaction) {
         saveState();
     }
     try {
-        if (christmasEvent.isActiveChannel(interaction.channelId)) {
-            await christmasEvent.sendChristmasWebhookMessage(interaction.channel, {
-                userId: interaction.user.id,
-                pseudo,
-                ko,
-                content: texte,
-                files: image ? [image.url] : [],
-            });
-            await interaction.reply({ content: "Message anonyme envoyé !", flags: ['Ephemeral'] });
-            return;
-        }
         const payload = {
             content: texte,
             username: pseudo,
@@ -150,14 +138,9 @@ async function monIdentite(interaction) {
 
     const embedProfil = new EmbedBuilder()
         .setColor('#2b2d31')
-        .setTitle(`Tu es : ${pseudo}`);
+        .setTitle(`Tu es : ${pseudo}`)
+        .setThumbnail(`${BASE_URL}/pp/${encodeURIComponent(pseudo)}.webp`);
 
-    const files = await christmasEvent.decorateIdentityEmbed(interaction, pseudo, embedProfil);
-    if (files) {
-        return interaction.reply({ embeds: [embedProfil], files, ephemeral: true });
-    }
-
-    embedProfil.setThumbnail(`${BASE_URL}/pp/${encodeURIComponent(pseudo)}.webp`);
     await interaction.reply({ embeds: [embedProfil], ephemeral: true });
 }
 

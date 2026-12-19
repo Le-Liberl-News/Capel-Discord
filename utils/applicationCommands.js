@@ -1,16 +1,5 @@
 const {SlashCommandBuilder,ContextMenuCommandBuilder,ApplicationCommandType,PermissionFlagsBits}=require('discord.js');
-const { isPublicChristmasActive } = require('./christmasEvent.js');
-
-function buildCommands(now = new Date()) {
-const cadeauCmd = new SlashCommandBuilder()
-    .setName('cadeau')
-    .setDescription('Offre un cadeau de Noël aléatoire à un autre personnage actif du jour (1/heure)')
-    .setDMPermission(false);
-if (!isPublicChristmasActive(now)) {
-    cadeauCmd.setDefaultMemberPermissions(0);
-}
-
-return [
+const commands = [
     new SlashCommandBuilder().setName('pomifier').setDescription('Transmettre la rhumertume à un personnage').setDMPermission(false).setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addStringOption(o => o.setName('personnage').setDescription('Personnage à pomifier').setRequired(true).setAutocomplete(true)),
     new SlashCommandBuilder().setName('aventure').setDescription("Publier l'invitation à l'aventure d'Halloween").setDMPermission(false).setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
@@ -20,7 +9,6 @@ return [
     new SlashCommandBuilder().setName('context').setDescription('Donne le contexte de la réplique du jour'),
     new SlashCommandBuilder().setName('profil').setDescription('Affiche la progression de l\'utilisateur.'),
     new SlashCommandBuilder().setName('kisekijesuis').setDescription('Vous indique quel est votre rôle anonyme du jour'),
-    cadeauCmd,
     new SlashCommandBuilder().setName('closetrad').setDescription('Clore les soumissions'),
     new SlashCommandBuilder().setName('init-rank').setDescription('Commande système : Initialise le panneau de classement'),
     new SlashCommandBuilder().setName('actu-rank').setDescription('Commande système : Actualise le panneau de classement'),
@@ -74,8 +62,5 @@ return [
 
     require('./scheduledAnnouncements.js').command,
 ].map(c => c.toJSON());
-}
 
-const commands = buildCommands();
-
-module.exports = { commands, buildCommands };
+module.exports = { commands };

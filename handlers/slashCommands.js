@@ -50,27 +50,15 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
         return cmdAnonyme.monIdentite(interaction);
     }
 
-    const christmasEvent = require('../utils/christmasEvent.js');
-    if (commandName === 'cadeau' && christmasEvent.isPublicChristmasActive()) {
-        const cmdCadeau = require('../commands/cadeau.js');
-        return cmdCadeau.execute(interaction);
-    }
-
-    const commandesRestreintes = ['read', 'write', 'open', 'test1', 'runtrad', 'closetrad', 'init-rank', 'testmodal', 'cadeau'];
+    const commandesRestreintes = ['read', 'write', 'open', 'test1', 'runtrad', 'closetrad', 'init-rank', 'testmodal'];
     if (commandesRestreintes.includes(commandName)) {
-        const hasPermission = (commandName === 'cadeau' && interaction.user.id === '744964573249011712')
-            || member.roles.cache.some(role => ROLES_AUTORISES.includes(role.id));
+        const hasPermission = member.roles.cache.some(role => ROLES_AUTORISES.includes(role.id));
         if (!hasPermission) {
             return interaction.reply({
                 content: "❌ Accès refusé : tu dois être administrateur pour utiliser cette commande.",
                 ephemeral: true
             });
         }
-    }
-
-    if (commandName === 'cadeau') {
-        const cmdCadeau = require('../commands/cadeau.js');
-        return cmdCadeau.execute(interaction);
     }
 
     if (commandName === 'test1') {
