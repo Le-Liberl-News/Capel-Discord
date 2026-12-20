@@ -12,6 +12,8 @@ const GAMES = [
     { id: 'sky-sc', name: 'Trails in the Sky SC', colour: '#a98be0' },
 ];
 const CHECK_MS = 60_000;
+// To change with the drawing: the picture in place is then replaced.
+const LOOK = '2';
 
 const W = 1024, TOP = 62, ROW = 124, HEIGHT = TOP + GAMES.length * ROW + 62;
 const FACE = 84, NAME = 148, NUMBERS = 984;
@@ -64,10 +66,10 @@ function drawGains(c, rows, frame) {
         const wave = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * (i / 24 - frame / FRAMES)), 2);
         light.addColorStop(i / 48, `rgb(${DEEP.map((deep, n) => Math.round(deep + (BRIGHT[n] - deep) * wave)).join(',')})`);
     }
-    c.textBaseline = 'middle'; c.textAlign = 'right'; c.font = FONT(29, 'bold');
+    c.textBaseline = 'middle'; c.textAlign = 'right'; c.font = FONT(32, 'bold');
     c.fillStyle = light; c.shadowColor = '#1fae3c'; c.shadowBlur = 10;
     rows.forEach((row, i) => {
-        if (row.today) c.fillText(`+${thousands(row.today)} téléchargement${row.today > 1 ? 's' : ''}`, NUMBERS, TOP + i * ROW + ROW / 2 + 30);
+        if (row.today) c.fillText(`+${thousands(row.today)} aujourd’hui`, NUMBERS, TOP + i * ROW + ROW / 2 + 30);
     });
     c.shadowBlur = 0;
 }
@@ -90,7 +92,7 @@ const rowsOf = ({ downloads = {}, today = {} }) => GAMES.map(game => ({ ...game,
 /** Draws and sends the picture when a count has changed since the last one sent; at midnight the day's do. */
 async function refresh(store) {
     const rows = rowsOf(await request('/api/downloads.php'));
-    const shown = rows.map(row => `${row.id}:${row.total}+${row.today}`).join(' ');
+    const shown = LOOK + rows.map(row => ` ${row.id}:${row.total}+${row.today}`).join('');
     if (store.load()?.shown === shown) return false;
     const picture = await renderDownloads(rows);
     await request('/plateforme/api/downloads-message.php', { method: 'POST', body: picture, type: 'application/octet-stream' });
