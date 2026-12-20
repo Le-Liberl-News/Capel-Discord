@@ -4,7 +4,6 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const ROLES_AUTORISES = ["1306002617725353997", "1020694737725956106"];
 const DAILY_TABLE_ID = process.env.DAILY_TABLE_ID || '1JZm08gB7IdSR9cvdPCQ0G2t9ymI8nF45RwMQ0d7wWjY';
-const DAILY_TABLE_GID = Number(process.env.DAILY_TABLE_GID || '824641947');
 
 module.exports = async function handleSlashCommands(interaction, sheets) {
     const { commandName, options, member } = interaction;
@@ -31,7 +30,7 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
     }
     if (commandName === 'context') {
         const cmdContext = require('../commands/context.js');
-        return cmdContext.execute(interaction, sheets);
+        return cmdContext.execute(interaction);
     }
     if (commandName === 'occurrences') {
         const cmdOccurrences = require('../commands/occurrences.js');
@@ -67,10 +66,7 @@ module.exports = async function handleSlashCommands(interaction, sheets) {
     }
     if (commandName === 'runtrad') {
         const cmdTest2 = require('../commands/test2.js');
-        return cmdTest2.execute(interaction, sheets, DAILY_TABLE_ID, {
-            discoverSheets: true,
-            sheetGid: DAILY_TABLE_GID
-        });
+        return cmdTest2.execute(interaction);
     }
     if (commandName === 'closetrad') {
         const cmdTest3 = require('../commands/test3.js');

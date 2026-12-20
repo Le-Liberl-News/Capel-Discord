@@ -3,7 +3,9 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 const db = require('./db.js');
 const { ajouterXP } = require('./xpManager.js');
-const { trouverMissionDuJour, recupererLexique, recupererScript} = require('./sheetManager.js');
+const { recupererLexique } = require('./sheetManager.js');
+const dailyPlatform = require('./dailyPlatform.js');
+const { dailySync } = require('./dailySync.js');
 const { AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const cleanup = require('./cleanup.js');
 const genAI = new GoogleGenerativeAI(process.env.API_GEMINI);
@@ -16,13 +18,14 @@ function countChar (text) {
     return differentChars.length;
 }
 
-async function declencherNouvelleMission(sheets, tableId, channelId, tableOptions = {}) {
+/** The platform's draw, or the one it already shows today, ready to post. */
+async function declencherNouvelleMission() {
     console.log("🕵️ Recherche d'une nouvelle mission...");
-    const mission = await trouverMissionDuJour(sheets, tableId, tableOptions);
+    const tirage = await dailyPlatform.draw();
 
-    if (!mission) { return "❌ Fin du jeu : Absolument toutes les feuilles candidates sont déjà traduites à 100% !"; }
+    if (!tirage) { return "❌ Fin du jeu : Absolument toutes les feuilles candidates sont déjà traduites à 100% !"; }
 
-    
+    const mission = dailyPlatform.mission(tirage);
     const lignesArray = mission.bulle.lignes.split(',');
     const japsArray = mission.bulle.jap.split(' |BR| ');
     const engsArray = mission.bulle.eng.split(' |BR| ');
@@ -31,7 +34,7 @@ async function declencherNouvelleMission(sheets, tableId, channelId, tableOption
     const multiplicateur = Math.max(1,
         Math.round(
             Math.pow(
-                (countChar(japsArray.join('')) - 10) / 25,
+                Math.max(0, countChar(japsArray.join('')) - 10) / 25, // below 10, no power: NaN
                 2/3
             ) * 2
         ) / 2
@@ -40,13 +43,12 @@ async function declencherNouvelleMission(sheets, tableId, channelId, tableOption
     let texteGemma = "⚠️ *L'analyse contextuelle est indisponible pour le moment.*";
 
     try {
-        const lexique_string = await recupererLexique(sheets);
-        const lignesNumeriques = lignesArray.map(l => parseInt(l.trim()));
-        const contexte_texte = await recupererScript(sheets, mission.feuille.id, lignesNumeriques);
+        const lexique_string = await recupererLexique();
+        const contexte_texte = mission.script;
 
         const consignes_systeme = `
 Tu es un expert en localisation de la série de JRPG 'Trails' (Kiseki).
-Ta mission est de fournir du contexte à une équipe de traducteurs pour un groupe de répliques spécifique tiré au sort et prononcé par un même personnage de Trails in the Sky SC.
+Ta mission est de fournir du contexte à une équipe de traducteurs pour un groupe de répliques spécifique tiré au sort et prononcé par un même personnage de Trails in the Sky the 3rd.
 
 RÈGLE ABSOLUE : Tu dois impérativement utiliser ce lexique pour les termes spécifiques à l'univers :
 ${lexique_string}
@@ -114,6 +116,7 @@ Tu dois répondre UNIQUEMENT sous cette forme, dans un court paragraphe, sans ri
  [SUJET]   : ${mission.bulle.nom_perso}
 
 ${blocTexteJapEng}\`\`\`
+🔗 [Voir sur la plateforme](<${mission.feuille.lien}>)
     `;
     return { principal: messagePrincipal, mission: missionAEnregistrer };
 }
@@ -199,6 +202,7 @@ async function cloreLeVoteActuel(client) {
     const [mission_rows] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
     const mission = mission_rows[0];
     if (!mission) return "❌ Aucune mission en cours.";
+    await dailySync(client).close(mission);
 
     const recapFinal = await genererMessageRecap(client);
     const secretChannel = await client.channels.fetch(process.env.SECRET_CHANNEL_ID);
@@ -220,11 +224,13 @@ async function cloreLeVoteActuel(client) {
         WHERE sheet_id = ? AND ligne = ? AND score = ?
     `, [mission.sheet_id, mission.ligne, topScore.maxScore]);
     
-    const [secondes] = await db.query(`
+    // The authors known on Discord: those of the platform without an account here earn nothing.
+    const [auteurs] = await db.query(`
         SELECT user_id, MAX(score) as score FROM propositions
         WHERE sheet_id = ? AND ligne = ?
         GROUP BY user_id
     `, [mission.sheet_id, mission.ligne]);
+    const secondes = auteurs.filter(auteur => dailyPlatform.isDiscordUser(auteur.user_id));
 
     const [inactifs] = await db.query(`
         SELECT user_id FROM users_stats
@@ -245,7 +251,7 @@ async function cloreLeVoteActuel(client) {
     await db.query(`UPDATE users_stats SET resultats_du_jour = NULL`);
     for (const seconde of secondes) {
         const [joursConsecutifs_rows] = await db.query(`SELECT jours_consecutifs FROM users_stats WHERE user_id = ?`, [seconde.user_id]);
-        const joursConsecutifs = joursConsecutifs_rows[0].jours_consecutifs ;
+        const joursConsecutifs = joursConsecutifs_rows[0]?.jours_consecutifs || 0;
         const consecutifXP = Math.max(Math.round((Math.pow(joursConsecutifs / 365, 1/5) * 70 - 19) * multiplicateur), 0);
         const score = Number(seconde.score);
         const voteXP = Math.round((1.2 * score) * (score + 5) * multiplicateur);
@@ -278,8 +284,13 @@ async function cloreLeVoteActuel(client) {
     let prochainId = (dernierIdRow && dernierIdRow.maxId ? dernierIdRow.maxId : 0) + 1;
 
     for (const gagnante of gagnantes) {
-        await db.query('INSERT INTO palmares (id, user_id) VALUES (?, ?)', [prochainId, gagnante.user_id]);
-        prochainId++;
+        const surDiscord = dailyPlatform.isDiscordUser(gagnante.user_id);
+        if (surDiscord) {
+            await db.query('INSERT INTO palmares (id, user_id) VALUES (?, ?)', [prochainId, gagnante.user_id]);
+            prochainId++;
+        }
+        const [site_rows] = await db.query('SELECT auteur FROM propositions_site WHERE message_id = ?', [gagnante.message_id]);
+        const auteur = surDiscord ? `<@${gagnante.user_id}>` : `${site_rows[0]?.auteur || 'Invité'} (plateforme)`;
         
         let texteAffichageJuge = "";
         try {
@@ -296,7 +307,7 @@ async function cloreLeVoteActuel(client) {
             .setDescription(`**La communauté a choisi ce bloc (Score: ${gagnante.score}) :**\n\n${texteAffichageJuge}`)
             .addFields(
                 { name: 'Lignes concernées', value: `\`${mission.ligne}\``, inline: true },
-                { name: 'Auteur', value: `<@${gagnante.user_id}>`, inline: true }
+                { name: 'Auteur', value: auteur, inline: true }
             )
             .setFooter({ text: "Action requise sous 24h." });
     
@@ -307,8 +318,10 @@ async function cloreLeVoteActuel(client) {
     
         const msgSecret = await secretChannel.send({ embeds: [embedJuge], components: [row] });
     
-        await ajouterXP(gagnante.user_id, 20, client);
-        await db.query('UPDATE users_stats SET victoires = victoires + 1 WHERE user_id = ?', [gagnante.user_id]);
+        if (surDiscord) {
+            await ajouterXP(gagnante.user_id, 20, client);
+            await db.query('UPDATE users_stats SET victoires = victoires + 1 WHERE user_id = ?', [gagnante.user_id]);
+        }
     
         await db.query(`
             INSERT INTO validations (message_id, texte, sheet_id, ligne, timestamp_debut, user_id)

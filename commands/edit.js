@@ -6,8 +6,8 @@ module.exports = {
         const [missions] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
         const userId = interaction.user.id;
 
-        if (!missions) return interaction.reply({ content: "❌ Aucune mission n'est active pour le moment.", ephemeral: true });
         const mission = missions[0];
+        if (!mission) return interaction.reply({ content: "❌ Aucune mission n'est active pour le moment.", ephemeral: true });
 
         const [mesPropositions] = await db.query(`
             SELECT message_id, texte FROM propositions 

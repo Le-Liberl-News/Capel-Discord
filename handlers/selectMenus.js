@@ -1,5 +1,6 @@
 const db = require('../utils/db.js');
-const { ajouterXP } = require('../utils/xpManager.js');
+const submissions = require('../utils/submissions.js');
+const { dailySync } = require('../utils/dailySync.js');
 const { ouvrirModaleEdit } = require('../commands/edit.js');
 const SALON_READONLY_ID = "1493171302624657428";
 
@@ -7,7 +8,10 @@ module.exports = async function handleSelectMenus(interaction) {
 
     if (interaction.customId === 'remplacer_trad') {
         const oldMessageId = interaction.values[0];
-        
+        const [mission_rows] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
+        try { await dailySync(interaction.client).change(mission_rows[0], oldMessageId, null);
+        } catch (e) { return interaction.reply({ content: `❌ Suppression impossible : ${e.message}`, ephemeral: true }); }
+
         try {
             const targetChannel = await interaction.client.channels.fetch(SALON_READONLY_ID);
             const oldMsg = await targetChannel.messages.fetch(oldMessageId);
@@ -16,6 +20,8 @@ module.exports = async function handleSelectMenus(interaction) {
         } catch (e) { console.log("Ancien message déjà supprimé ou introuvable."); }
       
         await db.query('DELETE FROM propositions WHERE message_id = ?', [oldMessageId]);
+        await db.query('DELETE FROM votes WHERE message_id = ?', [oldMessageId]);
+        void dailySync(interaction.client).tick();
       
         await interaction.update({
             content: "✅ Ancienne proposition supprimée !",
@@ -43,25 +49,15 @@ module.exports = async function handleSelectMenus(interaction) {
   	    const proposition = proposition_rows[0];
   	
   	    if (!proposition || !mission) return interaction.reply({ content: "❌ Proposition introuvable.", ephemeral: true });
+        try { await dailySync(interaction.client).change(mission, messageId, null);
+        } catch (e) { return interaction.reply({ content: `❌ Suppression impossible : ${e.message}`, ephemeral: true }); }
 		await interaction.update({ content: "🗑️ Suppression de la proposition", components: [] });
         await db.query('DELETE FROM propositions WHERE message_id = ?', [messageId]);
 		await db.query('DELETE FROM votes WHERE message_id = ?', [messageId]);
+        void dailySync(interaction.client).tick();
 
-        const [dejaSoumis_rows] = await db.query(`
-            SELECT 1 FROM propositions 
-            WHERE user_id = ? AND sheet_id = ? AND ligne = ? AND message_id != ? 
-            LIMIT 1
-		    `, [interaction.user.id, mission.sheet_id, mission.ligne, messageId]);
-        const dejaSoumis = dejaSoumis_rows[0];
-		
-        if (!dejaSoumis) {
-            await db.query(`
-                INSERT INTO users_stats (user_id, total_soumissions) VALUES (?, 1) 
-                ON DUPLICATE KEY UPDATE total_soumissions = total_soumissions - 1
-            `, [interaction.user.id]);
-            await ajouterXP(interaction.user.id, -20, interaction.client);
-        }
-		
+        await submissions.withdraw(interaction.user.id, mission, messageId, interaction.client);
+
         try {
             const targetChannel = await interaction.client.channels.fetch(SALON_READONLY_ID);
             const oldMsg = await targetChannel.messages.fetch(messageId);

@@ -2,16 +2,15 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const db = require('./db.js');
 require('dotenv').config();
-const { recupererLexique, recupererScript } = require('./sheetManager.js');
+const { recupererLexique } = require('./sheetManager.js');
+const { missionScript } = require('./dailyPlatform.js');
 
 const genAI = new GoogleGenerativeAI(process.env.API_GEMINI);
 
-async function evaluerProposition(client, sheets, messageDiscord, mission, textePropose, propositionId) {
+async function evaluerProposition(client, messageDiscord, mission, textePropose, propositionId) {
     try {
-        const lignesNumeriques = String(mission.ligne).split(',').map(l => parseInt(l.trim()));
-        
-        const lexique_string = await recupererLexique(sheets);
-        const contexte_texte = await recupererScript(sheets, mission.sheet_id, lignesNumeriques);
+        const lexique_string = await recupererLexique();
+        const contexte_texte = await missionScript(mission);
 
         const promptSysteme = `
 Donne un rapport HYPER SUCCINCT sous la forme d'une liste de toutes les fautes de syntaxe, de conjugaison, de grammaire, de ligatures, d'accords en restant purement factuel. Si la traduction est parfaite linguistiquement, tu le dis et tu t'arrêtes là sans développer.
@@ -46,7 +45,7 @@ ${contexte_texte}`;
 
         console.log(`[DEBUG-SQL] Tentative d'UPDATE sur message_id: ${propositionId}`);
         const [result_db] = await db.query('UPDATE propositions SET gemma_eval = ? WHERE message_id = ?',[texteFinal, String(propositionId)]);
-        console.log(`[DEBUG-SQL] Lignes modifiées : ${result_db[0].changes}`);
+        console.log(`[DEBUG-SQL] Lignes modifiées : ${result_db.affectedRows}`);
 
         const nouveauBouton = new ButtonBuilder()
             .setCustomId(`voir_rapport_${propositionId}`)
@@ -60,7 +59,7 @@ ${contexte_texte}`;
         } else {
             row = new ActionRowBuilder().addComponents(nouveauBouton);
         }
-        await messageDiscord.edit({ components: [rowMiseAJour] });
+        await messageDiscord.edit({ components: [row] });
 
     } catch (err) { console.error("❌ Échec de l'évaluation IA :", err); }
 }

@@ -6,10 +6,10 @@ module.exports = {
         const [missions] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
         const userId = interaction.user.id;
 
-        if (!missions) {
+        const mission = missions[0];
+        if (!mission) {
             return interaction.reply({ content: "❌ Aucune mission n'est active pour le moment.", ephemeral: true });
         }
-        mission = missions[0];
 
         const [mesPropositions] = await db.query(`
             SELECT message_id, texte FROM propositions 
@@ -69,7 +69,7 @@ module.exports = {
         let textePrerempli = null;
         if (tentativePrecedente.length > 0) {
             try { textePrerempli = Object.values(JSON.parse(tentativePrecedente[0].texte));
-            } catch (e) { textePrerempli = tentativePrecedente[0].texte; }
+            } catch (e) { textePrerempli = [tentativePrecedente[0].texte]; }
             console.log("Tentative précédente détectée:", textePrerempli);
         }
 
@@ -79,7 +79,7 @@ module.exports = {
                 .setLabel(`Bulle ${index + 1} (Ligne ${numLigne.trim()})`)
                 .setPlaceholder(`JAP: ${textesJap[index] ? textesJap[index].substring(0, 45) : "..."}`)
                 .setStyle(TextInputStyle.Paragraph)
-                .setValue(textePrerempli ? textePrerempli[index] : `JAP: ${textesJap[index]}\nEN: ${textesEng[index]}`)
+                .setValue(textePrerempli?.[index] ?? `JAP: ${textesJap[index]}\nEN: ${textesEng[index]}`)
                 .setRequired(true);
 
             modal.addComponents(new ActionRowBuilder().addComponents(input));

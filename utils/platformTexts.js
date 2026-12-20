@@ -20,7 +20,7 @@ function tokenHeaders() {
     return token() ? { Authorization: `Bearer ${token()}`, 'X-Platform-Token': token() } : {};
 }
 
-async function request(path, { method = 'GET', query = {}, body = null, auth = false } = {}) {
+async function request(path, { method = 'GET', query = {}, body = null, auth = false, type = 'application/json' } = {}) {
     const url = new URL(`${PLATFORM_URL}${path}`);
     url.search = new URLSearchParams(query).toString();
     const headers = { Accept: 'application/json' };
@@ -28,9 +28,9 @@ async function request(path, { method = 'GET', query = {}, body = null, auth = f
         if (!token()) throw new Error('PLATFORM_TOKEN est absent : Capel ne peut pas écrire sur la plateforme.');
     }
     Object.assign(headers, tokenHeaders());
-    if (body) headers['Content-Type'] = 'application/json';
+    if (body) headers['Content-Type'] = type;
     const response = await fetch(url, {
-        method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000),
+        method, headers, body: body && type === 'application/json' ? JSON.stringify(body) : body ?? undefined, signal: AbortSignal.timeout(20000),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -147,6 +147,6 @@ async function lexiconText() {
 }
 
 module.exports = {
-    PLATFORM_URL, bubbles, bubble, scriptUrl, writeBubble, findBubbles, replaceTranslation, formatBubble,
+    PLATFORM_URL, request, bubbles, bubble, scriptUrl, writeBubble, findBubbles, replaceTranslation, formatBubble,
     lexicon, lexiconText, normalizedLine, tokenHeaders,
 };

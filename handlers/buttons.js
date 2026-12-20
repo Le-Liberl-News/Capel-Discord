@@ -2,11 +2,13 @@ const db = require('../utils/db.js');
 const { ajouterXP } = require('../utils/xpManager.js');
 const cleanup = require('../utils/cleanup.js');
 const platformTexts = require('../utils/platformTexts.js');
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { missionDay, isDiscordUser, finish } = require('../utils/dailyPlatform.js');
+const { dailySync } = require('../utils/dailySync.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
 
 const SALON_READONLY_ID = "1493171302624657428";
 
-module.exports = async function handleButtons(interaction, sheets) {
+module.exports = async function handleButtons(interaction) {
 
     if (interaction.customId === 'upvote') {
         await interaction.deferUpdate();
@@ -16,11 +18,11 @@ module.exports = async function handleButtons(interaction, sheets) {
 
         try {
             const [propositions] = await db.query('SELECT * FROM propositions WHERE message_id = ?', messageId);
-            if (!propositions) return interaction.followUp({ content: "Cette proposition n'est plus dans la base.", ephemeral: true });
             const proposition = propositions[0];
+            if (!proposition) return interaction.followUp({ content: "Cette proposition n'est plus dans la base.", ephemeral: true });
             const [missionRows] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
             const mission = missionRows[0] ? missionRows[0] : null;
-            if (!mission.voting) return interaction.followUp({ content: "Les votes ne sont pas encore ouverts !\nAttendez demain (oui, c'est un bug que ce bouton soit déjà présent).", ephemeral: true });
+            if (!mission?.voting) return interaction.followUp({ content: "Les votes ne sont pas encore ouverts !\nAttendez demain (oui, c'est un bug que ce bouton soit déjà présent).", ephemeral: true });
 
             const [votePrecedent_rows] = await db.query('SELECT 1 FROM votes WHERE message_id = ? AND user_id = ?', [messageId, userId]);
             const votePrecedent = votePrecedent_rows[0];
@@ -56,6 +58,7 @@ module.exports = async function handleButtons(interaction, sheets) {
             }
 
             await interaction.followUp({ content: messageRetour, ephemeral: true });
+            if (change) void dailySync(interaction.client).tick();
 
         } catch (err) {
             console.error("Erreur bouton toggle :", err);
@@ -99,99 +102,56 @@ module.exports = async function handleButtons(interaction, sheets) {
     
         const [v_rows] = await db.query('SELECT * FROM validations WHERE message_id = ?', [msgId]);
         const v = v_rows[0];
+        if (!v) return;
 
         const estRejete = v.votes_negatifs >= 2;
         const estValide = v.votes_positifs >= 2;
         const estEgalite = v.votes_positifs >= 1 && v.votes_negatifs >= 1;
     
         if (estRejete || estValide || estEgalite) {
+            const sync = dailySync(interaction.client);
+            const retirerValidation = async () => {
+                await db.query('DELETE FROM validations WHERE message_id = ?', [msgId]);
+                await db.query('DELETE FROM votes_juges WHERE message_id = ?', [msgId]);
+            };
             try {
-                await interaction.message.edit({ components: [] });
-            } catch (e) {
-                console.error("Impossible de supprimer les boutons :", e);
-            }
-            const [mission_rows] = await db.query('SELECT nom_feuille FROM mission_actuelle WHERE sheet_id = ? AND ligne = ?', [v.sheet_id, v.ligne]);
-            const mission = mission_rows[0];
-            const nomFeuille = mission ? mission.nom_feuille.trim() : 'Sheet1';
-        
-            try {
-                if (estValide || estEgalite) {
-                    if (estValide) await ajouterXP(v.user_id, 60, interaction.client);
-                    if (estEgalite) await ajouterXP(v.user_id, 30, interaction.client);
-        
-                    const dataTraduite = JSON.parse(v.texte);
-        
-                    for (const [ligneExcel, texteTraduit] of Object.entries(dataTraduite)) {
-                        await sheets.spreadsheets.values.update({
-                            spreadsheetId: v.sheet_id,
-                            range: `Sheet1!E${ligneExcel}`,
-                            valueInputOption: 'USER_ENTERED',
-                            requestBody: { values: [[texteTraduit]] }
-                        });
+                await sync.exclusive(async () => {
+                    const [encore] = await db.query('SELECT 1 FROM validations WHERE message_id = ?', [msgId]);
+                    if (!encore[0]) return; // Decided on the platform meanwhile.
+                    const day = missionDay(v);
+                    if (!day) throw new Error('mission tirée des anciennes feuilles Google');
+
+                    if (estValide || estEgalite) {
+                        const gardees = await sync.accept(v, !estValide);
+                        if (isDiscordUser(v.user_id)) await ajouterXP(v.user_id, estValide ? 60 : 30, interaction.client);
+                        console.log(`[JURY] Bloc validé et écrit pour ${v.user_id}.`);
+                        const statut = estValide ? 'validées et écrites sur la plateforme' : 'écrites sur la plateforme mais nécessitent correction';
+                        const note = gardees.length > 0 ? ` Déjà traduites entre-temps, laissées telles quelles : ${gardees.join(', ')}.` : '';
+                        await interaction.channel.send(`✅ Système : Groupe de lignes [${v.ligne}] ${statut}.${note}`);
+                        await interaction.message.edit({ components: [] });
+                        await retirerValidation();
+                        await cleanup.closeMission(interaction.client, v.sheet_id, v.ligne, '✅ **Une autre proposition a été retenue.**');
+                        return;
                     }
-                    console.log(`[JURY] Bloc validé et écrit pour ${v.user_id}.`);
-        
-                } else {
-                    await interaction.message.edit({ 
-                        content: "❌ **Traduction rejetée. Archivage des propositions en F...**", 
-                        components: [], 
-                        embeds: [] 
-                    });
-                    console.log(`[JURY] Proposition rejetée pour la ligne ${v.ligne}.`);
-                }
 
-                const lignesDuGroupe = String(v.ligne).split(',');
-                for (const ligneUnique of lignesDuGroupe) {
-                    const checkF = await sheets.spreadsheets.values.get({
-                        spreadsheetId: v.sheet_id,
-                        range: `Sheet1!F${ligneUnique}`,
-                    });
-                    let valeurExistanteF = (checkF.data.values && checkF.data.values[0][0]) ? checkF.data.values[0][0] : "";
-                    const [toutesLesPropsJSON] = await db.query('SELECT texte FROM propositions WHERE sheet_id = ? AND ligne = ?', [v.sheet_id, v.ligne]);
-                    let archivesLigne = [];
-                    toutesLesPropsJSON.forEach(async p => {
-                        const objet = JSON.parse(p.texte);
-                        const texteBulle = objet[ligneUnique];
-                                
-                        if (estValide) {
-                            const gagnanteObjet = JSON.parse(v.texte);
-                            if (texteBulle !== gagnanteObjet[ligneUnique]) archivesLigne.push(texteBulle);
-                        } else {
-                            archivesLigne.push(texteBulle);
-                        }
-                    });
-        
-                    if (archivesLigne.length > 0) {
-                        const blocArchives = archivesLigne.join('\n');
-                        const separateur = valeurExistanteF ? "\n\n--- Nouvelles propositions ---\n" : "Propositions communautaires :\n";
-                        const nouveauContenuF = `${valeurExistanteF}${separateur}${blocArchives}`;
-                        await sheets.spreadsheets.values.update({
-                            spreadsheetId: v.sheet_id,
-                            range: `Sheet1!F${ligneUnique}`,
-                            valueInputOption: 'USER_ENTERED',
-                            requestBody: { values: [[nouveauContenuF]] }
-                        });
+                    const [[{ total }]] = await db.query('SELECT COUNT(*) as total FROM validations WHERE sheet_id = ? AND ligne = ?', [v.sheet_id, v.ligne]);
+                    if (total <= 1) await finish(day);
+                    await interaction.message.edit({ content: "❌ **Traduction rejetée.**", components: [], embeds: [] });
+                    if (total > 1) {
+                        await retirerValidation();
+                        await interaction.channel.send(`✅ Décision enregistrée. ${total - 1} proposition(s) encore en attente de jugement.`);
+                        return;
                     }
-                }
-
-                const statusMsg = estValide  ? "validées et écrites en E" : estEgalite ? "écrites en E mais nécessitent correction" : "rejetées";
-                await interaction.channel.send(`✅ Système : Groupe de lignes [${v.ligne}] ${statusMsg}. Archivage en F terminé.`);
-
-                const [validationsRestantes_rows] = await db.query(`SELECT COUNT(*) as total FROM validations WHERE sheet_id = ? AND ligne = ?`, [v.sheet_id, v.ligne]);
-                const validationsRestantes = validationsRestantes_rows[0];
-
-                if (validationsRestantes.total <= 1) {
-                    await cleanup.clearButtons(interaction.client, v.sheet_id, v.ligne);
-                    cleanup.purgeMission(v.sheet_id, v.ligne, v.message_id);
-                } else {
-                    await db.query('DELETE FROM validations WHERE message_id = ?', [v.message_id]);
-                    await db.query('DELETE FROM votes_juges WHERE message_id = ?', [v.message_id]);
-                    await interaction.channel.send(`✅ Décision enregistrée. ${validationsRestantes.total - 1} proposition(s) encore en attente de jugement.`);
-                }
-        
+                    await interaction.channel.send(`✅ Système : Groupe de lignes [${v.ligne}] rejetées. Les propositions restent sur la plateforme.`);
+                    await retirerValidation();
+                    await cleanup.closeMission(interaction.client, v.sheet_id, v.ligne, '');
+                });
             } catch (e) {
                 console.error("⚠️ ERREUR ORBALE :", e);
-                await interaction.channel.send(`⚠️ Alerte : Échec de la synchronisation avec le Google Sheet.`);
+                // A decision is not lost with the platform: the judge's vote is taken back, to be given again.
+                await db.query('DELETE FROM votes_juges WHERE message_id = ? AND juge_id = ?', [msgId, interaction.user.id]);
+                await db.query(`UPDATE validations SET ${val === 'OK' ? 'votes_positifs = votes_positifs' : 'votes_negatifs = votes_negatifs'} - 1 WHERE message_id = ?`, [msgId]);
+                await interaction.channel.send(`⚠️ Alerte : Échec de l'écriture sur la plateforme (${e.message}). Votez à nouveau.`);
             }
         } else {
             await interaction.followUp({ content: "Vote enregistré. En attente de la décision finale.", ephemeral: true });
@@ -283,7 +243,7 @@ module.exports = async function handleButtons(interaction, sheets) {
 
     if (interaction.customId === 'resultats') {
         await interaction.deferUpdate();
-        userId = interaction.user.id;
+        const userId = interaction.user.id;
         const [resultats] = await db.query(`SELECT * FROM users_stats WHERE user_id = ?`, [userId]);
         if (resultats.length < 1 || !resultats[0].resultats_du_jour) return interaction.followUp({ content: "Tu n'as pas proposé de traduction à la dernière mission ! (ou alors il y a un bug)", ephemeral: true });
         await interaction.followUp({ content : resultats[0].resultats_du_jour, ephemeral: true});

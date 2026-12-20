@@ -6,7 +6,7 @@ const SALON_READONLY_ID = "1493171302624657428";
 
 module.exports = {
     async execute(interaction) {
-        const estAutorise = ROLES_AUTORISES.some(async id => interaction.member.roles.cache.has(id));
+        const estAutorise = ROLES_AUTORISES.some(id => interaction.member.roles.cache.has(id));
         if (!estAutorise) return interaction.reply({ content: "🛑 Accès refusé.", ephemeral: true });
 
         await interaction.deferReply({ ephemeral: true });
@@ -15,8 +15,8 @@ module.exports = {
             const targetChannel = await interaction.client.channels.fetch(SALON_READONLY_ID);
             const [missions] = await db.query(`SELECT sheet_id, ligne FROM mission_actuelle WHERE id = 1`);
             
-            if (!missions) return interaction.editReply({ content: "Aucune mission actuelle trouvée." });
             const mission = missions[0];
+            if (!mission) return interaction.editReply({ content: "Aucune mission actuelle trouvée." });
 
             const [propositions] = await db.query(`SELECT message_id FROM propositions WHERE (sheet_id, ligne) = (?, ?)`, [mission.sheet_id, mission.ligne]);
             

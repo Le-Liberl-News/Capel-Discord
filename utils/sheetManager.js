@@ -202,98 +202,6 @@ async function trouverBulleDansFeuille(sheets, sheetId) {
     delete meilleureBulle.taille;
     return meilleureBulle;
 }
-async function determinerGroupe(sheets, sheetName, spreadsheetId) {
-    const response = await sheets.spreadsheets.values.get({
-        spreadsheetId: spreadsheetId,
-        range: `Sheet1!A1:G2000`,
-    });
-    const rows = response.data.values;
-    if (!rows) return null;
-
-    let startLine = -1;
-    for (let i = 0; i < rows.length; i++) {
-        if (rows[i][0] && rows[i][0].trim().toUpperCase() === "PERSONNAGE") {
-            startLine = i + 1;
-            break;
-        }
-    }
-
-    if (startLine === -1) {
-        console.log(`[!] Header "PERSONNAGE" introuvable dans ${sheetName}`);
-        return null;
-    }
-
-    let cibleIndex = -1;
-    let maxDiff = null;
-    const charNumberAimed = 40 + (Math.random() * 200);
-
-    for (let i = startLine; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row || row.length < 3) continue;
-
-        const nom = row[1] ? row[1].trim() : "";
-        const jap = row[2] ? row[2].trim() : "";
-        const eng = row[3] ? row[3].trim() : "";
-        const trad = row[4] ? row[4].trim() : "";
-
-        if (jap && (!trad || trad === "")) {
-            if (maxDiff === null || Math.abs(charNumberAimed - eng.length) < maxDiff) {
-                maxDiff = Math.abs(charNumberAimed - eng.length);
-                cibleIndex = i;
-            }
-        }
-    }
-
-    if (cibleIndex === -1) return null;
-
-    const persoCible = rows[cibleIndex][1] ? rows[cibleIndex][1].trim() : "";
-    let indicesGroupe = [cibleIndex];
-
-    const estGroupable = (idx) => {
-        if (idx < startLine || idx >= rows.length) return false;
-        const nom = rows[idx][1] ? rows[idx][1].trim() : "";
-        const jap = rows[idx][2] ? rows[idx][2].trim() : "";
-        const trad = rows[idx][4] ? rows[idx][4].trim() : "";
-
-        return (nom === persoCible && jap !== "" && trad === "");
-    };
-
-    let indexHaut = cibleIndex - 1;
-    while (indicesGroupe.length < 3 && estGroupable(indexHaut)) {
-        indicesGroupe.unshift(indexHaut);
-        indexHaut--;
-    }
-
-    let indexBas = cibleIndex + 1;
-    while (indicesGroupe.length < 3 && estGroupable(indexBas)) {
-        indicesGroupe.push(indexBas);
-        indexBas++;
-    }
-
-    return {
-        nom_perso: persoCible || "*Inconnu*",
-        lignes: indicesGroupe.map(idx => idx + 1).join(','),
-        jap: indicesGroupe.map(idx => rows[idx][2] || "").join(' |BR| '), // Colonne C
-        eng: indicesGroupe.map(idx => rows[idx][3] || "").join(' |BR| ')  // Colonne D
-    };
-}
-
-async function trouverMissionDuJour(sheets, tableId, options = {}) {
-    const candidats = await getToutesLesFeuillesCandidates(sheets, tableId, options);
-    if (candidats.length === 0) return null;
-
-    for (let i = candidats.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidats[i], candidats[j]] = [candidats[j], candidats[i]];
-    }
-
-    for (const candidat of candidats) {
-        const groupeMissions = await determinerGroupe(sheets, candidat.nom, candidat.id);
-        if (groupeMissions) return { feuille: candidat, bulle: groupeMissions };
-    }
-    return null;
-}
-
 async function getFeuillesParNom(sheets, tableId, baseName) {
     const onglets = ["Prolog.", "Ch. 1", "Ch. 2", "Ch. 3", "Ch. 4", "Ch. 5", "Ch. 6", "Ch. 7", "Final"];
     const rangesToFetch = onglets.map(onglet => `'${onglet}'!A3:F`);
@@ -447,51 +355,7 @@ async function recupererLexique() {
     return require('./platformTexts.js').lexiconText();
 }
 
-async function recupererScript(sheets, spreadsheetId, targetLines) {
-    try {
-        const scriptResponse = await sheets.spreadsheets.values.get({
-            spreadsheetId: spreadsheetId,
-            range: `'Sheet1'!A:D`
-        });
-
-        const rows = scriptResponse.data.values || [];
-        let contexte_texte = "";
-        let startRow = -1;
-
-        for (let i = 0; i < rows.length; i++) {
-            if (rows[i][0] && rows[i][0].toString().trim().toUpperCase() === "PERSONNAGE") {
-                startRow = i + 1;
-                break;
-            }
-        }
-
-        if (startRow !== -1) {
-            for (let i = startRow; i < rows.length; i++) {
-                const numLigneActuelle = i + 1;
-                const perso = rows[i][1] ? rows[i][1].trim() : "";
-                const jap = rows[i][2] ? rows[i][2].trim() : "N/A";
-                const eng = rows[i][3] ? rows[i][3].trim() : "";
-
-                if (eng || jap) {
-                    if (targetLines.includes(numLigneActuelle)) {
-                        contexte_texte += `\n>>> CIBLE [Ligne ${numLigneActuelle}] ${perso} : ${jap} | ${eng} <<<\n`;
-                    } else {
-                        contexte_texte += `[${perso}] : ${eng}\n`;
-                    }
-                }
-            }
-        } else {
-            contexte_texte = "Erreur : Balise PERSONNAGE introuvable dans le document source.";
-        }
-
-        return contexte_texte;
-    } catch (e) {
-        console.error("Erreur lors de la récupération du script :", e);
-        return "Script indisponible.";
-    }
-}
 module.exports = {
-    trouverMissionDuJour,
     getToutesLesFeuillesCandidates,
     trouverOccurrencesBug,
     getFeuillesParNom,
@@ -501,6 +365,4 @@ module.exports = {
     ecrireEtVerifier,
     formaterLigneDiscord,
     recupererLexique,
-    recupererScript,
-    determinerGroupe
 };

@@ -1,8 +1,9 @@
 const { EmbedBuilder } = require('discord.js');
 const db = require('../utils/db.js');
+const { missionDay, round } = require('../utils/dailyPlatform.js');
 
 module.exports = {
-    async execute(interaction, sheets) {
+    async execute(interaction) {
         await interaction.deferReply({ ephemeral: true });
 
         try {
@@ -10,45 +11,23 @@ module.exports = {
             const mission = mission_rows[0];
             if (!mission) return interaction.editReply("❌ Aucune réplique du jour n'est actuellement définie.");
 
-            const lignesCibles = String(mission.ligne).split(',').map(l => parseInt(l.trim()));
-            const premiereLigne = Math.min(...lignesCibles);
-            const derniereLigne = Math.max(...lignesCibles);
-            const startLine = Math.max(1, premiereLigne - 3);
-            const endLine = derniereLigne + 3;
-            const range = `'Sheet1'!A${startLine}:E${endLine}`;
+            const tirage = missionDay(mission) ? await round(missionDay(mission)) : null;
+            if (!tirage) return interaction.editReply("❌ Impossible de récupérer le contexte depuis la plateforme.");
 
-            const sheetRes = await sheets.spreadsheets.values.get({
-                spreadsheetId: mission.sheet_id,
-                range: range, 
-            });
-
-            const rows = sheetRes.data.values;
-            if (!rows || rows.length === 0) return interaction.editReply("❌ Impossible de récupérer le contexte depuis la feuille.");
-
-            const indexHeader = rows.findIndex(row => row[4] && row[4].toString().trim().toUpperCase() === 'TRADUCTION');
+            const premiere = tirage.lines.findIndex(line => line.target);
+            const derniere = tirage.lines.findLastIndex(line => line.target);
+            const citer = texte => texte.replace(/\n/g, '\n> ');
 
             let texteContexte = "";
-            for (let i = 0; i < rows.length; i++) {
-                if (indexHeader !== -1 && i <= indexHeader) continue;
+            for (const line of tirage.lines.slice(Math.max(0, premiere - 3), derniere + 4)) {
+                if (!line.jp && !line.en) continue;
 
-                const numLigneReelle = startLine + i;
-                const perso = rows[i][1] || "???"; 
-                const jap = rows[i][2] || "";
-                const eng = rows[i][3] || "";
-                const fr = rows[i][4] || "";
-
-                if (!jap && !eng) continue;
-
-                const safeJap = jap ? jap.replace(/\n/g, '\n> ') : "...";
-                const safeEng = eng ? eng.replace(/\n/g, '\n> ') : "...";
-                const safeFr = fr ? fr.replace(/\n/g, '\n> ') : null;
-
-                const affichageFr = safeFr ? `> 🇫🇷 ${safeFr}\n` : "";
-
-                if (lignesCibles.includes(numLigneReelle)) {
-                    texteContexte += `\n🎯 **[LIGNE ${numLigneReelle}] ${perso}**\n> 🇯🇵 ${safeJap}\n> 🇺🇸 ${safeEng}\n`;
+                const perso = line.character || "???";
+                const repliques = `> 🇯🇵 ${line.jp ? citer(line.jp) : "..."}\n> 🇺🇸 ${line.en ? citer(line.en) : "..."}\n`;
+                if (line.target) {
+                    texteContexte += `\n🎯 **[LIGNE ${line.ordinal}] ${perso}**\n${repliques}`;
                 } else {
-                    texteContexte += `\n*[Ligne ${numLigneReelle}]* **${perso}**\n> 🇯🇵 ${safeJap}\n> 🇺🇸 ${safeEng}\n${affichageFr}`;
+                    texteContexte += `\n*[Ligne ${line.ordinal}]* **${perso}**\n${repliques}${line.fr ? `> 🇫🇷 ${citer(line.fr)}\n` : ""}`;
                 }
             }
 

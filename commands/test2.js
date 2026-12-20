@@ -1,7 +1,7 @@
 const { declencherNouvelleMission, enregistrerMission } = require('../utils/missionLogic.js');
 const { verifierSalonPublication } = require('../utils/discordPublication.js');
 const { AttachmentBuilder } = require('discord.js');
-const db = require('../utils/db.js');
+const { dailySync } = require('../utils/dailySync.js');
 const { decouperTexte } = require('../utils/strings.js');
 
 const ROLES_AUTORISES = [
@@ -11,9 +11,9 @@ const SALON_READONLY_ID = "1493171302624657428";
 const SALON_VOTE_ID = "1492972991418732685";
 
 module.exports = {
-    async execute(interaction, sheets, tableId, tableOptions = {}) {
+    async execute(interaction) {
         const membreRoles = interaction.member.roles.cache;
-        const estAutorise = ROLES_AUTORISES.some(async roleId => membreRoles.has(roleId));
+        const estAutorise = ROLES_AUTORISES.some(roleId => membreRoles.has(roleId));
         if (!estAutorise) return interaction.reply({ content: "🛑 Tu n'as pas le rôle requis.", ephemeral: true });
 
         await interaction.deferReply({ ephemeral: true });
@@ -24,12 +24,12 @@ module.exports = {
             const permissionsMission = verifierSalonPublication(targetChannel, interaction.client, { attachmentOptional: true });
             verifierSalonPublication(discu_channel, interaction.client, { attachmentOptional: true });
 
-            const result = await declencherNouvelleMission(sheets, tableId, SALON_READONLY_ID, tableOptions);
+            const result = await declencherNouvelleMission();
             console.log(`[CAPEL-LOG] Redirection de la mission vers le salon : ${SALON_READONLY_ID}`);
             
             const capelAvatar = new AttachmentBuilder('./capel.gif');
             
-            if (typeof result === 'string') return targetChannel.send(result);
+            if (typeof result === 'string') { await targetChannel.send(result); return interaction.editReply(result); }
 
             if (permissionsMission.peutJoindre) {
                 await targetChannel.send({ files: [capelAvatar] });
@@ -62,6 +62,7 @@ module.exports = {
             const tutoMsg = await discu_channel.send({ content: messageAnnonce });
 
             await enregistrerMission(result.mission, missionMsg.id);
+            void dailySync(interaction.client).tick();
 
             await interaction.editReply(`✅ Mission déployée avec succès dans <#${SALON_READONLY_ID}> !`);
 

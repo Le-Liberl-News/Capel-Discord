@@ -1,5 +1,6 @@
 const db = require('./db.js');
 const { EmbedBuilder } = require('discord.js');
+const { missionDay } = require('./dailyPlatform.js');
 
 const SALON_READONLY_ID = "1493171302624657428";
 
@@ -36,6 +37,7 @@ async function purgeMission(sheetId, ligne, validationMessageId) {
 
         for (const p of props) {
             await db.query('DELETE FROM votes WHERE message_id = ?', [p.message_id]);
+            if (missionDay({ sheet_id: sheetId })) await db.query('DELETE FROM propositions_site WHERE message_id = ?', [p.message_id]);
         }
 
         await db.query('DELETE FROM propositions WHERE sheet_id = ? AND ligne = ?', [sheetId, ligne]);
@@ -49,7 +51,23 @@ async function purgeMission(sheetId, ligne, validationMessageId) {
     } catch (err) { console.error(`❌ [CLEANUP] Erreur lors du nettoyage :`, err); }
 }
 
+/** A mission decided: the judges' messages still open say so (`raison`), then all of it goes. */
+async function closeMission(client, sheetId, ligne, raison) {
+    const [validations] = await db.query('SELECT message_id FROM validations WHERE sheet_id = ? AND ligne = ?', [sheetId, ligne]);
+    for (const { message_id } of validations) {
+        try {
+            const salon = await client.channels.fetch(process.env.SECRET_CHANNEL_ID);
+            await (await salon.messages.fetch(message_id)).edit({ content: raison, components: [] });
+        } catch { console.error(`[CLEANUP] Message de validation ${message_id} introuvable.`); }
+        await db.query('DELETE FROM validations WHERE message_id = ?', [message_id]);
+        await db.query('DELETE FROM votes_juges WHERE message_id = ?', [message_id]);
+    }
+    await clearButtons(client, sheetId, ligne);
+    await purgeMission(sheetId, ligne);
+}
+
 module.exports = {
 clearButtons,
-purgeMission
+purgeMission,
+closeMission
 };

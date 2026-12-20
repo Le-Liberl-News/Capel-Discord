@@ -84,4 +84,4 @@ async function renderRankings(rows){
  const base=createCanvas(W,height);drawBoard(base.getContext('2d'),rows,avatars,height,parts);
  return encodeLoop(base,{frames:SWEEP+1,delay:f=>f<SWEEP?DELAY:PERIOD-SWEEP*DELAY,draw:(c,f)=>drawFrame(c,f,rows)});
 }
-module.exports={renderRankings};
+module.exports={renderRankings,loadPieces,thousands,FONT};

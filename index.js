@@ -7,6 +7,7 @@ const db = require('./utils/db.js');
 const cron = require('node-cron');
 const { declencherNouvelleMission, enregistrerMission, cloreLeVoteActuel, genererMessageRecap } = require('./utils/missionLogic.js');
 const { verifierSalonPublication } = require('./utils/discordPublication.js');
+const { dailySync } = require('./utils/dailySync.js');
 
 const SALON_VOTE_ID = "1492972991418732685";
 const SALON_READONLY_ID = "1493171302624657428";
@@ -31,10 +32,6 @@ const REPORT_DESTINATION_CHANNEL_ID = process.env.DEBUG_REPORT_DESTINATION_CHANN
     '660891802517110817';
 const TECHNICAL_INGRESS_CHANNEL_ID = process.env.DEBUG_INGRESS_CHANNEL_ID ||
     '889835278494203915';
-// Seule la mission quotidienne utilise la table de Sky the 3rd. Les commandes
-// de consultation/correction et les rapports restent branchés sur SC.
-const DAILY_TABLE_ID = process.env.DAILY_TABLE_ID || '1JZm08gB7IdSR9cvdPCQ0G2t9ymI8nF45RwMQ0d7wWjY';
-const DAILY_TABLE_GID = Number(process.env.DAILY_TABLE_GID || '824641947');
 
 const auth = new google.auth.GoogleAuth({
     keyFile: KEY_FILE,
@@ -179,6 +176,11 @@ const mailbox = require('./utils/mailbox.js').createMailbox({
 });
 client.once('clientReady', () => { setTimeout(mailbox.tick, 30_000); });
 
+// The daily reply, the same here and on the translation platform.
+client.once('clientReady', () => dailySync(client).start());
+// The patches' downloads, in the installers' message.
+client.once('clientReady', () => require('./utils/downloadsBoard.js').start());
+
 // Posts scheduled in the announcements channel by the team, from /annonce.
 const scheduledAnnouncements = require('./utils/scheduledAnnouncements.js').scheduleAnnouncements({
     client, dir: require('path').join(__dirname, '.runtime', 'annonces'),
@@ -196,10 +198,10 @@ client.on('interactionCreate', async interaction => {
         for (const service of patchReleaseServices) {
             if (await service.handleButton(interaction)) return;
         }
-        return handleButtons(interaction, sheets);
+        return handleButtons(interaction);
     }
     if (interaction.isStringSelectMenu()) return handleSelectMenus(interaction);
-    if (interaction.isModalSubmit()) return handleModals(interaction, sheets);
+    if (interaction.isModalSubmit()) return handleModals(interaction);
     if (interaction.isChatInputCommand()) return handleSlashCommands(interaction, sheets);
     if (interaction.isMessageContextMenuCommand()) {
         if (interaction.commandName === 'Répondre anonymement') {
@@ -399,12 +401,7 @@ cron.schedule('0 0 * * *', async () => {
             const channel = await client.channels.fetch(SALON_READONLY_ID);
             verifierSalonPublication(discu_channel, client, { attachmentOptional: true });
             const permissionsMission = verifierSalonPublication(channel, client, { attachmentOptional: true });
-            const result = await declencherNouvelleMission(
-                sheets,
-                DAILY_TABLE_ID,
-                SALON_READONLY_ID,
-                { discoverSheets: true, sheetGid: DAILY_TABLE_GID }
-            );
+            const result = await declencherNouvelleMission();
             const capelAvatar = new AttachmentBuilder('./capel.gif');
 
             if (typeof result === 'string') { return channel.send(result); }
@@ -440,6 +437,7 @@ cron.schedule('0 0 * * *', async () => {
             const tutoMsg = await discu_channel.send({ content: messageAnnonce });
 
             await enregistrerMission(result.mission, missionMsg.id);
+            void dailySync(client).tick();
 
             console.log("✅ [CRON] Mission de minuit déployée avec succès.");
 
@@ -449,6 +447,7 @@ cron.schedule('0 0 * * *', async () => {
         const targetChannel = await client.channels.fetch(SALON_READONLY_ID);
         const [missions] = await db.query(`SELECT sheet_id, ligne FROM mission_actuelle WHERE id = 1`);
         const mission = missions[0];
+        if (!mission) return; // No activity: /runtrad starts it.
         const [propositions] = await db.query(`SELECT message_id FROM propositions WHERE (sheet_id, ligne) = (?, ?)`, [mission.sheet_id, mission.ligne]);
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId('upvote').setStyle(ButtonStyle.Success).setLabel('👍')
@@ -463,6 +462,7 @@ cron.schedule('0 0 * * *', async () => {
 
         await discu_channel.send({ content: "**Les votes sont ouverts !**" });
         await db.query(`UPDATE mission_actuelle SET voting = TRUE WHERE id = 1`);
+        void dailySync(client).tick();
     }
 }, {
     timezone: "Europe/Paris"

@@ -1,5 +1,6 @@
 const db = require('../utils/db.js');
-const { ajouterXP } = require('../utils/xpManager.js');
+const submissions = require('../utils/submissions.js');
+const { dailySync } = require('../utils/dailySync.js');
 const { evaluerProposition } = require('../utils/ia_eval.js');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, WebhookClient } = require('discord.js');
 const platformTexts = require('../utils/platformTexts.js');
@@ -11,13 +12,13 @@ function couleurAleatoire() {
     return '#' + Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0');
 }
 
-module.exports = async function handleModals(interaction, sheets) {
+module.exports = async function handleModals(interaction) {
 
     if (interaction.customId === 'modal_trad_groupe') {
         try {
             const [missions] = await db.query('SELECT * FROM mission_actuelle WHERE id = 1');
-            if (!missions) throw new Error("Aucune mission active en BDD");
             const mission = missions[0];
+            if (!mission) throw new Error("Aucune mission active en BDD");
 
             const userId = interaction.user.id;
             const lignes = String(mission.ligne).split(',');
@@ -90,33 +91,13 @@ module.exports = async function handleModals(interaction, sheets) {
             await db.query('INSERT INTO propositions (message_id, texte, score, sheet_id, ligne, user_id, couleur) VALUES (?, ?, 0, ?, ?, ?, ?)', [publicMessage.id, jsonAStocker, mission.sheet_id, mission.ligne, userId, couleur]);
             console.log(">>> [DEBUG] Insertion réussie");
 
-            const [dejaSoumis_rows] = await db.query(`
-                SELECT 1 FROM propositions 
-                WHERE user_id = ? AND sheet_id = ? AND ligne = ? AND message_id != ? 
-                LIMIT 1
-            `, [userId, mission.sheet_id, mission.ligne, publicMessage.id]);
-            const dejaSoumis = dejaSoumis_rows[0];
-
-            let messageFinal = "✅ Ton bloc de propositions a été soumis !";
-
-            if (!dejaSoumis) {
-                await db.query(`
-                    INSERT INTO users_stats (user_id, total_soumissions) VALUES (?, 1) 
-                    ON DUPLICATE KEY UPDATE total_soumissions = total_soumissions + 1
-                `, [userId]);
-
-                await ajouterXP(userId, 20, interaction.client);
-                messageFinal = "✅ Bloc soumis ! Tu as gagné **20 PB** ! 🎖️";
-            }
+            await submissions.credit(userId, mission, publicMessage.id, interaction.client);
 
             await interaction.editReply({ content: "✅ Bloc de propositions soumis avec succès !\nRappel : tu peux voter pour ta propre proposition à une condition -> avoir voté pour quelqu'un d'autre." });
 
-            if (typeof sheets !== 'undefined') {
-                console.log(">>> [DEBUG] Lancement de l'évaluation IA...");
-                evaluerProposition(interaction.client, sheets, publicMessage, mission, texteComplet, publicMessage.id);
-            } else {
-                console.log(">>> [DEBUG] IA ignorée : variable 'sheets' non accessible dans index.js");
-            }
+            void dailySync(interaction.client).tick();
+            console.log(">>> [DEBUG] Lancement de l'évaluation IA...");
+            evaluerProposition(interaction.client, publicMessage, mission, texteComplet, publicMessage.id);
 
         } catch (err) {
             console.error(">>> [CRITICAL ERROR] :", err.stack);
@@ -197,6 +178,7 @@ module.exports = async function handleModals(interaction, sheets) {
 
             const texteComplet = textesSaisis.join('\n---\n');
 
+            await dailySync(interaction.client).change(mission, ancienMessageId, objetStockage);
             await db.query('UPDATE propositions SET texte = ? WHERE message_id = ?', [jsonAStocker, ancienMessageId]);
 
             const targetChannel = await interaction.client.channels.fetch(SALON_READONLY_ID);
@@ -208,10 +190,9 @@ module.exports = async function handleModals(interaction, sheets) {
             await ancienMessage.edit({ embeds: [embedEdite] });
 
             await interaction.editReply({ content: "✅ Ta proposition a été mise à jour !" });
+            void dailySync(interaction.client).tick();
 
-            if (typeof sheets !== 'undefined') {
-                evaluerProposition(interaction.client, sheets, ancienMessage, mission, texteComplet, ancienMessageId);
-            }
+            evaluerProposition(interaction.client, ancienMessage, mission, texteComplet, ancienMessageId);
 
         } catch (err) {
             console.error(">>> [EDIT ERROR] :", err.stack);
