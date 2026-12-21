@@ -13,7 +13,7 @@ const GAMES = [
 ];
 const CHECK_MS = 60_000;
 // To change with the drawing: the picture in place is then replaced.
-const LOOK = '2';
+const LOOK = '3';
 
 const W = 1024, TOP = 62, ROW = 124, HEIGHT = TOP + GAMES.length * ROW + 62;
 const FACE = 84, NAME = 148, NUMBERS = 984;
