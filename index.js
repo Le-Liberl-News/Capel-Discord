@@ -161,6 +161,7 @@ client.once('clientReady', () => {
 // The players' reviews sent from the installer, to accept or refuse in the admins' channel.
 const playerReviews = require('./utils/playerReviews.js').createPlayerReviews({ client, channelId: '1015201390244671498' });
 client.once('clientReady', () => { setTimeout(playerReviews.tick, 10_000); });
+client.once('clientReady', () => { require('./utils/tradScores.js').prepare().catch(error => console.error('Scores trad par jeu :', error)); });
 
 // French live streams of the Sky games on Twitch: checked by an admin, then announced.
 const patchStreams = require('./utils/patchStreams.js').createPatchStreams({

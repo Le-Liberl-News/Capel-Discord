@@ -5,6 +5,7 @@ const db = require('./db.js');
 const { ajouterXP } = require('./xpManager.js');
 const { recupererLexique } = require('./sheetManager.js');
 const dailyPlatform = require('./dailyPlatform.js');
+const tradScores = require('./tradScores.js');
 const { dailySync } = require('./dailySync.js');
 const { AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
 const cleanup = require('./cleanup.js');
@@ -116,7 +117,6 @@ Tu dois répondre UNIQUEMENT sous cette forme, dans un court paragraphe, sans ri
  [SUJET]   : ${mission.bulle.nom_perso}
 
 ${blocTexteJapEng}\`\`\`
-🔗 [Voir sur la plateforme](<${mission.feuille.lien}>)
     `;
     return { principal: messagePrincipal, mission: missionAEnregistrer };
 }
@@ -320,7 +320,7 @@ async function cloreLeVoteActuel(client) {
     
         if (surDiscord) {
             await ajouterXP(gagnante.user_id, 20, client);
-            await db.query('UPDATE users_stats SET victoires = victoires + 1 WHERE user_id = ?', [gagnante.user_id]);
+            await tradScores.addWin(gagnante.user_id, mission);
         }
     
         await db.query(`
