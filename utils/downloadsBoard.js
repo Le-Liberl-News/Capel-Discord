@@ -1,5 +1,5 @@
 // The picture of the patches' downloads in the installers' message, in the ranking's look. The platform counts them
-// (its api/downloads.php) and puts the picture in the message, its own webhook's (plateforme/api/downloads-message.php).
+// (its api/downloads.php), once installed, the PSP version of a game apart ("sky-fc-psp"), and puts the picture in the message, its own webhook's (plateforme/api/downloads-message.php).
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { encodeLoop } = require('./loopingGif.js');
@@ -13,13 +13,30 @@ const GAMES = [
 ];
 const CHECK_MS = 60_000;
 // To change with the drawing: the picture in place is then replaced.
-const LOOK = '3';
+const LOOK = '4';
 
 const W = 1024, TOP = 62, ROW = 124, HEIGHT = TOP + GAMES.length * ROW + 62;
 const FACE = 84, NAME = 148, NUMBERS = 984;
 // The light running through the green, a wave every WAVE pixels, one wave further at the end of the loop.
 const FRAMES = 16, DELAY = 90, WAVE = 360;
 const DEEP = [38, 190, 84], BRIGHT = [226, 255, 214];
+
+// The PSP version's line, under the game's name.
+const PSP_LINE = 28, PSP_WIDTH = 58, PSP_COUNT = NAME + PSP_WIDTH + 14;
+
+/** The console: its wide body with round ends, the screen, the cross on the left, the four buttons on the right. */
+function drawPsp(c, x, y, s, colour) {
+    const h = s / 2, high = s * .46, arm = s * .055;
+    c.save(); c.translate(x, y); c.strokeStyle = colour; c.fillStyle = colour;
+    c.lineWidth = s * .05; c.beginPath(); c.roundRect(-h, -high / 2, s, high, high / 2); c.stroke();
+    c.fillRect(-s * .25, -s * .15, s * .5, s * .3);
+    c.lineWidth = s * .04; c.beginPath();
+    c.moveTo(-h * .74 - arm, 0); c.lineTo(-h * .74 + arm, 0); c.moveTo(-h * .74, -arm); c.lineTo(-h * .74, arm); c.stroke();
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        c.beginPath(); c.arc(h * .74 + dx * arm, dy * arm, s * .024, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+}
 
 function drawBoard(c, rows, faces, { circle, frieze }) {
     const back = c.createRadialGradient(W / 2, HEIGHT * .46, 40, W / 2, HEIGHT * .46, W * .75);
@@ -53,7 +70,11 @@ function drawBoard(c, rows, faces, { circle, frieze }) {
         c.beginPath(); c.arc(FACE, mid, 43, 0, Math.PI * 2); c.stroke(); c.shadowBlur = 0;
 
         c.textAlign = 'left'; c.font = FONT(36, 'bold'); c.fillStyle = '#fff3dc';
-        c.shadowColor = 'rgba(255,140,40,.55)'; c.shadowBlur = 6; c.fillText(row.name, NAME, mid + 1); c.shadowBlur = 0;
+        c.shadowColor = 'rgba(255,140,40,.55)'; c.shadowBlur = 6; c.fillText(row.name, NAME, row.psp ? mid - 20 : mid + 1); c.shadowBlur = 0;
+        if (row.psp) {
+            drawPsp(c, NAME + PSP_WIDTH / 2, mid + PSP_LINE, PSP_WIDTH, '#e9c98d');
+            c.font = FONT(30, 'bold'); c.fillStyle = '#ffe2a3'; c.fillText(thousands(row.psp.total), PSP_COUNT, mid + PSP_LINE + 1);
+        }
         c.textAlign = 'right'; c.font = FONT(54, 'bold'); c.fillStyle = '#ffe2a3';
         c.fillText(thousands(row.total), NUMBERS, row.today ? mid - 18 : mid + 2);
     });
@@ -61,25 +82,31 @@ function drawBoard(c, rows, faces, { circle, frieze }) {
 
 /** What the day brought, in a green whose light moves. */
 function drawGains(c, rows, frame) {
-    const from = NUMBERS - 2 * WAVE, light = c.createLinearGradient(from, 0, NUMBERS, 0);
-    for (let i = 0; i <= 48; i++) {
+    const from = NUMBERS - 3 * WAVE, light = c.createLinearGradient(from, 0, NUMBERS, 0);
+    for (let i = 0; i <= 72; i++) {
         const wave = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * (i / 24 - frame / FRAMES)), 2);
-        light.addColorStop(i / 48, `rgb(${DEEP.map((deep, n) => Math.round(deep + (BRIGHT[n] - deep) * wave)).join(',')})`);
+        light.addColorStop(i / 72, `rgb(${DEEP.map((deep, n) => Math.round(deep + (BRIGHT[n] - deep) * wave)).join(',')})`);
     }
-    c.textBaseline = 'middle'; c.textAlign = 'right'; c.font = FONT(32, 'bold');
+    c.textBaseline = 'middle';
     c.fillStyle = light; c.shadowColor = '#1fae3c'; c.shadowBlur = 10;
     rows.forEach((row, i) => {
-        if (row.today) c.fillText(`+${thousands(row.today)} aujourd’hui`, NUMBERS, TOP + i * ROW + ROW / 2 + 30);
+        const mid = TOP + i * ROW + ROW / 2;
+        c.textAlign = 'right'; c.font = FONT(32, 'bold');
+        if (row.today) c.fillText(`+${thousands(row.today)} aujourd’hui`, NUMBERS, mid + 30);
+        if (!row.psp?.today) return;
+        c.textAlign = 'left'; c.font = FONT(30, 'bold');
+        const at = PSP_COUNT + c.measureText(thousands(row.psp.total)).width + 16;
+        c.font = FONT(22, 'bold'); c.fillText(`+${thousands(row.psp.today)} aujourd’hui`, at, mid + PSP_LINE + 1);
     });
     c.shadowBlur = 0;
 }
 
-/** rows: {id, name, colour, total, today} */
+/** rows: {id, name, colour, total, today, psp: {total, today} or null} */
 async function renderDownloads(rows) {
     const pieces = await loadPieces();
     const faces = await Promise.all(rows.map(row => loadImage(path.join(__dirname, '../resources/downloads', row.id + '.png'))));
     const board = createCanvas(W, HEIGHT); drawBoard(board.getContext('2d'), rows, faces, pieces);
-    if (!rows.some(row => row.today)) return board.toBuffer('image/png');
+    if (!rows.some(row => row.today || row.psp?.today)) return board.toBuffer('image/png');
     const first = createCanvas(W, HEIGHT), c = first.getContext('2d'); c.drawImage(board, 0, 0); drawGains(c, rows, 0);
     return encodeLoop(first, {
         frames: FRAMES, delay: DELAY, limits: { maxGrowth: 128 * 1048576 },
@@ -87,12 +114,14 @@ async function renderDownloads(rows) {
     });
 }
 
-const rowsOf = ({ downloads = {}, today = {} }) => GAMES.map(game => ({ ...game, total: downloads[game.id] ?? 0, today: today[game.id] ?? 0 }));
+const rowsOf = ({ downloads = {}, today = {} }) => GAMES.map(game => ({ ...game, total: downloads[game.id] ?? 0, today: today[game.id] ?? 0,
+    // The PSP version is there as soon as it is served, even at 0.
+    psp: `${game.id}-psp` in downloads ? { total: downloads[`${game.id}-psp`], today: today[`${game.id}-psp`] ?? 0 } : null }));
 
 /** Draws and sends the picture when a count has changed since the last one sent; at midnight the day's do. */
 async function refresh(store) {
     const rows = rowsOf(await request('/api/downloads.php'));
-    const shown = LOOK + rows.map(row => ` ${row.id}:${row.total}+${row.today}`).join('');
+    const shown = LOOK + rows.map(row => ` ${row.id}:${row.total}+${row.today}` + (row.psp ? `/psp:${row.psp.total}+${row.psp.today}` : '')).join('');
     if (store.load()?.shown === shown) return false;
     const picture = await renderDownloads(rows);
     await request('/plateforme/api/downloads-message.php', { method: 'POST', body: picture, type: 'application/octet-stream' });

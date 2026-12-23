@@ -11,6 +11,13 @@ test('the picture moves when the day brought downloads, and is still otherwise',
     assert.equal(moving.subarray(0, 3).toString(), 'GIF');
 });
 
+test('the PSP version is counted apart, once it is served', async () => {
+    const [fc, sc] = rowsOf({ downloads: { 'sky-fc': 2, 'sky-fc-psp': 0, 'sky-sc': 5, 'sky-sc-psp': 4 }, today: { 'sky-sc-psp': 1 } });
+    assert.deepEqual([fc.total, fc.psp, sc.total, sc.psp], [2, { total: 0, today: 0 }, 5, { total: 4, today: 1 }]);
+    assert.equal(rowsOf({ downloads: { 'sky-fc': 2 } })[0].psp, null);
+    assert.equal((await renderDownloads([fc, sc])).subarray(0, 3).toString(), 'GIF');
+});
+
 test('sent when a count changes, again after a failure', async t => {
     let saved = null, down = false, today = {}, sent = 0;
     const store = { load: () => saved, save: data => { saved = data; } };
