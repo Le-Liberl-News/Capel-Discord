@@ -5,8 +5,7 @@ const { google } = require('googleapis');
 
 const db = require('./utils/db.js');
 const cron = require('node-cron');
-const { declencherNouvelleMission, enregistrerMission, cloreLeVoteActuel, genererMessageRecap } = require('./utils/missionLogic.js');
-const { verifierSalonPublication } = require('./utils/discordPublication.js');
+const { cloreLeVoteActuel, genererMessageRecap } = require('./utils/missionLogic.js');
 const { dailySync } = require('./utils/dailySync.js');
 
 const SALON_VOTE_ID = "1492972991418732685";
@@ -399,46 +398,11 @@ cron.schedule('0 0 * * *', async () => {
         try {
             console.log("🕒 [CRON] Lancement de la mission de minuit...");
 
-            const channel = await client.channels.fetch(SALON_READONLY_ID);
-            verifierSalonPublication(discu_channel, client, { attachmentOptional: true });
-            const permissionsMission = verifierSalonPublication(channel, client, { attachmentOptional: true });
-            const result = await declencherNouvelleMission();
-            const capelAvatar = new AttachmentBuilder('./capel.gif');
-
-            if (typeof result === 'string') { return channel.send(result); }
-
-            if (permissionsMission.peutJoindre) {
-                await channel.send({ files: [capelAvatar] });
-            } else {
-                console.warn(`[PERMISSIONS] capel.gif ignoré : permission Joindre des fichiers absente dans ${SALON_READONLY_ID}.`);
-            }
-            const missionMsg = await channel.send({ content: result.principal });
-
-            const lienMission = `https://discord.com/channels/${process.env.GUILD_ID}/${SALON_READONLY_ID}/${missionMsg.id}`;
-            const bonus = (result.mission.multiplicateur - 1) * 100;
-            const bonusMessage = (bonus > 0) ? `\nBonus de ${bonus} % sur les propositions soumises aujourd'hui !` : "";
-            const messageAnnonce = `\`\`\`text
-        The Orbal Calculator
-        CAPEL SYSTEM Ver.7.0
-        COPYRIGHT C.T.Z.
-        ----------------------------------
-        [STATUT]  : NOUVELLE ENTREE DETECTEE
-        [REQUETE] : SOUMISSIONS OUVERTES
-        ----------------------------------\`\`\`
-        **Cible localisée :**
-        🔗 [Accéder au bloc de répliques du jour](${lienMission})
-
-        **Fonctions système disponibles :**
-        > \`/trad\`    : Transférer vos propositions dans la base de données.
-        > \`/context\` : Extraire le script environnant et l'analyse de la situation.
-        > (les autres commandes sont détaillées dans le message épinglé sur ce salon)
-        ${bonusMessage}
-        *Bonne chance aux participants !*`;
-
-            const tutoMsg = await discu_channel.send({ content: messageAnnonce });
-
-            await enregistrerMission(result.mission, missionMsg.id);
-            void dailySync(client).tick();
+            const sync = dailySync(client);
+            // Unless somebody published another one a moment ago.
+            const refus = await sync.post({ still: async () => (await db.query(`SELECT voting FROM mission_actuelle WHERE id = 1`))[0][0]?.voting });
+            void sync.tick();
+            if (refus) return;
 
             console.log("✅ [CRON] Mission de minuit déployée avec succès.");
 

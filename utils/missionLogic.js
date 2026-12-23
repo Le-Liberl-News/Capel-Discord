@@ -19,10 +19,10 @@ function countChar (text) {
     return differentChars.length;
 }
 
-/** The platform's draw, or the one it already shows today, ready to post. */
-async function declencherNouvelleMission() {
+/** The platform's draw, or the one it already shows today, ready to post. `another`: never the one in progress. */
+async function declencherNouvelleMission({ another = false } = {}) {
     console.log("🕵️ Recherche d'une nouvelle mission...");
-    const tirage = await dailyPlatform.draw();
+    const tirage = await dailyPlatform.draw(another);
 
     if (!tirage) { return "❌ Fin du jeu : Absolument toutes les feuilles candidates sont déjà traduites à 100% !"; }
 

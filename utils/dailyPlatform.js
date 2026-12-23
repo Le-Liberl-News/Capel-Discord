@@ -13,7 +13,11 @@ const missionDay = row => (String(row?.sheet_id || '').startsWith(PREFIX) ? row.
 const isDiscordUser = userId => /^\d+$/.test(String(userId));
 
 const post = body => platformTexts.request(ENDPOINT, { method: 'POST', body });
-const draw = async () => (await post({ action: 'draw' })).round;
+/** `another`: never the reply in progress (/runtrad). */
+const draw = async (another = false) => (await post({ action: 'draw', another })).round;
+/** The reply an administrator published on the platform, until it is posted here. */
+const pending = async () => (await platformTexts.request(ENDPOINT, { query: { pending: 1 }, auth: true })).round;
+const posted = () => post({ action: 'posted' });
 const sync = async (day, phase, proposals) => (await post({ action: 'sync', day, phase, proposals })).state;
 const edit = (day, id, texts) => post({ action: 'edit', day, id, texts });
 const remove = (day, id) => post({ action: 'remove', day, id });
@@ -56,4 +60,4 @@ async function missionScript(row) {
     }
 }
 
-module.exports = { sheetId, missionDay, isDiscordUser, draw, sync, edit, remove, accept, finish, round, state, mission, missionScript };
+module.exports = { sheetId, missionDay, isDiscordUser, draw, pending, posted, sync, edit, remove, accept, finish, round, state, mission, missionScript };

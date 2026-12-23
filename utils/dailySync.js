@@ -6,6 +6,7 @@ const dailyPlatform = require('./dailyPlatform.js');
 
 const SALON_READONLY_ID = '1493171302624657428';
 const EVERY_MS = 20_000;
+const RETRY_MS = 5 * 60_000;
 const description = texts => Object.values(texts).join('\n---\n').slice(0, 4000);
 const voteRow = () => new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('upvote').setStyle(ButtonStyle.Success).setLabel('👍'));
@@ -15,8 +16,8 @@ function parse(texte) {
     try { return JSON.parse(texte); } catch { return null; }
 }
 
-function createDailySync({ client, db, platform = dailyPlatform, submissions, cleanup, evaluate, log = console.error }) {
-    let queue = Promise.resolve(), ready = null, lastError = '';
+function createDailySync({ client, db, platform = dailyPlatform, submissions, cleanup, evaluate, deploy, log = console.error }) {
+    let queue = Promise.resolve(), ready = null, lastError = '', retryAt = 0;
 
     /** One thing at a time: a decision never crosses a synchronisation. */
     function exclusive(work) {
@@ -117,6 +118,30 @@ function createDailySync({ client, db, platform = dailyPlatform, submissions, cl
         return exchange(mission, mission.voting ? 'votes' : 'proposals');
     }
 
+    /** Posts a new mission, after what is going on. `still`: checked once its turn has come. */
+    const post = ({ another = false, still = async () => true } = {}) => exclusive(async () => {
+        await prepare();
+        return (await still()) ? deploy({ another }) : null;
+    });
+
+    /** The reply published on the platform, if one waits. @returns false while the mission here is not the platform's */
+    async function published() {
+        const round = await platform.pending();
+        if (!round) return true;
+        const mission = await activeMission();
+        const lines = round.lines.filter(line => line.target).map(line => line.ordinal).join(',');
+        if (platform.missionDay(mission) === round.day && mission.nom_feuille === round.script && mission.ligne === lines) {
+            await platform.posted();
+            return true;
+        }
+        if (Date.now() < retryAt) return false;
+        retryAt = Date.now() + RETRY_MS;
+        await prepare();
+        await deploy({});
+        retryAt = 0;
+        return true;
+    }
+
     /** The decisions an administrator took on the platform while the judges were still at it. */
     async function settle() {
         const [pending] = await db.query('SELECT DISTINCT sheet_id, ligne FROM validations');
@@ -130,7 +155,7 @@ function createDailySync({ client, db, platform = dailyPlatform, submissions, cl
     async function tick() {
         if (!client.isReady()) return;
         try {
-            await exclusive(async () => { await now(); await settle(); });
+            await exclusive(async () => { if (await published()) await now(); await settle(); });
             lastError = '';
         } catch (error) {
             if (error.message !== lastError) log('Réplique du jour : synchronisation impossible :', error.message);
@@ -169,15 +194,18 @@ function createDailySync({ client, db, platform = dailyPlatform, submissions, cl
         return platform.accept(platform.missionDay(validation), id ? { id } : { message_id: String(winner.message_id) }, review);
     }
 
-    return { tick, close, change, accept, exclusive, start: () => { void tick(); setInterval(tick, EVERY_MS).unref(); } };
+    return { tick, post, close, change, accept, exclusive, start: () => { void tick(); setInterval(tick, EVERY_MS).unref(); } };
 }
 
 let shared = null;
 /** The bot's own, made on first use. */
 function dailySync(client) {
-    return shared ||= createDailySync({
-        client, db: require('./db.js'), submissions: require('./submissions.js'), cleanup: require('./cleanup.js'),
-        evaluate: require('./ia_eval.js').evaluerProposition,
+    if (shared) return shared;
+    const db = require('./db.js'), cleanup = require('./cleanup.js'), missions = require('./missionLogic.js');
+    const { createMissionDeploy } = require('./deployMission.js');
+    return shared = createDailySync({
+        client, db, cleanup, submissions: require('./submissions.js'), evaluate: require('./ia_eval.js').evaluerProposition,
+        deploy: createMissionDeploy({ client, db, cleanup, platform: dailyPlatform, draw: missions.declencherNouvelleMission, save: missions.enregistrerMission }),
     });
 }
 
